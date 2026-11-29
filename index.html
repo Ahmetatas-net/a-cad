@@ -35118,7 +35118,7 @@ function ecOpen(){
 
       <details id="ecAreas"><summary>Yol ve parsel sınırları</summary><div class="ec-fields"><label>Yol alanı<select id="ecRing0"></select></label><label>Parsel alanı<select id="ecRing1"></select></label></div><div class="ec-row"><button type="button" data-ec="pick-road">Yol sınırını planda seç</button><button type="button" data-ec="pick-parcel">Parsel sınırını planda seç</button></div><small>CAD’deki kapalı alanları tabaka ve alan büyüklüğüyle seç. Enkesitleri çizdiğinde ölçü genişliği seçilen iki alanı kapsar.</small></details>
       <div id="ecResults" class="ec-results" hidden><div id="ecSummary" class="ec-summary"></div><div class="ec-pager"><button type="button" data-ec="prev">‹ Önceki</button><span id="ecPage"></span><button type="button" data-ec="next">Sonraki ›</button></div><div id="ecChart"></div><details id="ecPaftaGorunum"><summary>Kesit paftası · 1/150</summary><div class="ec-row" style="margin-top:8px"><button id="ecPaftaOlc" type="button" aria-pressed="false" disabled>İki nokta ölç</button><small id="ecPaftaOlcumSonuc" role="status"></small></div><canvas id="ecPaftaKanvas" aria-label="1/150 enkesit paftası"></canvas><div id="ecPaftaDurum" class="ec-note" role="status"></div></details><div id="ecSectionTable"></div><section class="ec-vol"><div class="ec-row"><b>Enkesit kübajı</b><button type="button" class="ec-primary" data-ec="volume">Hesapla</button></div>
-      <details id="ecVolumeSettings"><summary>Yüzey eşleştirme ve KM aralığı</summary><div class="ec-fields">${ecRoles.map((r,i)=>'<label>'+r+'<select id="ecRole'+i+'"></select></label>').join('')}<label>Başlangıç KM<input id="ecVolFrom" placeholder="İlk kesit"></label><label>Bitiş KM<input id="ecVolTo" placeholder="Son kesit"></label></div><label class="ec-single">Kesişen imalatın payı<select id="ecPriority">${Object.entries(ecPriorityLabels).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')}</select></label><small>Ortak kazı veya dolgu bir kez hesaplanır. Kot önceliği kırmızı proje kotlarına bakar. Eşitlikte ortak miktar yol imalatına yazılır.</small></details><div id="ecVolumeOut" aria-live="polite"></div></section>
+      <details id="ecVolumeSettings"><summary>Yüzey eşleştirme ve KM aralığı</summary><div class="ec-fields">${ecRoles.map((r,i)=>'<label>'+r+'<select id="ecRole'+i+'"></select></label>').join('')}<label>Başlangıç KM<input id="ecVolFrom" placeholder="İlk kesit"></label><label>Bitiş KM<input id="ecVolTo" placeholder="Son kesit"></label></div><label class="ec-single">Kesişen imalatın payı<select id="ecPriority">${Object.entries(ecPriorityLabels).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')}</select></label><small>Ortak kazı veya dolgu bir kez hesaplanır. Kot önceliği kırmızı proje kotlarına bakar. Eşitlikte ortak miktar yol imalatına yazılır.</small><div class="ec-fields ec-strip"><label>Sıyırma<select id="ecStripMode">${Object.entries(ecStripModes).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripApplyWrap">Sıyırma yapılan yer<select id="ecStripApply">${Object.entries(ecStripApplies).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripTWrap">Sıyırma kalınlığı (m)<input id="ecStripT" inputmode="decimal" list="ecStripTList" value="0,25"><datalist id="ecStripTList"><option value="0,20"></option><option value="0,25"></option><option value="0,30"></option></datalist></label><label id="ecStripRoleWrap0">Yol sıyırma tabanı<select id="ecStripRole0"></select></label><label id="ecStripRoleWrap1">Parsel sıyırma tabanı<select id="ecStripRole1"></select></label></div><small id="ecStripHelp">Sıyırma açıkken kazı ve dolgu sıyırma tabanından hesaplanır. Aynı düşeyde iki imalatın sıyırması üst üste gelirse ortak payı yukarıdaki seçime göre bir kez yazılır.</small></details><div id="ecVolumeOut" aria-live="polite"></div></section>
        <details class="ec-compare-controls"><summary>Aşama farkı ve kesit alanı</summary>
          <div class="ec-compare-picks"><label>Referans / ilk ölçüm<select id="ecBaseLayer"></select></label><label>Karşılaştırılacak aşama<select id="ecCompareLayer"></select></label><button type="button" data-ec="diff-csv">📊 Fark raporu CSV</button></div>
          <div id="ecDiffSummary" role="status" aria-live="polite"></div><small>Üst/alt fark, iki yüzeyin ortak kotlu aralığından hesaplanır. Kesit alanıdır (m²); tek başına kübaj (m³) değildir. Eksik kot bulunan bölüm tahmin edilmez.</small>
@@ -35418,6 +35418,10 @@ function ecSvg(section){
         out+='<polygon points="'+points+'" fill="'+ecOwnerFills[pair.owner][2]+'" opacity=".35"><title>'+pair.label+'</title></polygon>';
       }
     }
+    for(const [l,r,a,b,c,d] of assigned[j].stripStrips||[]){
+      out+='<polygon points="'+[[l,a],[r,b],[r,d],[l,c]].map(([off,z])=>x(off).toFixed(2)+','+y(z).toFixed(2)).join(' ')+'" fill="#3f9b5c" opacity=".55"><title>'+pair.label+' sıyırma</title></polygon>';
+      out+='<line x1="'+x(l).toFixed(2)+'" y1="'+y(c).toFixed(2)+'" x2="'+x(r).toFixed(2)+'" y2="'+y(d).toFixed(2)+'" stroke="#25814a" stroke-width="1.2" stroke-dasharray="4 3"/>';
+    }
   }
   for(const l of active){const points=ecGetProfile(l,EC.page);let d='',open=false;
     for(const q of points){if(!Number.isFinite(q.z)){open=false;continue;}d+=(open?' L':' M')+`${x(q.off).toFixed(2)} ${y(q.z).toFixed(2)}`;open=true;}
@@ -35435,7 +35439,7 @@ function ecSvg(section){
   out+='<div class="ec-legend">'+active.map(l=>`<span><i style="background:${ortakPaftaProfilRengi(ecHex(l.color))}"></i>${ecHtml(l.name)}${l.edited?' ✎':''}</span>`).join('')+'</div>';
   if(pairs.length){
     out+='<div class="ec-note">'+volumePairs.map((r,i)=>{const v=assigned[i];
-      return '<div><b>'+r.label+'</b> · '+(v.valid?'Kazı '+v.negative.toLocaleString('tr-TR',{maximumFractionDigits:2})+' m² · Dolgu '+v.positive.toLocaleString('tr-TR',{maximumFractionDigits:2})+' m²':'Seçili alan içinde eksik kot')+'</div>';
+      return '<div><b>'+r.label+'</b> · '+(v.valid?(v.stripStrips?.length||v.strip?'Sıyırma '+(v.strip||0).toLocaleString('tr-TR',{maximumFractionDigits:2})+' m² · ':'')+'Kazı '+v.negative.toLocaleString('tr-TR',{maximumFractionDigits:2})+' m² · Dolgu '+v.positive.toLocaleString('tr-TR',{maximumFractionDigits:2})+' m²':'Seçili alan içinde eksik kot')+'</div>';
     }).join('')+'</div>';
   }
   return out;
@@ -35766,6 +35770,48 @@ function ecPairVisible(pair,isVisible,pairs){
   return pair.owner===2?pairs.every(p=>isVisible(p.b)&&isVisible(p.c)):isVisible(pair.b)&&isVisible(pair.c);
 }
 const ecRoles=['Yol siyah','Yol kırmızı','Parsel siyah','Parsel kırmızı'];
+const ecStripModes={none:'Sıyırma yok',thick:'Sabit kalınlık',layer:'Çizilmiş sıyırma tabanı'};
+const ecStripApplies={all:'Tamamında',cut:'Yalnız kazı bölümünde',fill:'Yalnız dolgu bölümünde'};
+function ecStrip(){
+  const mode=Object.hasOwn(ecStripModes,ecEl('ecStripMode')?.value)?ecEl('ecStripMode').value:'none';
+  const apply=Object.hasOwn(ecStripApplies,ecEl('ecStripApply')?.value)?ecEl('ecStripApply').value:'all';
+  const t=ecNumText(ecEl('ecStripT')?.value);
+  const roles=[0,1].map(k=>{const v=ecEl('ecStripRole'+k)?.value;return v===''||v==null||!EC.layers[+v]?null:+v;});
+  return {mode,apply,t:Number.isFinite(t)&&t>0&&t<=3?t:null,roles};
+}
+function ecStripCheck(st=ecStrip(),pairs=ecChosenPairs()){
+  if(st.mode==='thick'&&st.t==null)throw Error('Sıyırma kalınlığını 0 ile 3 m arasında gir (örn. 0,25).');
+  if(st.mode==='layer'&&pairs.some(p=>p.owner>=0&&st.roles[p.owner]==null))throw Error('Sıyırma tabanı için '+pairs.filter(p=>p.owner>=0&&st.roles[p.owner]==null).map(p=>ecOwners[p.owner].toLocaleLowerCase('tr')).join(' ve ')+' yüzeyini seç.');
+}
+// Sıyırma tabanı: siyah kot ile seçili sıyırma kuralından elde edilen kırık çizgi.
+// Kazı/dolgu bölümleri kırmızı ile siyahın kesiştiği yerlerden ayrılır; kalınlık modunda proje dışında sıyırma yapılmaz.
+function ecStripBase(G,D,S,st){
+  const val=ecProfileVal,fin=Number.isFinite,xs=new Set();
+  for(const p of [G,D,S||[]])for(const q of p)if(fin(q.z))xs.add(q.off);
+  let X=[...xs].sort((a,b)=>a-b);const cross=[];
+  for(let k=1;k<X.length;k++){
+    const l=X[k-1],r=X[k];
+    for(const P of [D,S]){
+      if(!P)continue;
+      const u=val(P,l)-val(G,l),v=val(P,r)-val(G,r);
+      if(fin(u)&&fin(v)&&u*v<0)cross.push(l+(r-l)*u/(u-v));
+    }
+  }
+  X=[...new Set([...X,...cross])].sort((a,b)=>a-b);
+  const out=[],put=(x,z)=>{const q=out[out.length-1];if(!q||q.off!==x||Math.abs(q.z-z)>1e-9)out.push({off:x,z});};
+  for(let k=1;k<X.length;k++){
+    const l=X[k-1],r=X[k],m=(l+r)/2,g=val(G,m);
+    if(!fin(g)||r-l<1e-9)continue;
+    const d=val(D,m),inside=fin(d);
+    let on=st.apply==='all'?(st.mode==='layer'||inside):st.apply==='cut'?inside&&d<g-1e-9:inside&&d>g+1e-9;
+    let f=x=>val(G,x);
+    if(on&&st.mode==='thick')f=x=>val(G,x)-st.t;
+    else if(on&&st.mode==='layer'){const sm=val(S,m);if(fin(sm))f=x=>Math.min(val(S,x),val(G,x));}
+    if(out.length&&out[out.length-1].off<l-1e-9)out.push({off:out[out.length-1].off+1e-9,z:null});
+    put(l,f(l));put(r,f(r));
+  }
+  return out.filter((q,i,a)=>i===0||q.off>a[i-1].off||Number.isFinite(q.z)!==Number.isFinite(a[i-1].z)||q.z!==a[i-1].z);
+}
 function ecGuessRole(name){
   const n=name.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const road=n.includes('yol'),parcel=/parsel|(?:^|[^a-z])gb(?:[^a-z]|$)/.test(n);
@@ -35798,6 +35844,24 @@ function ecRolesSync(){
     const k=names.indexOf(name);
     el.value=k>=0?String(k):'';
   });
+  ecStripRolesSync();
+}
+function ecStripUI(){
+  const m=ecEl('ecStripMode')?.value||'none';
+  ecEl('ecStripApplyWrap').hidden=m==='none';ecEl('ecStripTWrap').hidden=m!=='thick';
+  for(const k of [0,1])ecEl('ecStripRoleWrap'+k).hidden=m!=='layer';
+}
+function ecStripRolesSync(){
+  const names=EC.layers.map(l=>l.name),norm=n=>n.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for(const k of [0,1]){
+    const el=ecEl('ecStripRole'+k);if(!el)continue;
+    const choice=EC.stripNames?.[k];
+    const guess=names.filter(n=>{const s=norm(n),road=s.includes('yol'),parcel=/parsel|(?:^|[^a-z])gb(?:[^a-z]|$)/.test(s);return /siyirma|syr/.test(s)&&(k===0?road&&!parcel:parcel&&!road);});
+    const name=choice===undefined?(guess.length===1?guess[0]:''):choice;
+    el.replaceChildren(new Option('Yüzey seç',''));
+    EC.layers.forEach((l,i)=>el.add(new Option(l.name,String(i))));
+    const i=names.indexOf(name);el.value=i>=0?String(i):'';
+  }
 }
 function ecChosenPairs(){
   const pairs=[];
@@ -35884,13 +35948,20 @@ function ecSplitBand(otherBands,ownBands,ownsCommon,common){
   }
   return result;
 }
-function ecPairSection(pair,i){
+function ecPairSection(pair,i,st=ecStrip()){
   const s=EC.sections[i],ring=EC.rings?.[pair.owner];
   const ranges=ring?ecRingIntervals(ring.pts,s.p,ecSectionDirection(s)):[[-s.left,s.right]];
-  const strips=ecBand(ecGetProfile(EC.layers[pair.b],i),ecGetProfile(EC.layers[pair.c],i),ranges);
+  const G=ecGetProfile(EC.layers[pair.b],i),D=ecGetProfile(EC.layers[pair.c],i);
+  let base=G,stripStrips=[];
+  if(pair.owner>=0&&(st.mode==='thick'&&st.t!=null||st.mode==='layer'&&st.roles[pair.owner]!=null)){
+    const S=st.mode==='layer'?ecGetProfile(EC.layers[st.roles[pair.owner]],i):null;
+    base=ecStripBase(G,D,S,st);stripStrips=ecBand(G,base,ranges).filter(q=>q[4]<q[2]-1e-9||q[5]<q[3]-1e-9);
+  }
+  // Kazı ve dolgu sıyırma tabanından proje kotuna kadar ölçülür.
+  const strips=ecBand(base,D,ranges);
   const area=ecBandArea(strips),width=ranges.reduce((sum,[l,r])=>sum+r-l,0);
   // A selected polygon outside a station has a genuine zero area. Missing observations inside it are unknown.
-  return {...area,strips,ranges,valid:ring?area.covered>=width-.0001:area.covered>1e-8,partial:area.covered<width-.0001};
+  return {...area,strips,ranges,strip:ecBandArea(stripStrips).negative,stripStrips,valid:ring?area.covered>=width-.0001:area.covered>1e-8,partial:area.covered<width-.0001};
 }
 function ecOwnsCommon(priority,owner,projectDifference){
   if(priority==='shared')return false;
@@ -35901,7 +35972,9 @@ function ecOwnsCommon(priority,owner,projectDifference){
 function ecAssignedSections(pairs,i){
   const samples=pairs.map(p=>ecPairSection(p,i));
   if(samples.length!==2)return samples;
-  const priority=ecPriority(),common=priority==='shared'?[]:null;
+  const priority=ecPriority(),common=priority==='shared'?[]:null,commonStrip=priority==='shared'?[]:null;
+  // Sıyırma da kazı/dolgu ile aynı öncelikle paylaşılır; eşitlikte yola yazılır.
+  const stripPriority=priority;
   const overlap=samples[0].ranges.some(([l,r])=>samples[1].ranges.some(([a,b])=>Math.min(b,r)-Math.max(a,l)>1e-8));
   const first=samples.map((sample,j)=>{
     const other=samples[1-j],owner=pairs[j].owner;
@@ -35909,10 +35982,12 @@ function ecAssignedSections(pairs,i){
     const valid=sample.valid&&(!overlap||other.valid||ecOwnsCommon(priority,owner,0)&&['road','parcel'].includes(priority));
     const strips=ecSplitBand(other.strips,sample.strips,d=>ecOwnsCommon(priority,owner,d),j===0?common:null);
     const net=ecBandArea(strips);
-    return {...sample,valid,strips,positive:net.positive,negative:net.negative,
-      shared:{positive:Math.max(0,sample.positive-net.positive),negative:Math.max(0,sample.negative-net.negative)}};
+    const stripStrips=ecSplitBand(other.stripStrips||[],sample.stripStrips||[],d=>ecOwnsCommon(stripPriority,owner,d),j===0?commonStrip:null);
+    const strip=ecBandArea(stripStrips).negative;
+    return {...sample,valid,strips,positive:net.positive,negative:net.negative,strip,stripStrips,
+      shared:{positive:Math.max(0,sample.positive-net.positive),negative:Math.max(0,sample.negative-net.negative),strip:Math.max(0,(sample.strip||0)-strip)}};
   });
-  if(common)first.push({...ecBandArea(common),strips:common,
+  if(common)first.push({...ecBandArea(common),strips:common,strip:ecBandArea(commonStrip).negative,stripStrips:commonStrip,
     valid:!overlap||samples.every(s=>s.valid),partial:overlap&&samples.some(s=>s.partial)});
   return first;
 }
@@ -35920,15 +35995,15 @@ function ecVolumeRows(pairs,indices){
   const stations=indices.map(i=>ecAssignedSections(pairs,i));
   const results=ecVolumePairs(pairs).map((p,k)=>({label:p.label,rows:[],samples:stations.map(s=>s[k])}));
   for(const result of results){
-    let cut=0,fill=0,used=0,partial=0,sharedCut=0,sharedFill=0;
+    let cut=0,fill=0,strip=0,used=0,partial=0,sharedCut=0,sharedFill=0,sharedStrip=0;
     for(let n=1;n<indices.length;n++){
       const a=result.samples[n-1],b=result.samples[n],from=EC.sections[indices[n-1]].station,to=EC.sections[indices[n]].station;
       const ok=a.valid&&b.valid&&to>from;
-      const k=ok?(a.negative+b.negative)*(to-from)/2:null,f=ok?(a.positive+b.positive)*(to-from)/2:null;
-      result.rows.push({from,to,k,f,partial:a.partial||b.partial});
-      if(ok){sharedCut+=((a.shared?.negative||0)+(b.shared?.negative||0))*(to-from)/2;sharedFill+=((a.shared?.positive||0)+(b.shared?.positive||0))*(to-from)/2;cut+=k;fill+=f;used++;if(a.partial||b.partial)partial++;}
+      const k=ok?(a.negative+b.negative)*(to-from)/2:null,f=ok?(a.positive+b.positive)*(to-from)/2:null,sy=ok?((a.strip||0)+(b.strip||0))*(to-from)/2:null;
+      result.rows.push({from,to,k,f,s:sy,partial:a.partial||b.partial});
+      if(ok){strip+=sy;sharedStrip+=((a.shared?.strip||0)+(b.shared?.strip||0))*(to-from)/2;sharedCut+=((a.shared?.negative||0)+(b.shared?.negative||0))*(to-from)/2;sharedFill+=((a.shared?.positive||0)+(b.shared?.positive||0))*(to-from)/2;cut+=k;fill+=f;used++;if(a.partial||b.partial)partial++;}
     }
-    Object.assign(result,{cut,fill,used,partial,sharedCut,sharedFill});
+    Object.assign(result,{cut,fill,strip,used,partial,sharedCut,sharedFill,sharedStrip});
   }
   return results;
 }
@@ -35943,16 +36018,18 @@ function ecCalculateVolumes(){
     const picks=ecRoles.map((_,i)=>ecEl('ecRole'+i).value);
     for(let i=0;i<4;i+=2)if((picks[i]||picks[i+1])&&(picks[i]===''||picks[i+1]===''||picks[i]===picks[i+1]))throw Error(ecRoles[i].split(' ')[0]+' için iki farklı siyah ve kırmızı yüzey seç.');
     if(!pairs.length){const r=ecComparisonRefs();if(!r)throw Error('Hesap için iki yüzey seç.');pairs=[{...r,label:'Seçili yüzey çifti',owner:-1}];}
+    const st=ecStrip();if(pairs.some(p=>p.owner>=0))ecStripCheck(st,pairs);
+    const withStrip=st.mode!=='none'&&pairs.some(p=>p.owner>=0);
     const results=ecVolumeRows(pairs,indices),volumePairs=ecVolumePairs(pairs);
     const km=x=>EG.km(x).replace('.',',');
-    const priority=pairs.length===2?'<small>Ortak miktarın payı · '+ecPriorityLabels[ecPriority()]+'</small>':'';
+    const priority=(pairs.length===2?'<small>Ortak miktarın payı · '+ecPriorityLabels[ecPriority()]+'</small>':'')+(withStrip?'<small> · Sıyırma: '+(st.mode==='thick'?String(st.t).replace('.',',')+' m':'çizilmiş taban')+', '+ecStripApplies[st.apply].toLocaleLowerCase('tr')+'</small>':'');
     out.innerHTML=priority+results.map((r,j)=>{
       const p=volumePairs[j];
       const header='<b>'+ecHtml(r.label)+'</b>'+(p.owner===2?'':' · '+ecHtml(EC.layers[p.b].name)+' → '+ecHtml(EC.layers[p.c].name));
-      if(indices.length===1){const s=r.samples[0];return '<p>'+header+'<br>KM '+km(EC.sections[indices[0]].station)+' · '+(s.valid?'Kazı '+format(s.negative)+' m² · Dolgu '+format(s.positive)+' m²':'Eksik kot')+'<br>Hacim için ikinci bir KM gerekir.</p>';}
-      const shared=r.sharedCut+r.sharedFill>1e-6?'<br><small>Bu imalatın payından düşülen ortak miktar · Kazı '+format(r.sharedCut)+' m³ · Dolgu '+format(r.sharedFill)+' m³</small>':'';
-      const summary=r.used?'Kazı <b>'+format(r.cut)+' m³</b> · Dolgu <b>'+format(r.fill)+' m³</b>':'Hesaplanabilir aralık yok.';
-      return '<div style="margin:10px 0">'+header+'<br>'+summary+shared+'<br><small>'+r.used+'/'+r.rows.length+' KM aralığı'+(r.partial?' · '+r.partial+' aralıkta yalnız ölçülü genişlik':'')+'</small><details><summary>KM aralıkları</summary>'+r.rows.map(row=>'<div>'+km(row.from)+' – '+km(row.to)+' · '+(row.k==null?'Eksik kot':format(row.k)+' / '+format(row.f)+' m³')+'</div>').join('')+'</details></div>';
+      if(indices.length===1){const s=r.samples[0];return '<p>'+header+'<br>KM '+km(EC.sections[indices[0]].station)+' · '+(s.valid?(withStrip?'Sıyırma '+format(s.strip||0)+' m² · ':'')+'Kazı '+format(s.negative)+' m² · Dolgu '+format(s.positive)+' m²':'Eksik kot')+'<br>Hacim için ikinci bir KM gerekir.</p>';}
+      const shared=r.sharedCut+r.sharedFill+r.sharedStrip>1e-6?'<br><small>Bu imalatın payından düşülen ortak miktar · '+(withStrip?'Sıyırma '+format(r.sharedStrip)+' m³ · ':'')+'Kazı '+format(r.sharedCut)+' m³ · Dolgu '+format(r.sharedFill)+' m³</small>':'';
+      const summary=r.used?(withStrip?'Sıyırma <b>'+format(r.strip)+' m³</b> · ':'')+'Kazı <b>'+format(r.cut)+' m³</b> · Dolgu <b>'+format(r.fill)+' m³</b>':'Hesaplanabilir aralık yok.';
+      return '<div style="margin:10px 0">'+header+'<br>'+summary+shared+'<br><small>'+r.used+'/'+r.rows.length+' KM aralığı'+(r.partial?' · '+r.partial+' aralıkta yalnız ölçülü genişlik':'')+'</small><details><summary>KM aralıkları</summary>'+r.rows.map(row=>'<div>'+km(row.from)+' – '+km(row.to)+' · '+(row.k==null?'Eksik kot':(withStrip?'S '+format(row.s)+' · ':'')+'K '+format(row.k)+' · D '+format(row.f)+' m³')+'</div>').join('')+'</details></div>';
     }).join('');
   }catch(e){out.textContent=e.message;}
 }
@@ -35972,6 +36049,13 @@ function ecGroupWire(b){
     EC.outputRevision++;ecClearVolume();ecDrawBands();
   }));
   for(const id of ['ecVolFrom','ecVolTo','ecPriority'])ecEl(id).addEventListener('input',()=>{ecClearVolume();if(id==='ecPriority'){EC.outputRevision++;ecDrawBands();}});
+  EC.stripNames=[];
+  for(const id of ['ecStripMode','ecStripApply','ecStripT'])ecEl(id).addEventListener('input',()=>{ecStripUI();EC.outputRevision++;ecClearVolume();ecDrawBands();});
+  [0,1].forEach(k=>ecEl('ecStripRole'+k).addEventListener('change',e=>{
+    EC.stripNames[k]=e.target.value!==''&&EC.layers[+e.target.value]?EC.layers[+e.target.value].name:'';
+    EC.outputRevision++;ecClearVolume();ecDrawBands();
+  }));
+  ecStripUI();
 }
 function ecClearVolume(){const x=ecEl('ecVolumeOut');if(x)x.replaceChildren();}
 
@@ -36036,13 +36120,18 @@ function ecSetProject(raw) {
   EC.roleNames=Array.isArray(raw?.ecRoleNames)?raw.ecRoleNames.slice(0,4).map(n=>typeof n==='string'?n:undefined):[];
   // Old projects only stored a checkbox. Keep road as the default for either old setting.
   ecEl('ecPriority').value=Object.hasOwn(ecPriorityLabels,raw?.ecPriority)?raw.ecPriority:'road';
+  ecEl('ecStripMode').value=Object.hasOwn(ecStripModes,raw?.ecStrip?.mode)?raw.ecStrip.mode:'none';
+  ecEl('ecStripApply').value=Object.hasOwn(ecStripApplies,raw?.ecStrip?.apply)?raw.ecStrip.apply:'all';
+  ecEl('ecStripT').value=Number.isFinite(raw?.ecStrip?.t)?String(raw.ecStrip.t).replace('.',','):'0,25';
+  EC.stripNames=Array.isArray(raw?.ecStripNames)?raw.ecStripNames.slice(0,2).map(n=>typeof n==='string'?n:undefined):[];
+  ecStripUI();
   ecRingOptions(0);ecRingOptions(1);
   EC.syncAntet?.();
   ecEl("ecShadeAll").checked=raw?.shadeAll===true;
   ecEl("ecPaper").value=raw?.paper==="a3"?"a3":"a4";
   ecEl("ecPrintScale").value=String(raw?.printScale || 150);
 }
-function ecProject() { return {...EC.project,ecRoleNames:EC.roleNames,ecRings:EC.rings,ecPriority:ecPriority(),is:EC.project?.is || CDOC?.name || "",shadeAll:!!ecEl("ecShadeAll")?.checked,paper:ecEl("ecPaper")?.value||"a4",printScale:Number(ecEl("ecPrintScale")?.value)||150}; }
+function ecProject() { return {...EC.project,ecRoleNames:EC.roleNames,ecRings:EC.rings,ecPriority:ecPriority(),ecStrip:(({mode,apply,t})=>({mode,apply,t}))(ecStrip()),ecStripNames:EC.stripNames||[],is:EC.project?.is || CDOC?.name || "",shadeAll:!!ecEl("ecShadeAll")?.checked,paper:ecEl("ecPaper")?.value||"a4",printScale:Number(ecEl("ecPrintScale")?.value)||150}; }
 function ecPaftaProfilleri(index) {
   return EC.layers.map((layer,i)=>({
     layer:"ENK_PROFIL_"+(i+1),name:layer.name,color:ecHex(layer.color),visible:layer.visible,
@@ -36063,6 +36152,7 @@ function ecPafta(index,project,paper="gercek") {
     if(!ecPairVisible(pair,i=>profiles[i]?.visible,groups))continue;
     const layer=ecOwnerFills[pair.owner][1];
     for(const [l,r,a,b,c,d] of assigned[j].strips)for(const q of ortakKesisimBolgesi([l,a],[r,b],c,d))regions.push({...q,l:layer});
+    for(const [l,r,a,b,c,d] of assigned[j].stripStrips||[])for(const q of ortakKesisimBolgesi([l,a],[r,b],c,d))regions.push({...q,l:'T_SIYIRMA'});
   }
   if(!groups.length && refs && profiles[refs.b].visible)for(const [stageIndex,profile] of profiles.entries()){
     if(!profile.visible || stageIndex===refs.b || (!project.shadeAll && stageIndex!==refs.c))continue;
@@ -36078,7 +36168,7 @@ function ecPafta(index,project,paper="gercek") {
       if(b[1]<=a[1])j++;
     }
   }
-  return ortakEnkesitPaftasi({km:sec.station,center:sec.p,displayProfiles:profiles.filter(p=>p.visible),regions,ownerFills:groups.length?ecOwnerFills:null,
+  return ortakEnkesitPaftasi({km:sec.station,center:sec.p,displayProfiles:profiles.filter(p=>p.visible),regions,ownerFills:groups.length?[...ecOwnerFills,['Sıyırma','T_SIYIRMA']]:null,
     showOffset:ecEl("ecOffsetTags")?.checked!==false,showKot:ecEl("ecKotTags")?.checked!==false,
     digits:ecEl("ecLabelDigits")?.value==="2"?2:3},project,paper);
 }
