@@ -36549,10 +36549,10 @@ function ecSectionState(i,pairs,st){
   const bad=[],part=[];
   for(const p of pairs){
     const r=ecPairSection(p,i,st);
-    if(!r.valid)bad.push(p.label);else if(r.partial&&EC.rings?.[p.owner])part.push(p.label);
+    if(!r.valid)bad.push(p.label);else if(r.partial&&r.missing>0.01)part.push(p.label+' '+r.missing.toFixed(2)+' m');
   }
   if(bad.length)return {c:'bad',t:'Eksik çizgi/kot: '+bad.join(', ')+' · bu kesitin komşu aralıkları hacme girmez'};
-  if(part.length)return {c:'part',t:'Seçili alanın bir kısmında kot yok: '+part.join(', ')+' · yalnız ölçülü genişlik hesaplanır'};
+  if(part.length)return {c:'part',t:'Kesit genişliğinin bir kısmında yüzey yok (kot yok): '+part.join(', ')+' · yalnız ölçülü genişlik hesaplanır (yüzey hesabı gibi)'};
   return {c:'ok',t:'Tam'};
 }
 function ecRenderStrip(){
@@ -36824,7 +36824,7 @@ function ecPairSection(pair,i,st=ecStrip()){
   const strips=ecBand(base,D,ranges);
   const area=ecBandArea(strips),width=ranges.reduce((sum,[l,r])=>sum+r-l,0);
   // A selected polygon outside a station has a genuine zero area. Missing observations inside it are unknown.
-  return {...area,strips,ranges,strip:ecBandArea(stripStrips).negative,stripStrips,valid:ring?area.covered>=width-.0001:area.covered>1e-8,partial:area.covered<width-.0001};
+  return {...area,strips,ranges,strip:ecBandArea(stripStrips).negative,stripStrips,valid:area.covered>1e-8||ring&&width<1e-8,partial:area.covered<width-.0001,missing:Math.max(0,width-area.covered)};
 }
 function ecOwnsCommon(priority,owner,projectDifference){
   if(priority==='shared')return false;
@@ -36941,8 +36941,8 @@ function ecDividerSections(pairs,i,samples){
     }
   }
   const width=ranges.reduce((sum,[l,r])=>sum+r-l,0),ringed=samples.some((s,j)=>EC.rings?.[pairs[j].owner]);
-  const valid=ringed?covered>=width-0.0001:covered>1e-8,partial=covered<width-0.0001;
-  const mk=(strips,ss)=>{const a=ecBandArea(strips);return {...a,covered,strips,ranges,strip:ecBandArea(ss).negative,stripStrips:ss,valid,partial,shared:{positive:0,negative:0,strip:0}};};
+  const valid=covered>1e-8||ringed&&width<1e-8,partial=covered<width-0.0001;
+  const mk=(strips,ss)=>{const a=ecBandArea(strips);return {...a,covered,strips,ranges,strip:ecBandArea(ss).negative,stripStrips:ss,valid,partial,missing:Math.max(0,width-covered),shared:{positive:0,negative:0,strip:0}};};
   return [mk(yol,yolS),mk(par,parS)];
 }
 // Kurp düzeltmesi (Pappus): kurpta kesitler yelpaze gibi açılır; bir alanın kesitler arasında aldığı gerçek yol,
