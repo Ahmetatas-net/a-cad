@@ -17,6 +17,11 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   tek proje (yol kırmızısı, yoksa parsel kırmızısı); parsel siyahının zeminde kaldığı yer parsel, şevde çizginin parsel tarafı parsel,
   şev ayağından sonrası yol. 3 yüzeyle: Yol = Siyah → Kırmızı, Parsel = Parsel siyahı → Kırmızı. Yol2/267-1 NCZ'de hakediş
   (Python) sonucuyla parselde %0,5 içinde tutar; yol dolgusundaki fark çizilmemiş yol kırmızısı (6 kesit) kaynaklı.
+- Yol ve parsel sınırı (kapalı alan) seçiliyse `ecDividerSections` alan kuralı: yalnız yol alanı → yol, yalnız parsel alanı → parsel,
+  örtüşmede düşeyde parsel siyahı böler (zemin→parsel siyahı yol, üstü parsel; sıyırma yola). Zemin her yerde yol siyahı (ham).
+- DOĞRULAMA (Yol 2 / 267-1 gerçek yüzeyler, /tmp/y2r, vol.py ızgara 0,2 m): yüzey Yol K 1.890 D 6.112 S 776 · GB K 285 D 12.473 S 1.351.
+  A-CAD 5 m + kurpta 1 m + kurp düzeltmesi + bölen çizgi + iki alan: Yol K 1.864 D 6.105 S 773 · GB K 292 D 12.462 S 1.352.
+  Kurp düzeltmesiz D 4.324 / 8.366 (kurp etkisi ~5.900 m³). Test: /tmp/acs/t_y2real.py 5
 - Dolgu sıyırma tabanından hesaplanır. Sıyırma seçenektir: yok / sabit 20-25-30 cm / çizilmiş; tamamında / yalnız kazı / yalnız dolgu.
 - Çizilmemiş çizgi kabul edilmez; ilk ölçüm esas alınır. Tarih biçimi gg.aa.yyyy.
 - Ara hacim: ortalama alan yöntemi, alanlar 2 haneye yuvarlanır (hakediş Excel'i).

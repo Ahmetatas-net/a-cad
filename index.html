@@ -35370,10 +35370,17 @@ function ecChainAxis(start,pool){
   const used=new Set([start]);let pts=start.pts.map(q=>[q[0],q[1],0]),parts=1,stop='';
   const grow=atEnd=>{
     for(let guard=0;guard<20000;guard++){
-      const p=atEnd?pts[pts.length-1]:pts[0];let c=near(p);
-      if(c.length>1){const same=c.filter(o=>o.lay===start.lay);if(same.length)c=same;}
-      if(c.length!==1){if(c.length>1)stop='kollara ayrılan bir noktada durdu';return;}
-      const o=c[0];used.add(o);parts++;
+      const p=atEnd?pts[pts.length-1]:pts[0];
+      // Yalnız aynı tabakadaki ve aynı doğrultuda süren parça eklenir (KM işaretleri, kesit çizgileri, komşu hatlar alınmaz)
+      const c=near(p).filter(o=>o.lay===start.lay);if(!c.length)return;
+      const pr=atEnd?pts[pts.length-2]:pts[1],tx=p[0]-pr[0],ty=p[1]-pr[1],tn=Math.hypot(tx,ty)||1;
+      const turn=o=>{const hf=Math.hypot(o.pts[0][0]-p[0],o.pts[0][1]-p[1])<=tol,q=hf?o.pts:o.pts.slice().reverse();
+        let k=1;while(k<q.length-1&&Math.hypot(q[k][0]-p[0],q[k][1]-p[1])<1e-6)k++;const ux=q[k][0]-p[0],uy=q[k][1]-p[1],un=Math.hypot(ux,uy)||1;
+        return Math.acos(Math.max(-1,Math.min(1,(tx*ux+ty*uy)/(tn*un))))*180/Math.PI;};
+      const ok=c.map(o=>[o,turn(o)]).filter(x=>x[1]<=35).sort((x,y)=>x[1]-y[1]);
+      if(!ok.length){stop='çizgi başka yöne kırıldığı için orada bıraktı';return;}
+      if(ok.length>1&&ok[1][1]-ok[0][1]<5){stop='kollara ayrılan bir noktada durdu';return;}
+      const o=ok[0][0];used.add(o);parts++;
       let q=o.pts.map(v=>[v[0],v[1],0]);
       const headFirst=Math.hypot(q[0][0]-p[0],q[0][1]-p[1])<=tol;
       if(atEnd){if(!headFirst)q.reverse();pts=pts.concat(q.slice(1));}
@@ -36898,7 +36905,10 @@ function ecDividerSections(pairs,i,samples){
   const sr=GP.range(),hasP=!!sr;
   // parsel hangi yanda: parsel siyahının ortası eksenin solundaysa soldan sağa (u=x), değilse ters (u=-x)
   const dir=hasP&&(sr[0]+sr[1])/2>0?-1:1,U=x=>dir*x;
-  let X=new Set();for(const f of [GY,DY,GP,DP,SBY,SBP])for(const x of f.xs)X.add(x);for(const [l,r] of ranges){X.add(l);X.add(r);}
+  // Yol ve parsel sınırı (kapalı alan) seçiliyse yüzey hesabındaki kural: yalnız yol alanı → yol, yalnız parsel alanı → parsel,
+  // iki alanın örtüştüğü yerde düşeyde parsel siyahı böler (altı / zeminden parsel siyahına kadar yol, üstü parsel).
+  const ringMode=!!(EC.rings?.[0]&&EC.rings?.[1]),inR=(R_,x)=>R_.some(([l,r])=>x>=l-1e-9&&x<=r+1e-9);
+  let X=new Set();for(const f of [GY,DY,GP,DP,SBY,SBP])for(const x of f.xs)X.add(x);for(const [l,r] of [...ranges,...samples[0].ranges,...samples[1].ranges]){X.add(l);X.add(r);}
   X=[...X].filter(x=>ranges.some(([l,r])=>x>=l-1e-9&&x<=r+1e-9)).sort((a,b)=>a-b);
   if(dir<0)X.reverse();
   // xs: parsel siyahının zeminden (yol siyahı) ayrıldığı ilk yer; öncesi parsel alanı
@@ -36917,13 +36927,14 @@ function ecDividerSections(pairs,i,samples){
   // her parçada: taban (sıyırma tabanı) → proje bandı ve sıyırma bandı (taban → zemin); bölen çizgi kesişimlerinde parçalanır
   for(let k=1;k<X.length;k++){
     const L0=X[k-1],R0=X[k];if(Math.abs(R0-L0)<1e-9)continue;const m0=(L0+R0)/2;
-    const useY=GY(m0)!=null,inParcelArea=hasP&&U(m0)<xs;
-    const Gf=inParcelArea&&GP(m0)!=null?GP:useY?GY:GP;
+    const useY=GY(m0)!=null,rY=ringMode&&inR(samples[0].ranges,m0),rP=ringMode&&inR(samples[1].ranges,m0);
+    const inParcelArea=ringMode?rP&&!rY:hasP&&U(m0)<xs;
+    const Gf=inParcelArea&&!ringMode&&GP(m0)!=null?GP:useY?GY:GP;
     const Bf=Gf===GY?SBY:SBP,Df=DY(m0)!=null?DY:DP;
     const ev=(f,x)=>f.lin(m0,x,L0,R0);
     if(Gf(m0)==null||Bf(m0)==null||Df(m0)==null)continue;
     covered+=Math.abs(R0-L0);
-    const sOK=hasP&&!inParcelArea&&U(m0)<tail&&GP(m0)!=null;
+    const sOK=ringMode?rY&&rP&&GP(m0)!=null:hasP&&!inParcelArea&&U(m0)<tail&&GP(m0)!=null;
     // alt parçalar: bölen çizginin taban/zemin/proje ile kesişimleri ve taban-proje kesişimi
     const cuts=[0,1];const lines=[x=>ev(Bf,x),x=>ev(Df,x),x=>ev(Gf,x)];if(sOK)lines.push(x=>ev(GP,x));
     for(let a=0;a<lines.length;a++)for(let b=a+1;b<lines.length;b++){const u=lines[a](L0)-lines[b](L0),v=lines[a](R0)-lines[b](R0);if(u*v<0)cuts.push(u/(u-v));}
@@ -36940,6 +36951,7 @@ function ecDividerSections(pairs,i,samples){
         if(inParcelArea){push(dstP,l,r,[bl,br],[tl,tr]);return;}
         if(both){push(dst,l,r,[bl,br],[tl,tr]);return;}
         const lo=q=>Math.min(base(q),top(q)),hi=q=>Math.max(base(q),top(q)),cl=q=>Math.min(Math.max(q.s,lo(q)),hi(q));
+        if(ringMode){push(dst,l,r,[bl,br],[cl(A),cl(B)]);push(dstP,l,r,[cl(A),cl(B)],[tl,tr]);return;} // örtüşme: taban→parsel siyahı yol, üstü parsel
         const up=top(M)>=base(M); // dolgu: taban altta
         // çizginin üstü: [cl, hi], altı: [lo, cl]; parsel tarafı: rising ise üst, değilse alt
         const aboveB=up?[cl(A),cl(B)]:[bl,br],aboveT=up?[tl,tr]:[cl(A),cl(B)];
@@ -36948,7 +36960,7 @@ function ecDividerSections(pairs,i,samples){
       };
       band(q=>q.b,q=>q.d,yol,par,false);
       // sıyırma: taban → zemin (negatif band); aynı düşeyde iki sıyırma varsa yola
-      const both=sOK&&useY&&SBP(m0)!=null&&GP(m0)!=null&&GP(m0)-SBP(m0)>1e-4&&GY(m0)-SBY(m0)>1e-4;
+      const both=ringMode?sOK:sOK&&useY&&SBP(m0)!=null&&GP(m0)!=null&&GP(m0)-SBP(m0)>1e-4&&GY(m0)-SBY(m0)>1e-4;
       band(q=>q.g,q=>q.b,yolS,parS,both);
     }
   }
@@ -37099,6 +37111,8 @@ function ecGroupWire(b){
   }
   ecRoles.forEach((_,i)=>ecEl('ecRole'+i).addEventListener('change',e=>{
     EC.roleNames[i]=EC.layers[+e.target.value]&&e.target.value!==''?EC.layers[+e.target.value].name:'';setTimeout(ecRoleWarn,0);
+    // 3 yüzey düzeni (yol ve parsel aynı kırmızıya gidiyor): pay kuralı hakediş bölen çizgisine alınır
+    {const v=[0,1,2,3].map(k=>ecEl('ecRole'+k).value);if(v.every(x=>x!=='')&&v[1]===v[3]&&ecPriority()!=='divider'){ecEl('ecPriority').value='divider';ecStatus('Yol ve parsel aynı kırmızı yüzeyi kullanıyor: “Kesişen imalatın payı” hakediş kuralına (bölen çizgi: parsel siyahı) alındı.');}}
     EC.outputRevision++;ecClearVolume();ecDrawBands();
   }));
   ecEl('ecCurve')?.addEventListener('change',()=>{ecClearVolume();EC.outputRevision++;});
@@ -37466,7 +37480,7 @@ function ecExportDXF(){
 window.ACAD_ENKESIT_AUDIT={compareArea:(reference,current)=>ecCompareProfileArea(reference,current),current:()=>{const r=ecComparisonRefs();return r&&EC.sections.length?ecCompareProfileArea(ecGetProfile(EC.layers[r.b],EC.page),ecGetProfile(EC.layers[r.c],EC.page)):null;}};
 CMDS.ENKESIT=()=>ecOpen();
 ALIAS.ENC='ENKESIT';ALIAS.ENKESITCIZ='ENKESIT';
-window.ACAD_ENKESIT={open:ecOpen,openFromPlan:ecOpenFromPlan,close:ecClose,setAxis:e=>ecSetAxis(e,false),setArea:ecSetArea,generate:ecGenerate,
+window.ACAD_ENKESIT={setRing:(k,pts,lay)=>ecSetOwnerRing(k,{t:'pline',closed:true,lay:lay||'ALAN',ad:lay||'ALAN',pts:pts.map(q=>[q[0],q[1],0])}),open:ecOpen,openFromPlan:ecOpenFromPlan,close:ecClose,setAxis:e=>ecSetAxis(e,false),setArea:ecSetArea,generate:ecGenerate,
   state:()=>({axis:EC.axis?.id||null,mode:EC.mode,sections:EC.sections,labels:EC.surfaces.map(s=>s.ad),busy:EC.busy}),
   geometry:EG};
 
