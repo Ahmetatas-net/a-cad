@@ -708,6 +708,10 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #cadTools [data-c="ENKESIT"]:focus-visible{outline:2px solid #f6d67d;outline-offset:2px}
 #acadEnkesitBox{--ectxt:#e7eff7;--ecmuted:#acc0cf;--ecborder:#42576b;box-sizing:border-box;position:fixed;z-index:2147482600;bottom:14px;right:14px;width:min(790px,calc(100vw - 26px));max-height:min(85dvh,740px);color:var(--ectxt);background:#1e2c3b;border:1px solid var(--ecborder);border-radius:14px;box-shadow:0 17px 44px #050d18b0;overflow:hidden;font-family:inherit;font-size:14px;isolation:isolate}
 #acadEnkesitBox *{box-sizing:border-box}
+#acadEnkesitBox .ec-plan-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #3f7a5e;border-radius:9px;background:#183a2d}
+#acadEnkesitBox .ec-plan-bar b{color:#bff0d6;font-size:13px;margin-right:4px}
+#acadEnkesitBox .ec-plan-bar button{padding:6px 10px;font-size:12.5px}
+#acadEnkesitBox .ec-plan-bar button.ec-on{background:#1d7fc4;color:#fff;border-color:#8cc8f0}
 #acadEnkesitBox.ec-free{transition:none}
 #acadEnkesitBox.ec-sized{display:flex;flex-direction:column;max-height:none}
 #acadEnkesitBox.ec-sized .ec-body{max-height:none!important;flex:1;min-height:0}
@@ -11281,6 +11285,22 @@ function bounds(includeSurveyLayers = false, robust = false) { let x0 = Infinity
   return isFinite(x0) ? [x0, y0, x1, y1] : [0, 0, 100, 100]; }
 function fit() { resize();const [x0, y0, x1, y1] = bounds(true, true); VIEW.cx = (x0 + x1) / 2; VIEW.cy = (y0 + y1) / 2; VIEW.s = Math.min(cv.width / DPR / ((x1 - x0) || 1), cv.height / DPR / ((y1 - y0) || 1)) * 0.9; draw(); }
 ACAD_PLAN.controls(cv,draw,$("kubPlanTools").querySelector(".kub-plan-extra"));
+/* Kübaj planı ↔ Enkesit paneli köprüsü: eksen, alan, plan çizgileri ve ekrana çizim */
+window.ACAD_KUB_PLAN = Object.freeze({
+  canvas: cv,
+  visible: () => !$("v-plan").hidden,
+  world: ev => { const r = cv.getBoundingClientRect(); return [wx(ev.clientX - r.left), wy(ev.clientY - r.top)]; },
+  px: n => n / (VIEW.s || 1),
+  screen: q => { const r = cv.getBoundingClientRect(); return [r.left + sx(q[0]) / DPR, r.top + sy(q[1]) / DPR]; },
+  axis: () => (Array.isArray(ST.eksen) && ST.eksen.length >= 2 ? ST.eksen.map(q => [q[0], q[1]]) : null),
+  km0: () => Number.isFinite(+ST.set?.km0) ? +ST.set.km0 : 0,
+  kubajArea: () => { const a = (ST.alanlar || []).find(x => x.kubaj) || null; return a ? { ad: a.ad || "Kübaj alanı", pts: a.pts.map(q => [q[0], q[1]]) } : null; },
+  lines: () => { const out = []; for (const k of ST.katmanlar || []) { if (!k.show) continue; for (const l of k.lines || []) if (l.length >= 2) out.push({ lay: k.lay, pts: l, closed: false }); for (const pp of k.polys || []) if (pp.p.length >= 2) out.push({ lay: k.lay, pts: pp.p, closed: !!pp.c }); }
+    if (Array.isArray(ST.eksen) && ST.eksen.length >= 2) out.push({ lay: "KUBAJ_EKSENI", pts: ST.eksen, closed: false });
+    (ST.alanlar || []).forEach(a => a.pts?.length >= 3 && out.push({ lay: "ALAN · " + (a.ad || "alan"), pts: a.pts, closed: true })); return out; },
+  redraw: () => draw(),
+  oldSections: () => openPlanSections()
+});
 const sx = e => (e - VIEW.cx) * VIEW.s * DPR + cv.width / 2, sy = n => (VIEW.cy - n) * VIEW.s * DPR + cv.height / 2;
 const wx = X => (X * DPR - cv.width / 2) / (VIEW.s * DPR) + VIEW.cx, wy = Y => VIEW.cy - (Y * DPR - cv.height / 2) / (VIEW.s * DPR);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -11422,6 +11442,7 @@ function drawPlanFrame() {
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(X, Y, 9 * D, 0, 7); ctx.fill(); ctx.fillStyle = "#1f5fbf"; ctx.beginPath(); ctx.arc(X, Y, 6.5 * D, 0, 7); ctx.fill(); }
   if (QMARK) { const X = sx(QMARK[0]), Y = sy(QMARK[1]); ctx.strokeStyle = "#d07a10"; ctx.lineWidth = 2 * D; ctx.beginPath(); ctx.moveTo(X - 10 * D, Y); ctx.lineTo(X + 10 * D, Y); ctx.moveTo(X, Y - 10 * D); ctx.lineTo(X, Y + 10 * D); ctx.stroke(); ctx.beginPath(); ctx.arc(X, Y, 6 * D, 0, 7); ctx.stroke(); }
   if (SNAP) { ctx.strokeStyle = "#d07a10"; ctx.lineWidth = 2 * D; ctx.beginPath(); ctx.arc(sx(SNAP[0]), sy(SNAP[1]), 9 * D, 0, 7); ctx.stroke(); }
+  try { window.ACAD_ENKESIT_PLAN_OVERLAY?.(ctx, sx, sy, D); } catch (e) { console.warn("Enkesit plan katmanı", e); }
 }
 function boundaryFacesAt(model,X,Y) {
   const g=model.grid, col=x=>Math.floor((wx(x)-g.minx)/g.cs), row=y=>Math.floor((wy(y)-g.miny)/g.cs);
@@ -13579,7 +13600,7 @@ window.openKubajPlanSections = async () => {
   if ($("v-plan").hidden) await showTab("plan");
   if (!$("v-plan").hidden) openPlanSections();
 };
-$("planSectionsOpen").onclick = () => planSectionPanel.hidden ? openPlanSections() : closePlanSections();
+$("planSectionsOpen").onclick = () => { if (window.ACAD_ENKESIT?.openFromPlan) window.ACAD_ENKESIT.openFromPlan(); else planSectionPanel.hidden ? openPlanSections() : closePlanSections(); };
 $("planSectionsClose").onclick = closePlanSections;
 $("planSectionsDrawAxis").onclick = () => {
   closePop(); startMode("eksen"); $("planBox").scrollIntoView({ block: "center", behavior: "smooth" });
@@ -35156,6 +35177,7 @@ function ecOpen(){
     <div class="ec-body">
       <div class="ec-row ec-actions"><button type="button" class="ec-primary" data-ec="generate">Enkesitleri çiz</button><button type="button" class="ec-primary" data-ec="pdf" disabled>PDF al</button><button type="button" data-ec="open-json" title="A-CAD kesit projesi (JSON), NetCAD kesit dosyaları (KSE, güzergâh KTB ile birlikte seçilebilir) veya NetCAD enkesit çizimi (NCZ / DXF)">Proje / KSE / NCZ aç</button><button type="button" data-ec="add-compare" title="Başka dosyada çizilmiş kesiti (KSE, NCZ, DXF, JSON, CSV) aynı KM'lere ayrı aşama olarak ekler; farkı görmek için">＋ Kesit ekle</button></div>
       <div id="ecStatus" role="status" aria-live="polite">Önce ekseni seç, ardından genişlik veya alan sınırını belirle.</div>
+      <div class="ec-plan-bar" id="ecPlanBar" hidden><b>Kübaj planı</b><button type="button" data-ec="plan-axis" title="Kübaj projesinin eksenini ve başlangıç KM’sini kullan">Kübaj ekseni</button><button type="button" data-ec="plan-pick" title="Plandaki herhangi bir çizgiye / güzergâha / alana tıkla">👆 Plandan çizgi seç</button><button type="button" data-ec="plan-area" title="Kübaj alanını kesit sınırı yap">Kübaj alanı sınırı</button><button type="button" data-ec="plan-old" title="Kübaj hesabının kesit aralığı ve genişlik ayarları">Kübaj kesit ayarı</button></div>
       <details id="ecInputs" open><summary class="ec-input-head">Eksen ve kesit ölçüleri</summary><div class="ec-inputs"><div class="ec-row ec-axis"><div><b>Eksen</b><small id="ecAxisText">Henüz seçilmedi</small></div><div class="ec-buttons"><button type="button" data-ec="poly" class="ec-primary">Eksen çiz</button><button type="button" data-ec="axis" title="Hazır çizgiye dokun: uç uca bağlı parçalar (kurplar dahil) tek eksen olarak birleştirilir">Çizgi / güzergâh seç</button><button type="button" data-ec="two">2 nokta</button><button type="button" data-ec="axis-reverse" title="Eksenin başlangıç ve bitişini değiştir">⇄ Yönü çevir</button><button type="button" data-ec="ktb" title="NetCAD güzergâh dosyası (KTB): doğrular ve kurplar eksen olur, başlangıç KM dosyadan alınır">KTB güzergâh</button><input id="ecKtbFile" type="file" accept=".ktb,.KTB" hidden></div></div>
       <div class="ec-row ec-modes"><label><input type="radio" name="ecMode" value="width" checked> Sağ / sol genişlik</label><label><input type="radio" name="ecMode" value="area"> Alan sınırı seç</label></div>
       <div id="ecWidthControls" class="ec-fields"><label>Sol (m)<input id="ecLeft" inputmode="decimal" value="10" autocomplete="off"></label><label>Sağ (m)<input id="ecRight" inputmode="decimal" value="10" autocomplete="off"></label></div>
@@ -35216,7 +35238,7 @@ function ecOpen(){
       const action=btn.dataset.ec;
       if(action==='close')ecClose();if(action==='mini')ecCompact(!b.classList.contains('ec-mini'));
       if(action==='axis')ecSelect('axis');if(action==='axis-reverse')ecReverseAxis();if(action==='ktb')ecEl('ecKtbFile').click();if(action==='two')ecSelect('two');if(action==='poly')ecSelect('poly');if(action==='area')ecSelect('area');if(action==='finish')ecFinishAxis();if(action==='undo-point')ecUndoAxisPoint();
-      if(action==='pick-road'||action==='pick-parcel')ecSelect(action);if(action==='volume')ecCalculateVolumes();if(action==='xlsx')ecExportXlsx();if(action==='kse')ecExportKse();if(action==='generate')ecGenerate();if(action==='pdf')ecExportPDF();if(action==='csv')ecExportCSV();if(action==='dxf')ecExportDXF();if(action==='overlay')ecExportOverlay();if(action==='diff-csv')ecExportDiffCSV();
+      if(action==='pick-road'||action==='pick-parcel')ecSelect(action);if(action==='volume')ecCalculateVolumes();if(action==='xlsx')ecExportXlsx();if(action==='kse')ecExportKse();if(action==='plan-axis')ecPlanAxis();if(action==='plan-pick')ecPlanPickMode(!EC.planPick);if(action==='plan-area')ecPlanArea();if(action==='plan-old'){ecCompact(true);window.ACAD_KUB_PLAN?.oldSections();}if(action==='generate')ecGenerate();if(action==='pdf')ecExportPDF();if(action==='csv')ecExportCSV();if(action==='dxf')ecExportDXF();if(action==='overlay')ecExportOverlay();if(action==='diff-csv')ecExportDiffCSV();
       if(action==='prev')ecPage(EC.page-1);if(action==='next')ecPage(EC.page+1);if(action==='edit-undo')ecEditUndo();if(action==='edit-cut')ecCutMode(!EC.cutMode);if(action==='place')ecPlace();if(action==='save-json')ecExportJSON();if(action==='open-json')ecEl('ecJsonFile').click();if(action==='merge-json')ecEl('ecMergeFile').click();if(action==='add-compare'){if(!EC.sections.length)return ecStatus('Önce bir kesit projesi aç veya enkesitleri çiz; sonra karşılaştırılacak kesiti ekle.',true);EC.addCompare=true;ecEl('ecMergeFile').click();}if(action==='add-stage')ecAddStage();if(action==='refresh-models'){ecRefreshSource();ecStatus('Güncel yüzey listesi yenilendi.');}if(action==='copy-stage')ecCopyStage();if(action==='add-point')ecAddPoint();
     }));
     const planLink=document.createElement("button");
@@ -35240,9 +35262,9 @@ function ecIsAxis(e){return e && (e.t==='line'||e.t==='pline')&&!e.closed&&e.pts
 // Güzergâh çoğu zaman birden çok parçadır (doğru + kurp parçaları). Dokunulan parçadan başlayarak
 // uçları 2 cm içinde birleşen açık çizgiler zincirlenir; kollara ayrılan yerde aynı tabaka tercih edilir,
 // yine de birden çok aday kalırsa zincir orada durur.
-function ecChainAxis(start){
+function ecChainAxis(start,pool){
   const tol=.02,cell=.5,key=(x,y)=>Math.floor(x/cell)+','+Math.floor(y/cell),grid=new Map();
-  const cand=ents.filter(o=>o!==start&&ecIsAxis(o)&&lays[o.lay]?.on!==false);
+  const cand=pool?pool.filter(o=>o!==start&&!o.closed&&o.pts.length>=2):ents.filter(o=>o!==start&&ecIsAxis(o)&&lays[o.lay]?.on!==false);
   for(const o of cand)for(const q of [o.pts[0],o.pts[o.pts.length-1]]){const k=key(q[0],q[1]);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(o);}
   const near=p=>{const out=new Set(),gx=Math.floor(p[0]/cell),gy=Math.floor(p[1]/cell);
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of grid.get((gx+i)+','+(gy+j))||[])
@@ -35358,7 +35380,7 @@ function ecSelect(what){
   }
   RUNKEY=null;markTools();draw();
 }
-function ecClose(){EC.axisDrawing=false;ecAxisDrawingUI();EC.serial++;const b=ecEl('acadEnkesitBox');if(b)b.hidden=true;
+function ecClose(){EC.axisDrawing=false;ecAxisDrawingUI();EC.serial++;const b=ecEl('acadEnkesitBox');if(b)b.hidden=true;ecPlanPickMode(false);try{window.ACAD_KUB_PLAN?.redraw();}catch(_){}
   if(cmd && /^Enkesit/.test(cmd.name)){cmd=null;RUNKEY=null;rub=null;markTools();draw();}
 }
 function ecAssertGeometry(){
@@ -35430,7 +35452,7 @@ function ecPage(i){
   if(!EC.sections.length)return;
   EC.page=Math.max(0,Math.min(EC.sections.length-1,i));
   ecRolesSync();const s=EC.sections[EC.page];ecEl('ecPage').textContent=`KM ${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;
-  ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);ecRenderStrip();
+  ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);ecRenderStrip();try{window.ACAD_KUB_PLAN?.redraw();}catch(_){}
   ecEl('ecSectionTable').innerHTML=`<div class="ec-info">Sol ${s.left.toFixed(2)} m · Sağ ${s.right.toFixed(2)} m${s.rows.length?' · '+s.rows.length+' hesap noktası':''} ${s.data?'':'· kot verisi yok'}</div>`;ecRenderEditor();ecUpdateDifference();ecPaftaOnizleme();
   // Show the matching section as a temporary annotation; do not mutate survey entities.
   ANN=[{t:'hl',e:{t:'line',pts:[[s.a[0],s.a[1],0],[s.b[0],s.b[1],0]]}}];draw();
@@ -35894,6 +35916,64 @@ function ecWireFloat(b){
   head.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;b.classList.remove('ec-free','ec-sized');for(const k of ['left','top','right','bottom','width','height'])b.style[k]='';try{localStorage.removeItem('acad-ec-float');}catch(_){}});
   head.title='Sürükleyerek taşı · çift tıkla: yerine döndür';
 }
+// ---- Kübaj planından enkesit: aynı panel, plan ekseni / alanı / çizgileri, kesitler planda canlı ----
+function ecPlanSync(){const bar=ecEl('ecPlanBar'),P=window.ACAD_KUB_PLAN;if(bar)bar.hidden=!(P&&P.visible());const k=bar?.querySelector('[data-ec="plan-pick"]');if(k)k.classList.toggle('ec-on',!!EC.planPick);}
+function ecPlanAxis(quiet){
+  const P=window.ACAD_KUB_PLAN,ax=P?.axis();
+  if(!ax){if(!quiet)ecStatus('Kübaj projesinde eksen yok. “Plandan çizgi seç” ile hazır bir çizgiyi seç veya planda Eksen çiz.',true);return false;}
+  if(!ecSetAxis({t:'pline',closed:false,lay:'KUBAJ_EKSENI',pts:ax.map(q=>[q[0],q[1],0])},true))return false;
+  const k=P.km0();if(ecEl('ecStart'))ecEl('ecStart').value=String(Math.round(k*1000)/1000).replace('.',',');
+  ecStatus('Kübaj ekseni alındı · '+EG.axisLength(ax).toFixed(2)+' m · başlangıç KM '+EG.km(k)+'. Genişliği ve aralığı belirleyip “Enkesitleri çiz”.');return true;
+}
+function ecPlanArea(){
+  const a=window.ACAD_KUB_PLAN?.kubajArea();if(!a)return ecStatus('Kübaj alanı tanımlı değil. Planda “Sınır çiz” veya “Çizimden alan seç”.',true);
+  if(!ecSetArea({t:'pline',closed:true,lay:'KUBAJ_ALANI',ad:a.ad,pts:a.pts.map(q=>[q[0],q[1],0])}))return;
+  const r=document.querySelector('#acadEnkesitBox input[name="ecMode"][value="area"]');if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}
+  ecStatus('Kesit sınırı: '+a.ad+'. Enkesitler alanın içinde kalan genişlikle çizilir.');
+}
+function ecSegDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)):0;return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+function ecPlanPickMode(on){
+  EC.planPick=!!on;const P=window.ACAD_KUB_PLAN;if(P?.canvas)P.canvas.style.cursor=on?'crosshair':'';
+  ecPlanSync();if(on){ecCompact(false);ecStatus('Planda eksen olacak çizgiye veya güzergâha tıkla. Birbirine değen parçalar tek eksen olur; kapalı bir alana tıklarsan kesit sınırı olur. Esc: vazgeç.');}
+}
+function ecPlanPointer(e){
+  const P=window.ACAD_KUB_PLAN,box=ecEl('acadEnkesitBox');if(!P||!P.visible()||!box||box.hidden||e.button!==0)return;
+  const w=P.world(e),tol=P.px(9);
+  if(EC.planPick){
+    e.preventDefault();e.stopImmediatePropagation();
+    let best=null,bd=Infinity;for(const o of P.lines()){const q=o.pts;for(let i=1;i<q.length+(o.closed?1:0);i++){const d=ecSegDist(w,q[i-1],q[i%q.length]);if(d<bd){bd=d;best=o;}}}
+    if(!best||bd>tol*2)return ecStatus('Tıklanan yerde çizgi yok. Çizginin üstüne tıkla (yakınlaştırmak işini kolaylaştırır).',true);
+    ecPlanPickMode(false);
+    if(best.closed){ecSetArea({t:'pline',closed:true,lay:best.lay,pts:best.pts.map(q=>[q[0],q[1],0])});const r=document.querySelector('#acadEnkesitBox input[name="ecMode"][value="area"]');if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}ecStatus('Kapalı alan kesit sınırı yapıldı: '+best.lay+'. Ekseni de seç.');P.redraw();return;}
+    const pool=P.lines().map(o=>({lay:o.lay,closed:o.closed,pts:o.pts.map(q=>[q[0],q[1],0])}));
+    const start=pool.find(o=>o.lay===best.lay&&o.pts.length===best.pts.length&&o.pts.every((q,i)=>q[0]===best.pts[i][0]&&q[1]===best.pts[i][1]));
+    const e2=ecChainAxis({t:'pline',closed:false,lay:start.lay,pts:start.pts},pool.filter(o=>o!==start));
+    ecSetAxis({t:'pline',closed:false,lay:e2.lay,pts:e2.pts,chained:e2.chained},true);P.redraw();return;
+  }
+  // kesit çizgisine tıklama: o KM'ye git
+  if(!EC.sections.length)return;let bi=-1,bd=Infinity;
+  EC.sections.forEach((s,i)=>{if(s.netcad||!s.a||!s.b)return;const d=ecSegDist(w,s.a,s.b);if(d<bd){bd=d;bi=i;}});
+  if(bi>=0&&bd<=tol){e.preventDefault();e.stopImmediatePropagation();ecCompact(false);ecPage(bi);}
+}
+function ecPlanOverlay(g,sx,sy,D){
+  const box=ecEl('acadEnkesitBox');if(!box||box.hidden)return;
+  const line=(pts,col,w,dash)=>{if(!pts||pts.length<2)return;g.save();g.strokeStyle=col;g.lineWidth=w*D;g.setLineDash(dash?dash.map(v=>v*D):[]);g.beginPath();pts.forEach((q,i)=>i?g.lineTo(sx(q[0]),sy(q[1])):g.moveTo(sx(q[0]),sy(q[1])));g.stroke();g.restore();};
+  if(EC.area?.pts)line([...EC.area.pts,EC.area.pts[0]],'#7b3fb5',1.6,[6,4]);
+  if(EC.axis?.pts){line(EC.axis.pts,'#ff8a00',2.6);const a=EC.axis.pts[0];g.fillStyle='#ff8a00';g.beginPath();g.arc(sx(a[0]),sy(a[1]),4.5*D,0,7);g.fill();}
+  const cur=EC.sections[EC.page];
+  EC.sections.forEach((s,i)=>{if(s.netcad||!s.a||!s.b||i===EC.page)return;const ok=EC.layers.some(l=>ecGetProfile(l,i).some(q=>Number.isFinite(q.z)));line([s.a,s.b],ok?'rgba(20,110,190,.75)':'rgba(200,40,40,.8)',1.1);});
+  if(cur&&!cur.netcad&&cur.a&&cur.b){line([cur.a,cur.b],'#e0115f',3.2);
+    g.save();g.font=`bold ${12*D}px Arial`;g.fillStyle='#e0115f';g.strokeStyle='#fff';g.lineWidth=3*D;const t='KM '+EG.km(cur.station),X=sx(cur.b[0])+6*D,Y=sy(cur.b[1]);g.strokeText(t,X,Y);g.fillText(t,X,Y);g.restore();}
+}
+function ecOpenFromPlan(){
+  ecOpen();ecPlanSync();
+  const P=window.ACAD_KUB_PLAN;if(!P)return;
+  if(!P.canvas._ecWired){P.canvas._ecWired=true;P.canvas.addEventListener('pointerdown',ecPlanPointer,{capture:true});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&EC.planPick){ecPlanPickMode(false);ecStatus('Çizgi seçimi bırakıldı.');}});}
+  if(!EC.axis&&!EC.sections.length)ecPlanAxis(true)||ecStatus('Kübaj planından: “Kübaj ekseni” veya “Plandan çizgi seç” ile ekseni belirle; yüzeyler kübaj projesinin siyah / kırmızı modelidir.');
+  P.redraw();
+}
+window.ACAD_ENKESIT_PLAN_OVERLAY=ecPlanOverlay;
 function ecMergeKeyStation(v){
   const s=String(v??'').trim().replace(',','.');const km=s.match(/^(\d+)\+(\d+(?:\.\d+)?)$/);
   if(km)return Number(km[1])*1000+Number(km[2]);
@@ -36872,7 +36952,7 @@ function ecExportDXF(){
 window.ACAD_ENKESIT_AUDIT={compareArea:(reference,current)=>ecCompareProfileArea(reference,current),current:()=>{const r=ecComparisonRefs();return r&&EC.sections.length?ecCompareProfileArea(ecGetProfile(EC.layers[r.b],EC.page),ecGetProfile(EC.layers[r.c],EC.page)):null;}};
 CMDS.ENKESIT=()=>ecOpen();
 ALIAS.ENC='ENKESIT';ALIAS.ENKESITCIZ='ENKESIT';
-window.ACAD_ENKESIT={open:ecOpen,close:ecClose,setAxis:e=>ecSetAxis(e,false),setArea:ecSetArea,generate:ecGenerate,
+window.ACAD_ENKESIT={open:ecOpen,openFromPlan:ecOpenFromPlan,close:ecClose,setAxis:e=>ecSetAxis(e,false),setArea:ecSetArea,generate:ecGenerate,
   state:()=>({axis:EC.axis?.id||null,mode:EC.mode,sections:EC.sections,labels:EC.surfaces.map(s=>s.ad),busy:EC.busy}),
   geometry:EG};
 
