@@ -20,6 +20,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - Dolgu sıyırma tabanından hesaplanır. Sıyırma seçenektir: yok / sabit 20-25-30 cm / çizilmiş; tamamında / yalnız kazı / yalnız dolgu.
 - Çizilmemiş çizgi kabul edilmez; ilk ölçüm esas alınır. Tarih biçimi gg.aa.yyyy.
 - Ara hacim: ortalama alan yöntemi, alanlar 2 haneye yuvarlanır (hakediş Excel'i).
+- Kurp düzeltmesi (Pappus, `ecCurveFactor`, varsayılan açık): her alan ağırlık merkezi ofsetindeki gerçek boyla çarpılır;
+  düz eksende çarpan 1. Excel'de formül `ROUND((D+D)/2*C,2)+düzeltme` olarak yazılır. Plan konumu olmayan
+  (NCZ çiziminden okunan) kesitlerde düzeltme yapılamaz. 251/9 TIN testinde: 0,25 m kesitte düz 3.225 / kurp 3.413 m³,
+  5 m kurp 3.366 m³ (kesit sıklaştırma tek başına kurp farkını kapatmaz).
 
 ## NetCAD dosyaları
 - Kesit dosyası **KSE** (UTF-8, CRLF): `2 @…` ayar, ` 1 sıra KM MODEL|PS` kesit başı, ` 0 ofset kot [SOL|SAĞ|SRn]` nokta.
