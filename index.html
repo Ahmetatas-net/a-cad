@@ -1639,6 +1639,22 @@ body.kub-focus.kub-tools-open #v-plan #kubPlanTools{top:var(--plan-tools-top,66p
  #acadEnkesitBox .ec-compare-picks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 </style>
+<style id="acadTypography">
+/* Yazı düzeni: tek, modern yazı tipi ve bir tık büyük arayüz yazıları (göz yormayan); çizim ve pafta çıktılarını etkilemez */
+:root{--acad-ui-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",Inter,"SF Pro Text",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+body,button,input,select,textarea{font-family:var(--acad-ui-font)!important;letter-spacing:.005em}
+nav.tabs button,#cadNav button,#cadTools button,.cadbar,.cadstat,#acadEnkesitBox,#acadEnkesitBox :is(button,input,select,summary,label,p,small,b,span,div,th,td){font-family:var(--acad-ui-font)!important}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+html body.cadmasa nav.tabs>button,html body nav.tabs>button,html body nav.tabs>a{font-size:12.5px!important;font-weight:600!important}
+html body #cadNav#cadNav>button{font-size:12.5px!important;font-weight:600!important}
+html body #cadTools#cadTools .grp>button,html body.cadmasa #cadTools#cadTools .grp>button{font-size:11.5px!important;font-weight:500!important}
+html body #cadFileCommands#cadFileCommands button,html body #cadFileExtras#cadFileExtras button,html body .acad-final-actions.acad-final-actions button,html body .acad-final-actions.acad-final-actions .filebtn span{font-size:13px!important;font-weight:600!important}
+html body .cadstat.cadstat,html body .cadstat.cadstat button{font-size:12px!important}
+#acadEnkesitBox{font-size:13.5px}
+#acadEnkesitBox button,#acadEnkesitBox select,#acadEnkesitBox input{font-size:13px}
+#acadEnkesitBox summary{font-size:13.5px;font-weight:600}
+#acadEnkesitBox .ec-vres{font-size:13px}
+</style>
 </head>
 <body>
 <script>/* ===== A-CAD kullanıcı girişi (telefon uygulaması sürümü) =====
@@ -29813,7 +29829,7 @@ async function loadFile(f, append, opt) {
     let nf = 0; try { let FF = []; if (D.faces) FF = D.faces; else if (/\.ncz$/i.test(f.name)) FF = K.parseNCZ(new Uint8Array(await f.arrayBuffer())).faces || []; else if (/\.dxf$/i.test(f.name)) { const tx = await f.text(); if (tx.includes("3DFACE")) FF = K.parseDXF(tx).faces || []; }
       for (const fc of FF) { const l = fc.lay == null || fc.lay === "" ? f.name.replace(/\.[^.]+$/, "") : String(fc.lay);
         /* Kaynak diziler sahiplenilir, ayni 3B nokta alt dizileri iki kez kopyalanmaz. */
-        FACES.push({ lay: L(l), p: KAY ? fc.p.map(q => [q[0] + KAY[0], q[1] + KAY[1], q[2]]) : fc.p }); nf++; } } catch (er) { console.error(er); throw new Error('Üçgen/TIN yüklenemedi: '+(er.message||er)); }
+        const LL_ = L(l); (window.ACAD_LAYFILE || (window.ACAD_LAYFILE = {}))[LL_] = f.name; FACES.push({ lay: LL_, p: KAY ? fc.p.map(q => [q[0] + KAY[0], q[1] + KAY[1], q[2]]) : fc.p }); nf++; } } catch (er) { console.error(er); throw new Error('Üçgen/TIN yüklenemedi: '+(er.message||er)); }
     if (!append || !CDOC.name) {
       const isNCZ = /\.ncz$/i.test(f.name), isSourceCAD = /\.(ncz|dxf)$/i.test(f.name);
       const dia = D.nczDiagnostics || {};
@@ -33131,7 +33147,12 @@ window.ACAD_BULUT = () => ({ B: BULUT, F: BULUT && BULUT.lay ? FACES.filter(f =>
 window.LAS_PAL = Object.fromEntries(Object.entries(LAS_SINIF).map(([k, v]) => [k, v[1]]));
 function faceModel(l) { const F = FACES.filter(f => f.lay === l), key = l + "|" + F.length + "|" + FVER; let c = SFC.get(l); if (c && c.key === key) return c.M; const M = K.index(K.facesToModel(F.map(f => ({ p: f.p })))); SFC.set(l, { key, M }); return M; }
 const SCOL = ["#ffd800", "#ff6a6a", "#5ad1ff", "#9dff6a", "#ff9df0"];
-function surfs() { const out = []; [...new Set(FACES.map(f => f.lay))].filter(l => lays[l] && lays[l].on && !/^EGRI_/.test(l)).forEach(l => out.push({ ad: l, M: faceModel(l) }));
+function surfs(withHidden) { const out = [], LF = window.ACAD_LAYFILE || {}, fLays = [...new Set(FACES.map(f => f.lay))].filter(l => lays[l] && (lays[l].on || withHidden) && !/^EGRI_/.test(l)); fLays.forEach(l => out.push({ ad: l, M: faceModel(l), file: LF[l] || "" }));
+  /* CAD çiziminde de aynı dosyadan gelen birden çok üçgen tabakası "Tüm üçgenler · dosya" olarak tek yüzey */
+  { const g = new Map(); for (const l of fLays) { const f = LF[l]; if (!f) continue; if (!g.has(f)) g.set(f, []); g.get(f).push(l); }
+    for (const [f, ls] of g) { if (ls.length < 2) continue; const key = ls.join("|") + "|" + FVER + "|" + FACES.length; const C = window.__acadFaceMerge || (window.__acadFaceMerge = new Map()); let c = C.get(f);
+      if (!c || c.key !== key) { try { const S_ = new Set(ls); c = { key, M: K.index(K.facesToModel(FACES.filter(x => S_.has(x.lay)).map(x => ({ p: x.p })))) }; C.set(f, c); } catch (e) { continue; } }
+      out.push({ ad: "Tüm üçgenler · " + String(f).replace(/\.[a-z0-9_]+$/i, ""), M: c.M, file: f, merged: ls }); } }
   const srcLay = o => { const t = String(o?.src || "").split(" · ").slice(1).join(" · "); return t ? " · " + t : ""; };
   const srcFile = o => String(o?.src || "").split(" · ")[0] || "";
   if (typeof MS !== "undefined" && MS && MS.tri && MS.tri.length) out.push({ ad: "Siyah (ilk hâl)" + (typeof ST !== "undefined" && !ST.ornek ? srcLay(ST.S) : ""), M: MS, file: typeof ST !== "undefined" && !ST.ornek ? srcFile(ST.S) : "" });
@@ -35523,7 +35544,7 @@ async function ecGenerate(){
   if(EC.busy)return false;
   // The Kubaj module boots with an example terrain. NEVER treat demo surfaces as survey data.
   const demo=(typeof ST!=='undefined'&&ST&&ST.ornek===true);
-  const S=surfs().filter(surface=>!(demo && ((typeof MS!=='undefined'&&surface.M===MS)||(typeof MR!=='undefined'&&surface.M===MR))));
+  const S=surfs(true).filter(surface=>!(demo && ((typeof MS!=='undefined'&&surface.M===MS)||(typeof MR!=='undefined'&&surface.M===MR))));
   // A constant design level is meaningful only where a real black terrain model exists.
   const realBlack=S.some(surface=>/^Siyah/.test(surface.ad));
   for(let i=S.length-1;i>=0;i--)if(/Kırmızı \(sabit/.test(S[i].ad)&&!realBlack)S.splice(i,1);
@@ -35634,7 +35655,7 @@ function ecRealModels(force=false){
   const key=String(typeof FVER!=='undefined'?FVER:0)+'/'+String(FACES.length)+'/'+String(typeof ST!=='undefined'?ST?.ornek:'');
   if(!force&&EC.modelCache&&EC.modelCache.key===key)return EC.modelCache.value;
   const demo=(typeof ST!=='undefined'&&ST&&ST.ornek===true);
-  const S=surfs().filter(s=>!(demo&&((typeof MS!=='undefined'&&s.M===MS)||(typeof MR!=='undefined'&&s.M===MR))));
+  const S=surfs(true).filter(s=>!(demo&&((typeof MS!=='undefined'&&s.M===MS)||(typeof MR!=='undefined'&&s.M===MR))));
   const black=S.some(s=>/^Siyah/.test(s.ad));const arr=S.filter(s=>!(/Kırmızı \(sabit/.test(s.ad)&&!black));EC.modelCache={key,value:arr};return arr;
 }
 function ecLayerName(s){return String(s||'Kesit').slice(0,70);}
@@ -36734,7 +36755,8 @@ function ecLayerKind(l){const t=ecLayerKey(l);const red=/kirmizi|(?:^|[^a-z])krm
 function ecLayerOwner(l){return ecNameOwner(ecLayerKey(l));}
 function ecAutoRole(i,taken){
   const own=i>>1,kind=i&1,cov=l=>EC.sections.reduce((a,_,k)=>a+(ecGetProfile(l,k).some(q=>Number.isFinite(q.z))?1:0),0);
-  const pick=list=>list.filter(k=>!taken.has(k)).sort((a,b)=>(EC.layers[b].visible-EC.layers[a].visible)||(cov(EC.layers[b])-cov(EC.layers[a]))||a-b)[0];
+  const mg=l=>/^Tüm üçgenler/.test(l.name)?1:0;
+  const pick=list=>list.filter(k=>!taken.has(k)).sort((a,b)=>(mg(EC.layers[b])-mg(EC.layers[a]))||(EC.layers[b].visible-EC.layers[a].visible)||(cov(EC.layers[b])-cov(EC.layers[a]))||a-b)[0];
   const idx=EC.layers.map((l,k)=>k).filter(k=>ecLayerKind(EC.layers[k])===kind);
   const exact=idx.filter(k=>ecLayerOwner(EC.layers[k])===own);if(exact.length)return pick(exact);
   const general=idx.filter(k=>ecLayerOwner(EC.layers[k])===-1);if(general.length)return pick(general);

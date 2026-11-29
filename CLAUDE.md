@@ -37,6 +37,12 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   sık kesit. 251/9 TIN testi (kırık eksen): 5 m+sıklaştırma kurp 3.232,6 · 1 m 3.240,2 · 0,25 m 3.236,5; düz 3.225.
   Birim testleri: /tmp/acs/curve_unit.js (yay) ve corner_unit.js (köşe) — gerçek hacmi verir.
 
+- CAD ekranında da aynı hesap: `surfs(true)` (enkesit) dosyada kapalı gelen üçgen tabakalarını da alır; `window.ACAD_LAYFILE`
+  yüz tabakası → kaynak dosya; aynı dosyanın üçgen tabakaları "Tüm üçgenler · dosya". Yol 2 CAD testi plandakiyle aynı (t_cady2.py).
+- Yol 9 / 251-9 (/tmp/y9r): yüzey Yol K 3.954 D 2.040 S 491 · 251/9 K 17.651 D 2.833 S 629; A-CAD 1 m Yol 3.966/2.110/503,
+  251/9 17.644/2.828/627. NetCAD 5 m sıyırma Yol 491, 251/9 742 (mükerrerli).
+- Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
+
 ## NetCAD dosyaları
 - Kesit dosyası **KSE** (UTF-8, CRLF): `2 @…` ayar, ` 1 sıra KM MODEL|PS` kesit başı, ` 0 ofset kot [SOL|SAĞ|SRn]` nokta.
   Aynı KM tekrar yazılırsa ayrı parça (arası ölçüsüz). Ofset eksenden gerçek mesafe (sol −, sağ +). `._KSE` = NetCAD yedeği.
