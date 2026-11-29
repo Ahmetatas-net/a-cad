@@ -1479,6 +1479,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #v-plan #kubPlanTools .filebtn input,#planDeviceFile{display:none!important}
 #v-plan #kubPlanTools .filebtn+button.rfBtn{display:none!important}
 #v-plan #kubPlanTools #planOpenDevice{grid-column:1/-1;text-align:left;display:flex;align-items:center;gap:9px;background:#137678;border-color:#42999b;padding:10px 12px!important;color:#fff}
+#v-plan #kubPlanTools #planAddDevice{grid-column:1/-1!important;text-align:left;padding:9px 12px!important;background:#1d4a63;border-color:#4f87a8;color:#e9f6ff;font-weight:600}
 #v-plan #kubPlanTools #planOpenDevice svg{flex:none;width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #v-plan #kubPlanTools #kubBoundary{background:#245a56;border-color:#48867e}
 #v-plan #kubPlanTools button:is(.on,[aria-pressed=true]){background:#0d686e;border-color:#89e0cf;box-shadow:inset 3px 0 #89e0cf}
@@ -1912,6 +1913,7 @@ body.kub-focus.kub-tools-open #v-plan #kubPlanTools{top:var(--plan-tools-top,66p
     <div class="plan-workspace"><aside id="kubPlanTools" class="tool kub-plan-tools" aria-label="Plan komutları">
 <div class="plan-group"><h2 class="plan-title">Proje ve dosyalar</h2>
 <button type="button" id="planOpenDevice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V6a2 2 0 012-2h5l2 3h6a2 2 0 012 2v1M3 17l2-6h16l-3 8H4z"/></svg>Cihazdan proje aç</button>
+<button type="button" id="planAddDevice" title="Açık projeyi kapatmadan dosya ekle: siyah araziye, kırmızı yüzeye ya da çizim olarak üste">＋ Projeye dosya ekle</button>
 <input type="file" id="planDeviceFile" multiple accept=".json,.ncn,.ncz,.dwg,.dxf,.cks,.txt,.csv,.xls,.xlsx,.geojson,.kml,.kmz">
 <button type="button" id="planRecentFiles">Son dosyalar</button><button type="button" id="planSaveProject">Projeyi kaydet</button><button type="button" id="closeKubPlan">Projeyi kapat</button><button type="button" id="reopenKub" hidden>Kapatılan projeyi aç</button>
 <div id="planFileChoice" class="plan-context" hidden><strong id="planChosenName"></strong><button type="button" data-role="new" class="plan-new-field">Ölçülerle yeni proje aç</button><button type="button" data-role="S">Siyah araziye ekle</button><button type="button" data-role="K">Kırmızı yüzeye ekle</button><button type="button" data-role="drawing">Çizim olarak aç</button><button type="button">Vazgeç</button></div><div id="planModelChoice" class="plan-context" hidden><label>Mevcut arazi<select id="planFieldModel"></select></label><button type="button" id="planModelStart">Modeli aç</button><button type="button" id="planModelCancel">Vazgeç</button></div><div id="planFileStatus" role="status"></div></div>
@@ -11257,9 +11259,13 @@ IDB.has(previousKubKey).then(value=>{$("planPreviousProject").hidden=!value;}).c
 
 const deviceKubFile = $("planDeviceFile");
 if (matchMedia("(pointer:coarse)").matches) deviceKubFile.removeAttribute("accept");
+let planAddMode = false;
 deviceKubFile.addEventListener("change", async e => {
-  const files = Array.from(e.target.files); e.target.value = ""; if (!files.length) return;
+  const files = Array.from(e.target.files); e.target.value = ""; const adding = planAddMode; planAddMode = false; if (!files.length) return;
   ++projectRead; clearPlanChoice();
+  const nb = $("planFileChoice").querySelector('[data-role="new"]'), db = $("planFileChoice").querySelector('[data-role="drawing"]');
+  nb.hidden = adding; db.textContent = adding ? "Çizim olarak üste ekle" : "Çizim olarak aç";
+  if (adding && files.some(f => /\.json$/i.test(f.name))) { planFileStatus("Ekleme için NCZ / NCN / DXF / DWG / CSV gibi ölçü veya çizim dosyası seç. JSON proje “Cihazdan proje aç” ile açılır.", true); return; }
   if (files.some(f => /\.json$/i.test(f.name))) {
     if (files.length !== 1) { planFileStatus("JSON projesini tek başına seç. Birden çok saha ölçüsünü birlikte ekleyebilirsin.",true); return; }
     await loadKubFile(files[0],true); return;
@@ -11276,7 +11282,8 @@ $("planFileChoice").addEventListener("click", e => {
   if (button.dataset.role) importPlanFiles(button.dataset.role);
   else { clearPlanChoice(); planFileStatus(""); $("planOpenDevice").focus({preventScroll:true}); }
 });
-$("planOpenDevice").onclick = () => deviceKubFile.click();
+$("planOpenDevice").onclick = () => { planAddMode = false; deviceKubFile.click(); };
+$("planAddDevice").onclick = () => { planAddMode = true; deviceKubFile.click(); };
 $("planRecentFiles").onclick = () => window.RECENT?.show(deviceKubFile);
 $("planSaveProject").onclick = () => $("saveJ").click();
 
