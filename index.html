@@ -36469,9 +36469,9 @@ function ecProfileSegments(profile){
   return segments;
 }
 const ecOwners=['Yol','Parsel','Ortak imalat'];
-const ecPriorityLabels={road:'Yol öncelikli',parcel:'Parsel öncelikli',low:'Düşük proje kotu öncelikli',high:'Yüksek proje kotu öncelikli',shared:'Ortak imalatı ayrı göster'};
+const ecPriorityLabels={divider:'Bölen çizgi: parsel siyahı (hakediş)',road:'Yol öncelikli',parcel:'Parsel öncelikli',low:'Düşük proje kotu öncelikli',high:'Yüksek proje kotu öncelikli',shared:'Ortak imalatı ayrı göster'};
 const ecOwnerFills=[['Yol imalatı','T_YOL','#dc937f'],['Parsel imalatı','T_GB','#74b7bb'],['Ortak imalat','T_ORTAK','#9775ca']];
-function ecPriority(){return ecEl('ecPriority').value||'road';}
+function ecPriority(){return ecEl('ecPriority').value||'divider';}
 function ecVolumePairs(pairs){
   return pairs.length===2&&ecPriority()==='shared'
     ? [...pairs,{owner:2,label:ecOwners[2]}]
@@ -36835,6 +36835,7 @@ function ecOwnsCommon(priority,owner,projectDifference){
 function ecAssignedSections(pairs,i){
   const samples=pairs.map(p=>ecPairSection(p,i));
   if(samples.length!==2)return samples;
+  if(ecPriority()==='divider'&&pairs[0].owner===0&&pairs[1].owner===1)return ecDividerSections(pairs,i,samples);
   const priority=ecPriority(),common=priority==='shared'?[]:null,commonStrip=priority==='shared'?[]:null;
   // Sıyırma da kazı/dolgu ile aynı öncelikle paylaşılır; eşitlikte yola yazılır.
   const stripPriority=priority;
@@ -36853,6 +36854,96 @@ function ecAssignedSections(pairs,i){
   if(common)first.push({...ecBandArea(common),strips:common,strip:ecBandArea(commonStrip).negative,stripStrips:commonStrip,
     valid:!overlap||samples.every(s=>s.valid),partial:overlap&&samples.some(s=>s.partial)});
   return first;
+}
+// Hakediş modeli (bölen çizgi): tek zemin G (yol siyahı, yoksa parsel siyahı), tek proje D (yol kırmızısı, yoksa parsel
+// kırmızısı). G ile D arasındaki malzeme, parsel siyahı çizgisine (= yol proje / şev çizgisi) göre bölünür:
+//  • parsel siyahının zeminde kaldığı bölüm (parsel alanı) tamamen parsel;
+//  • çizgi zeminden ayrıldıktan sonra (şev) çizginin parsel tarafında kalan pay parsel, öbür yanı yol
+//    (şev parsele doğru alçalıyorsa çizginin üstü, yükseliyorsa altı yol);
+//  • inen şev proje hattının altına geçtiyse (şev ayağı) kalan kuyruk ve çizginin bittiği yerden sonrası yol.
+// 3 yüzeyle: Yol = Siyah → Kırmızı, Parsel = Parsel siyahı → Kırmızı seçilir; aynı malzeme iki kez sayılmaz.
+function ecFastProfile(P){
+  const A=(Array.isArray(P)?P:[]).filter(q=>Number.isFinite(q.off)).slice().sort((a,b)=>a.off-b.off),n=A.length,X=A.map(q=>q.off);
+  const f=x=>{if(!n||x<X[0]-1e-7||x>X[n-1]+1e-7)return null;let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(X[m]<=x)lo=m;else hi=m;}
+    const a=A[lo],b=A[hi];if(Math.abs(x-a.off)<1e-7)return Number.isFinite(a.z)?a.z:(Math.abs(x-b.off)<1e-7&&Number.isFinite(b.z)?b.z:null);
+    if(Math.abs(x-b.off)<1e-7)return Number.isFinite(b.z)?b.z:null;if(!Number.isFinite(a.z)||!Number.isFinite(b.z)||b.off-a.off<1e-12)return null;return a.z+(b.z-a.z)*(x-a.off)/(b.off-a.off);};
+  f.xs=X;f.range=()=>{const v=A.filter(q=>Number.isFinite(q.z));return v.length?[v[0].off,v[v.length-1].off]:null;};
+  // parça içi değer (kırık noktada sol/sağ parçayı karıştırmamak için orta noktadan doğrusal)
+  f.lin=(m,x,l,r)=>{const a=f(l+1e-9*(r-l)),b=f(r-1e-9*(r-l));if(a==null||b==null)return f(m)==null?null:f(x);return a+(b-a)*(x-l)/(r-l);};
+  return f;
+}
+function ecDividerSections(pairs,i,samples){
+  const st=ecStrip(),fin=Number.isFinite,tol=0.05;
+  const prof=k=>ecGetProfile(EC.layers[k],i);
+  const GYp=prof(pairs[0].b),DYp=prof(pairs[0].c),GPp=prof(pairs[1].b),DPp=prof(pairs[1].c);
+  const stripOn=k=>st.mode==='thick'&&st.t!=null||st.mode==='layer'&&st.roles[k]!=null;
+  const SBYp=stripOn(0)?ecStripBase(GYp,DYp,st.mode==='layer'?prof(st.roles[0]):null,st):GYp;
+  const SBPp=stripOn(1)?ecStripBase(GPp,DPp,st.mode==='layer'?prof(st.roles[1]):null,st):GPp;
+  const GY=ecFastProfile(GYp),DY=ecFastProfile(DYp),GP=ecFastProfile(GPp),DP=ecFastProfile(DPp),SBY=ecFastProfile(SBYp),SBP=ecFastProfile(SBPp);
+  // kesit genişliği: iki imalatın sınır aralıklarının birleşimi
+  const R=[...samples[0].ranges,...samples[1].ranges].map(r=>r.slice()).sort((a,b)=>a[0]-b[0]),ranges=[];
+  for(const r of R){const l=ranges[ranges.length-1];if(l&&r[0]<=l[1]+1e-9)l[1]=Math.max(l[1],r[1]);else ranges.push(r);}
+  const sr=GP.range(),hasP=!!sr;
+  // parsel hangi yanda: parsel siyahının ortası eksenin solundaysa soldan sağa (u=x), değilse ters (u=-x)
+  const dir=hasP&&(sr[0]+sr[1])/2>0?-1:1,U=x=>dir*x;
+  let X=new Set();for(const f of [GY,DY,GP,DP,SBY,SBP])for(const x of f.xs)X.add(x);for(const [l,r] of ranges){X.add(l);X.add(r);}
+  X=[...X].filter(x=>ranges.some(([l,r])=>x>=l-1e-9&&x<=r+1e-9)).sort((a,b)=>a-b);
+  if(dir<0)X.reverse();
+  // xs: parsel siyahının zeminden (yol siyahı) ayrıldığı ilk yer; öncesi parsel alanı
+  let xs=Infinity,tail=Infinity;
+  if(hasP){
+    for(const x of X){const s=GP(x),g=GY(x);if(s==null)continue;if(g!=null&&Math.abs(s-g)>tol){xs=U(x);break;}}
+    if(!fin(xs)){const pe=dir>0?sr[1]:sr[0];xs=U(pe);} // çizgi hiç ayrılmadıysa: parsel siyahının bittiği yere kadar parsel
+    // kuyruk: inen şev proje hattının altına geçtiği ilk yer
+    for(let k=1;k<X.length;k++){const l=X[k-1],r=X[k],m=(l+r)/2;if(U(m)<=xs+0.05)continue;
+      const sl=GP.lin(m,l,l,r),sr_=GP.lin(m,r,l,r),d=(DY(m)!=null?DY:DP)(m),s=GP(m);
+      if(s==null||d==null||sl==null||sr_==null)continue;if(s<d-1e-3&&(sr_-sl)<=1e-12){tail=U(l);break;}}
+  }
+  const yol=[],par=[],yolS=[],parS=[];
+  const push=(arr,l,r,b,t)=>{if(Math.abs(r-l)>1e-9){const a=l<r?[l,r,b[0],b[1],t[0],t[1]]:[r,l,b[1],b[0],t[1],t[0]];arr.push(a);}};
+  let covered=0;
+  // her parçada: taban (sıyırma tabanı) → proje bandı ve sıyırma bandı (taban → zemin); bölen çizgi kesişimlerinde parçalanır
+  for(let k=1;k<X.length;k++){
+    const L0=X[k-1],R0=X[k];if(Math.abs(R0-L0)<1e-9)continue;const m0=(L0+R0)/2;
+    const useY=GY(m0)!=null,inParcelArea=hasP&&U(m0)<xs;
+    const Gf=inParcelArea&&GP(m0)!=null?GP:useY?GY:GP;
+    const Bf=Gf===GY?SBY:SBP,Df=DY(m0)!=null?DY:DP;
+    const ev=(f,x)=>f.lin(m0,x,L0,R0);
+    if(Gf(m0)==null||Bf(m0)==null||Df(m0)==null)continue;
+    covered+=Math.abs(R0-L0);
+    const sOK=hasP&&!inParcelArea&&U(m0)<tail&&GP(m0)!=null;
+    // alt parçalar: bölen çizginin taban/zemin/proje ile kesişimleri ve taban-proje kesişimi
+    const cuts=[0,1];const lines=[x=>ev(Bf,x),x=>ev(Df,x),x=>ev(Gf,x)];if(sOK)lines.push(x=>ev(GP,x));
+    for(let a=0;a<lines.length;a++)for(let b=a+1;b<lines.length;b++){const u=lines[a](L0)-lines[b](L0),v=lines[a](R0)-lines[b](R0);if(u*v<0)cuts.push(u/(u-v));}
+    cuts.sort((a,b)=>a-b);
+    const rising=sOK?(ev(GP,R0)-ev(GP,L0))*(U(R0)-U(L0))>0:false;
+    // yol payı / parsel payı: banda [lo,hi], parsel = çizginin parsel tarafı
+    for(let c=1;c<cuts.length;c++){
+      const l=L0+(R0-L0)*cuts[c-1],r=L0+(R0-L0)*cuts[c];if(Math.abs(r-l)<1e-10)continue;
+      const at=x=>({b:ev(Bf,x),d:ev(Df,x),g:ev(Gf,x),s:sOK?ev(GP,x):null});
+      const A=at(l),B=at(r),M=at((l+r)/2);
+      const band=(base,top,dst,dstP,both)=>{ // base→top bandı; dst yol, dstP parsel
+        const bl=base(A),br=base(B),tl=top(A),tr=top(B);
+        if(!hasP||(!inParcelArea&&!sOK)){push(dst,l,r,[bl,br],[tl,tr]);return;}
+        if(inParcelArea){push(dstP,l,r,[bl,br],[tl,tr]);return;}
+        if(both){push(dst,l,r,[bl,br],[tl,tr]);return;}
+        const lo=q=>Math.min(base(q),top(q)),hi=q=>Math.max(base(q),top(q)),cl=q=>Math.min(Math.max(q.s,lo(q)),hi(q));
+        const up=top(M)>=base(M); // dolgu: taban altta
+        // çizginin üstü: [cl, hi], altı: [lo, cl]; parsel tarafı: rising ise üst, değilse alt
+        const aboveB=up?[cl(A),cl(B)]:[bl,br],aboveT=up?[tl,tr]:[cl(A),cl(B)];
+        const belowB=up?[bl,br]:[cl(A),cl(B)],belowT=up?[cl(A),cl(B)]:[tl,tr];
+        push(rising?dstP:dst,l,r,aboveB,aboveT);push(rising?dst:dstP,l,r,belowB,belowT);
+      };
+      band(q=>q.b,q=>q.d,yol,par,false);
+      // sıyırma: taban → zemin (negatif band); aynı düşeyde iki sıyırma varsa yola
+      const both=sOK&&useY&&SBP(m0)!=null&&GP(m0)!=null&&GP(m0)-SBP(m0)>1e-4&&GY(m0)-SBY(m0)>1e-4;
+      band(q=>q.g,q=>q.b,yolS,parS,both);
+    }
+  }
+  const width=ranges.reduce((sum,[l,r])=>sum+r-l,0),ringed=samples.some((s,j)=>EC.rings?.[pairs[j].owner]);
+  const valid=ringed?covered>=width-0.0001:covered>1e-8,partial=covered<width-0.0001;
+  const mk=(strips,ss)=>{const a=ecBandArea(strips);return {...a,covered,strips,ranges,strip:ecBandArea(ss).negative,stripStrips:ss,valid,partial,shared:{positive:0,negative:0,strip:0}};};
+  return [mk(yol,yolS),mk(par,parS)];
 }
 function ecVolumeRows(pairs,indices){
   const stations=indices.map(i=>ecAssignedSections(pairs,i));
@@ -37163,7 +37254,7 @@ function ecSetProject(raw) {
   EC.rings=[0,1].map(i=>{const r=raw?.ecRings?.[i];return r&&Array.isArray(r.pts)&&r.pts.length>=3&&r.pts.length<=100000&&r.pts.every(p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(Number.isFinite))?{name:String(r.name||'Alan').slice(0,140),pts:r.pts.map(p=>p.slice(0,2))}:null;});
   EC.roleNames=Array.isArray(raw?.ecRoleNames)?raw.ecRoleNames.slice(0,4).map(n=>typeof n==='string'?n:undefined):[];
   // Old projects only stored a checkbox. Keep road as the default for either old setting.
-  ecEl('ecPriority').value=Object.hasOwn(ecPriorityLabels,raw?.ecPriority)?raw.ecPriority:'road';
+  ecEl('ecPriority').value=Object.hasOwn(ecPriorityLabels,raw?.ecPriority)?raw.ecPriority:'divider';
   ecEl('ecStripMode').value=Object.hasOwn(ecStripModes,raw?.ecStrip?.mode)?raw.ecStrip.mode:'none';
   ecEl('ecStripApply').value=Object.hasOwn(ecStripApplies,raw?.ecStrip?.apply)?raw.ecStrip.apply:'all';
   ecEl('ecStripT').value=Number.isFinite(raw?.ecStrip?.t)?String(raw.ecStrip.t).replace('.',','):'0,25';

@@ -13,6 +13,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 ## Kübaj / enkesit hesap kuralları (hakediş)
 - İmalatlar birbirine karışmaz (mükerrer yok): aynı düşeyde üst üste gelen imalat önceliğe göre tek sahibe yazılır
   (öncelik: yol / parsel / düşük kot / yüksek kot / ortak). Bölen çizgi parsel siyahıdır (= yol proje çizgisi).
+- Varsayılan pay kuralı "Bölen çizgi: parsel siyahı (hakediş)" (`ecDividerSections`): tek zemin (yol siyahı, yoksa parsel siyahı),
+  tek proje (yol kırmızısı, yoksa parsel kırmızısı); parsel siyahının zeminde kaldığı yer parsel, şevde çizginin parsel tarafı parsel,
+  şev ayağından sonrası yol. 3 yüzeyle: Yol = Siyah → Kırmızı, Parsel = Parsel siyahı → Kırmızı. Yol2/267-1 NCZ'de hakediş
+  (Python) sonucuyla parselde %0,5 içinde tutar; yol dolgusundaki fark çizilmemiş yol kırmızısı (6 kesit) kaynaklı.
 - Dolgu sıyırma tabanından hesaplanır. Sıyırma seçenektir: yok / sabit 20-25-30 cm / çizilmiş; tamamında / yalnız kazı / yalnız dolgu.
 - Çizilmemiş çizgi kabul edilmez; ilk ölçüm esas alınır. Tarih biçimi gg.aa.yyyy.
 - Ara hacim: ortalama alan yöntemi, alanlar 2 haneye yuvarlanır (hakediş Excel'i).
