@@ -35270,7 +35270,7 @@ function ecOpen(){
       <div class="ec-row ec-modes"><label><input type="radio" name="ecMode" value="width" checked> Sağ / sol genişlik</label><label><input type="radio" name="ecMode" value="area"> Alan sınırı seç</label></div>
       <div id="ecWidthControls" class="ec-fields"><label>Sol (m)<input id="ecLeft" inputmode="decimal" value="10" autocomplete="off"></label><label>Sağ (m)<input id="ecRight" inputmode="decimal" value="10" autocomplete="off"></label></div>
       <div id="ecAreaControls" class="ec-row" hidden><div><b>Kapalı alan</b><small id="ecAreaText">Bir kapalı alan seç</small></div><button type="button" data-ec="area">Alan seç</button></div>
-      <div class="ec-fields"><label>Enkesit aralığı (m)<input id="ecStep" inputmode="decimal" value="5" autocomplete="off"></label><label>Eksen başlangıç KM (ör. 345 veya 0+345)<input id="ecStart" inputmode="decimal" value="0" autocomplete="off"></label></div><details class="ec-extra"><summary>Ara kilometre ve köşe noktaları</summary><label class="ec-single">Ara kesit kilometreleri (m, başlangıçtan itibaren)<input id="ecExtra" placeholder="Örn. 12.5; 35; 78.4" autocomplete="off"></label><label class="ec-check"><input type="checkbox" id="ecVertices" checked> Eksenin köşe noktalarında da kesit al</label>
+      <div class="ec-fields"><label>Enkesit aralığı (m)<input id="ecStep" inputmode="decimal" value="5" autocomplete="off"></label><label>Eksen başlangıç KM (ör. 345 veya 0+345)<input id="ecStart" inputmode="decimal" value="0" autocomplete="off"></label></div><details class="ec-extra"><summary>Ara kilometre ve köşe noktaları</summary><label class="ec-single" title="Eksen kırılan/döndüğü yerde (kurp) kesitler yelpaze gibi açılır. Bu bölgede kesitler bu aralıkla sıklaştırılır (NetCAD: kurp boyunca sıklaştırma). Boş ya da 0: kapalı.">Kurpta kesit aralığı (m) · eksenin döndüğü yerde sıklaştır<input id="ecCurveStep" inputmode="decimal" value="1" autocomplete="off"></label><label class="ec-single">Ara kesit kilometreleri (m, başlangıçtan itibaren)<input id="ecExtra" placeholder="Örn. 12.5; 35; 78.4" autocomplete="off"></label><label class="ec-check"><input type="checkbox" id="ecVertices" checked> Eksenin köşe noktalarında da kesit al</label>
       <p class="ec-help">Sağ ve sol, eksenin çizim yönüne göredir. Ekseni Bitir veya Enter ile tamamlayabilirsin.</p></details>
       </div></details>
 
@@ -35492,7 +35492,10 @@ function ecAssertGeometry(){
   const right=EC.mode==='width'?ecNum('ecRight',0,2000):null;
   if(EC.mode==='width'&&left+right<0.01)throw Error('Sol + sağ genişlik sıfır olamaz.');
   const step=ecNum('ecStep',0.1,10000),start=ecStartValue();if(!Number.isFinite(start)||start<0||start>1e8)throw Error('Eksen başlangıç KM’si geçersiz: 345 veya 0+345 gibi yaz.');
-  return {P,left,right,step,start,stations:ecStationList(P,step)};
+  let W=EC.mode==='width'?Math.max(left,right):0;
+  if(!W){for(const poly of ecAreaPolys())for(const q of poly){let d=Infinity;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],vx=b[0]-a[0],vy=b[1]-a[1],L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((q[0]-a[0])*vx+(q[1]-a[1])*vy)/L2));d=Math.min(d,Math.hypot(q[0]-a[0]-t*vx,q[1]-a[1]-t*vy));}if(d<1e6)W=Math.max(W,d);}}
+  if(!W)W=30;W=Math.min(W,300);
+  return {P,left,right,step,start,stations:ecStationList(P,step,W)};
 }
 async function ecGenerate(){
   let opt;
@@ -35570,7 +35573,7 @@ function ecDownload(name,content,mime){if(/\.dxf$/i.test(name))return AcadModule
  * Model elevations are calculated by the existing triangle-edge-intersection engine.
  * Manual edits affect cross-section documents only, never the source triangulation.
  */
-function ecStationList(P,step){
+function ecStationList(P,step,W=30){
   const L=EG.axisLength(P),set=EG.stations(P,step,2000).map(s=>s.s);
   const extra=ecEl('ecExtra')?.value.trim()||'';
   if(extra){for(const token of extra.split(/[;,\s]+/).filter(Boolean)){
@@ -35579,6 +35582,15 @@ function ecStationList(P,step){
     set.push(Math.max(0,Math.min(L,v)));
   }}
   if(ecEl('ecVertices')?.checked){let s=0;for(let i=1;i<P.length-1;i++){s+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);set.push(s);}}
+  // Kurpta sıklaştırma: eksenin döndüğü her köşenin çevresinde, kesitlerin yelpaze gibi açıldığı bölge boyunca sık kesit
+  const cs=ecNumText(ecEl('ecCurveStep')?.value);
+  if(Number.isFinite(cs)&&cs>0&&cs<step){let s=0;const zones=[];
+    for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1];s+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const u=Math.atan2(b[1]-a[1],b[0]-a[0]),v=Math.atan2(c[1]-b[1],c[0]-b[0]);let d=Math.abs(v-u);if(d>Math.PI)d=2*Math.PI-d;
+      if(d>0.5*Math.PI/180){const h=W*Math.tan(Math.min(d,170*Math.PI/180)/2)+step;zones.push([Math.max(0,s-h),Math.min(L,s+h)]);}}
+    zones.sort((a,b)=>a[0]-b[0]);const mz=[];for(const z of zones){const l=mz[mz.length-1];if(l&&z[0]<=l[1])l[1]=Math.max(l[1],z[1]);else mz.push(z.slice());}
+    for(const [a,b] of mz){for(let x=Math.ceil(a/cs-1e-9)*cs;x<=b+1e-9;x+=cs)set.push(Math.min(L,Math.round(x*1e6)/1e6));}
+  }
   const out=set.sort((a,b)=>a-b).filter((v,i,a)=>i===0||v-a[i-1]>1e-6);
   if(out.length>2000)throw Error(`Toplam ${out.length} kesit, en fazla 2000. Aralığı büyüt veya ara kesitleri azalt.`);
   return out.map(s=>({s,...EG.pointOnAxis(P,s)}));
@@ -36961,8 +36973,11 @@ function ecCurveFactor(i,j,e){
   const A=EC.sections[i],B=EC.sections[j];if(!A?.p||!B?.p||!A.a||!B.a)return 1;
   let da,db;try{da=ecSectionDirection(A);db=ecSectionDirection(B);}catch(_){return 1;}
   const L0=Math.hypot(B.p[0]-A.p[0],B.p[1]-A.p[1]);if(!(L0>1e-6))return 1;
-  const L=Math.hypot(B.p[0]+e*db[0]-A.p[0]-e*da[0],B.p[1]+e*db[1]-A.p[1]-e*da[1]);
-  const f=L/L0;return Number.isFinite(f)&&f>0&&f<10?f:1;
+  const tx=(B.p[0]-A.p[0])/L0,ty=(B.p[1]-A.p[1])/L0;
+  // ilerleme yönündeki işaretli boy. Kırık eksende iç tarafta kesitler üst üste biner; işaretli boy bu çift taranan
+  // payı tam düşer (köşe etrafında dönme: hacim = A·e·δ), dış taraftaki yelpaze boşluğunu ekler.
+  const L=(B.p[0]+e*db[0]-A.p[0]-e*da[0])*tx+(B.p[1]+e*db[1]-A.p[1]-e*da[1])*ty;
+  const f=L/L0;return Number.isFinite(f)?Math.max(-1000,Math.min(1000,f)):1;
 }
 function ecVolumeRows(pairs,indices){
   const stations=indices.map(i=>ecAssignedSections(pairs,i)),curve=ecCurveOn();
