@@ -708,6 +708,22 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #cadTools [data-c="ENKESIT"]:focus-visible{outline:2px solid #f6d67d;outline-offset:2px}
 #acadEnkesitBox{--ectxt:#e7eff7;--ecmuted:#acc0cf;--ecborder:#42576b;box-sizing:border-box;position:fixed;z-index:2147482600;bottom:14px;right:14px;width:min(790px,calc(100vw - 26px));max-height:min(85dvh,740px);color:var(--ectxt);background:#1e2c3b;border:1px solid var(--ecborder);border-radius:14px;box-shadow:0 17px 44px #050d18b0;overflow:hidden;font-family:inherit;font-size:14px;isolation:isolate}
 #acadEnkesitBox *{box-sizing:border-box}
+#acadEnkesitBox.ec-free{transition:none}
+#acadEnkesitBox.ec-sized{display:flex;flex-direction:column;max-height:none}
+#acadEnkesitBox.ec-sized .ec-body{max-height:none!important;flex:1;min-height:0}
+#acadEnkesitBox.ec-moving{opacity:.93;box-shadow:0 22px 60px #050d18d0;user-select:none}
+#acadEnkesitBox .ec-head{cursor:grab;touch-action:none}
+#acadEnkesitBox.ec-moving .ec-head{cursor:grabbing}
+#acadEnkesitBox .ec-grip{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;z-index:3;background:linear-gradient(135deg,transparent 50%,#7fa3c1 50%,#7fa3c1 58%,transparent 58%,transparent 70%,#7fa3c1 70%,#7fa3c1 78%,transparent 78%);border-bottom-right-radius:14px}
+#acadEnkesitBox .ec-legend .ec-leg{gap:3px;padding:2px 4px 2px 2px;border-radius:7px;border:1px solid transparent}
+#acadEnkesitBox .ec-legend .ec-leg.ec-act{border-color:#5d8db3;background:#dbe9f4}
+#acadEnkesitBox .ec-legend .ec-leg.ec-off{opacity:.45}#acadEnkesitBox .ec-legend .ec-leg.ec-off b{text-decoration:line-through}
+#acadEnkesitBox .ec-legend .ec-leg b{font-weight:600;cursor:pointer;color:#1d3443}
+#acadEnkesitBox .ec-legend .ec-leg b:hover{text-decoration:underline}
+#acadEnkesitBox .ec-legend button{min-height:0;padding:0 4px;font-size:12px;line-height:18px;background:transparent;border:0;color:#4f6f86;cursor:pointer}
+#acadEnkesitBox .ec-legend button:hover{color:#0f5f99}
+#acadEnkesitBox .ec-legend .ec-leg-smart{border:1px solid #5d8db3!important;border-radius:7px;padding:1px 8px!important;color:#14507d!important;background:#eef5fb!important}
+#acadEnkesitBox .ec-legend .ec-leg-input{font-size:12px;padding:2px 6px;min-width:190px;border-radius:6px;border:1px solid #6f9cc0;background:#0f1b27;color:#fff}
 #acadEnkesitBox[hidden],#acadEnkesitBox [hidden]{display:none!important}
 #acadEnkesitBox .ec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#263b4f;border-bottom:1px solid #476179;padding:10px 14px}
 #acadEnkesitBox .ec-head strong{display:block;font-size:16px;color:#f5f9fd}
@@ -34991,7 +35007,13 @@ window.CADX && (CADX._olc = () => { const T = {}; let t = performance.now(); sna
 
 /* panelleri daralt / genişlet, ızgara, tema */
 (() => { const B = document.body; let D_ = {}; try { D_ = JSON.parse(localStorage.getItem("acad-dar") || "{}"); } catch (e) { }
-  const uy = () => { for (const k of ["sol", "ust", "sag", "tam"]) { B.classList.toggle("dar-" + k, !!D_[k]); document.querySelectorAll(`[data-dar="${k}"]`).forEach(b => b.classList.toggle("on", !!D_[k])); } try { localStorage.setItem("acad-dar", JSON.stringify(D_)); } catch (e) { } setTimeout(() => { window.dispatchEvent(new Event("resize")); draw(); }, 30); };
+  // Tam ekran ve şerit gizleme yalnız bu oturum içindir: sayfa yeniden açılınca araç şeridi ve menüler her zaman görünür
+  delete D_.tam; delete D_.ust;
+  const geri = document.createElement("button"); geri.type = "button"; geri.id = "acadPanelsBack"; geri.textContent = "☰ Menüleri ve araç şeridini göster"; geri.title = "Tam ekran / gizli şerit kapanır (F4)";
+  geri.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483000;padding:7px 14px;border-radius:999px;border:1px solid #6f9cc0;background:#1d7fc4;color:#fff;font-weight:700;box-shadow:0 6px 18px #0008;cursor:pointer;display:none";
+  geri.addEventListener("click", () => { D_.tam = false; D_.ust = false; uy(); }); document.body.appendChild(geri); window.addEventListener("acad:tab", () => setTimeout(() => { geri.style.display = (D_.tam || D_.ust) && B.classList.contains("cadmasa") && !document.getElementById("v-cad")?.hidden ? "" : "none"; }, 60));
+  const uy = () => { for (const k of ["sol", "ust", "sag", "tam"]) { B.classList.toggle("dar-" + k, !!D_[k]); document.querySelectorAll(`[data-dar="${k}"]`).forEach(b => b.classList.toggle("on", !!D_[k])); }
+    geri.style.display = (D_.tam || D_.ust) && B.classList.contains("cadmasa") && !document.getElementById("v-cad")?.hidden ? "" : "none"; try { localStorage.setItem("acad-dar", JSON.stringify(D_)); } catch (e) { } setTimeout(() => { window.dispatchEvent(new Event("resize")); draw(); }, 30); };
   document.querySelectorAll("[data-dar]").forEach(b => b.addEventListener("click", () => { D_[b.dataset.dar] = !D_[b.dataset.dar]; uy(); }));
   document.addEventListener("keydown", e => { if (e.key === "F4" && B.classList.contains("cadmasa")) { e.preventDefault(); D_.tam = !D_.tam; uy(); } });
   let koyu = true; try { koyu = localStorage.getItem("acad-tema") !== "acik"; } catch (e) { } const tm = () => { B.classList.toggle("cadkoyu", koyu); try { localStorage.setItem("acad-tema", koyu ? "koyu" : "acik"); } catch (e) { } };
@@ -35123,7 +35145,7 @@ function ecOpen(){
     b=document.createElement('section');b.id='acadEnkesitBox';b.setAttribute('role','dialog');b.setAttribute('aria-label','Enkesit çiz');
     b.innerHTML=`<header class="ec-head"><div><strong>Enkesit Çiz</strong><small>CAD üçgen yüzeyinden gerçek kotlar</small></div><div class="ec-hbtn"><button type="button" class="ec-axis-ctl" data-ec="undo-point" title="Son eksen noktasını geri al">↶</button><button type="button" class="ec-axis-ctl ec-finish" data-ec="finish" title="Ekseni tamamla">✓ Bitir</button><button type="button" data-ec="mini" aria-label="Küçült">▁</button><button type="button" data-ec="close" aria-label="Kapat">✕</button></div></header>
     <div class="ec-body">
-      <div class="ec-row ec-actions"><button type="button" class="ec-primary" data-ec="generate">Enkesitleri çiz</button><button type="button" class="ec-primary" data-ec="pdf" disabled>PDF al</button><button type="button" data-ec="open-json" title="A-CAD kesit projesi (JSON), NetCAD kesit dosyaları (KSE, güzergâh KTB ile birlikte seçilebilir) veya NetCAD enkesit çizimi (NCZ / DXF)">Proje / KSE / NCZ aç</button></div>
+      <div class="ec-row ec-actions"><button type="button" class="ec-primary" data-ec="generate">Enkesitleri çiz</button><button type="button" class="ec-primary" data-ec="pdf" disabled>PDF al</button><button type="button" data-ec="open-json" title="A-CAD kesit projesi (JSON), NetCAD kesit dosyaları (KSE, güzergâh KTB ile birlikte seçilebilir) veya NetCAD enkesit çizimi (NCZ / DXF)">Proje / KSE / NCZ aç</button><button type="button" data-ec="add-compare" title="Başka dosyada çizilmiş kesiti (KSE, NCZ, DXF, JSON, CSV) aynı KM'lere ayrı aşama olarak ekler; farkı görmek için">＋ Kesit ekle</button></div>
       <div id="ecStatus" role="status" aria-live="polite">Önce ekseni seç, ardından genişlik veya alan sınırını belirle.</div>
       <details id="ecInputs" open><summary class="ec-input-head">Eksen ve kesit ölçüleri</summary><div class="ec-inputs"><div class="ec-row ec-axis"><div><b>Eksen</b><small id="ecAxisText">Henüz seçilmedi</small></div><div class="ec-buttons"><button type="button" data-ec="poly" class="ec-primary">Eksen çiz</button><button type="button" data-ec="axis" title="Hazır çizgiye dokun: uç uca bağlı parçalar (kurplar dahil) tek eksen olarak birleştirilir">Çizgi / güzergâh seç</button><button type="button" data-ec="two">2 nokta</button><button type="button" data-ec="axis-reverse" title="Eksenin başlangıç ve bitişini değiştir">⇄ Yönü çevir</button><button type="button" data-ec="ktb" title="NetCAD güzergâh dosyası (KTB): doğrular ve kurplar eksen olur, başlangıç KM dosyadan alınır">KTB güzergâh</button><input id="ecKtbFile" type="file" accept=".ktb,.KTB" hidden></div></div>
       <div class="ec-row ec-modes"><label><input type="radio" name="ecMode" value="width" checked> Sağ / sol genişlik</label><label><input type="radio" name="ecMode" value="area"> Alan sınırı seç</label></div>
@@ -35186,7 +35208,7 @@ function ecOpen(){
       if(action==='close')ecClose();if(action==='mini')ecCompact(!b.classList.contains('ec-mini'));
       if(action==='axis')ecSelect('axis');if(action==='axis-reverse')ecReverseAxis();if(action==='ktb')ecEl('ecKtbFile').click();if(action==='two')ecSelect('two');if(action==='poly')ecSelect('poly');if(action==='area')ecSelect('area');if(action==='finish')ecFinishAxis();if(action==='undo-point')ecUndoAxisPoint();
       if(action==='pick-road'||action==='pick-parcel')ecSelect(action);if(action==='volume')ecCalculateVolumes();if(action==='xlsx')ecExportXlsx();if(action==='generate')ecGenerate();if(action==='pdf')ecExportPDF();if(action==='csv')ecExportCSV();if(action==='dxf')ecExportDXF();if(action==='overlay')ecExportOverlay();if(action==='diff-csv')ecExportDiffCSV();
-      if(action==='prev')ecPage(EC.page-1);if(action==='next')ecPage(EC.page+1);if(action==='edit-undo')ecEditUndo();if(action==='edit-cut')ecCutMode(!EC.cutMode);if(action==='place')ecPlace();if(action==='save-json')ecExportJSON();if(action==='open-json')ecEl('ecJsonFile').click();if(action==='merge-json')ecEl('ecMergeFile').click();if(action==='add-stage')ecAddStage();if(action==='refresh-models'){ecRefreshSource();ecStatus('Güncel yüzey listesi yenilendi.');}if(action==='copy-stage')ecCopyStage();if(action==='add-point')ecAddPoint();
+      if(action==='prev')ecPage(EC.page-1);if(action==='next')ecPage(EC.page+1);if(action==='edit-undo')ecEditUndo();if(action==='edit-cut')ecCutMode(!EC.cutMode);if(action==='place')ecPlace();if(action==='save-json')ecExportJSON();if(action==='open-json')ecEl('ecJsonFile').click();if(action==='merge-json')ecEl('ecMergeFile').click();if(action==='add-compare'){if(!EC.sections.length)return ecStatus('Önce bir kesit projesi aç veya enkesitleri çiz; sonra karşılaştırılacak kesiti ekle.',true);EC.addCompare=true;ecEl('ecMergeFile').click();}if(action==='add-stage')ecAddStage();if(action==='refresh-models'){ecRefreshSource();ecStatus('Güncel yüzey listesi yenilendi.');}if(action==='copy-stage')ecCopyStage();if(action==='add-point')ecAddPoint();
     }));
     const planLink=document.createElement("button");
     planLink.type="button";
@@ -35508,7 +35530,7 @@ function ecSvg(section){
   out+=`<text x="4" y="233" fill="#3c5866" font-size="12" font-weight="700">Ofset (m)</text><text x="4" y="258" fill="#3c5866" font-size="12" font-weight="700">Kot (m)</text>`;
   for(const off of offs){const xx=x(off),val=ecProfileVal(p,off);out+=`<line x1="${xx}" y1="211" x2="${xx}" y2="271" stroke="#c4d2d8"/><text x="${xx}" y="233" text-anchor="middle" fill="#233d48" font-size="12">${off>0?'+':''}${off.toFixed(2)}</text>`;if(Number.isFinite(val))out+=`<text x="${xx}" y="258" text-anchor="middle" fill="${ortakPaftaProfilRengi(ecHex(primary.color))}" font-weight="700" font-size="12">${val.toFixed(2)}</text>`;}
   out+='</svg>';
-  out+='<div class="ec-legend">'+active.map(l=>`<span><i style="background:${ortakPaftaProfilRengi(ecHex(l.color))}"></i>${ecHtml(l.name)}${l.edited?' ✎':''}</span>`).join('')+'</div>';
+  out+='<div class="ec-legend" data-ec-legend>'+EC.layers.map((l,i)=>`<span class="ec-leg${l.visible?'':' ec-off'}${i===EC.activeLayer?' ec-act':''}"><button type="button" class="ec-leg-eye" data-leg-vis="${i}" title="${l.visible?'Gizle':'Göster'}" aria-label="${l.visible?'Gizle':'Göster'}">${l.visible?'◉':'○'}</button><i style="background:${ortakPaftaProfilRengi(ecHex(l.color))}"></i><b data-leg-act="${i}" title="Tıkla: etkin yüzey (noktaları sürükle) · Çift tıkla: adını değiştir">${ecHtml(l.name)}${l.edited?' ✎':''}</b><button type="button" class="ec-leg-ren" data-leg-ren="${i}" title="Adını değiştir" aria-label="Adını değiştir">✎</button></span>`).join('')+(EC.layers.some(l=>ecSmartName(l.name)&&ecSmartName(l.name)!==l.name)?'<button type="button" class="ec-leg-smart" data-leg-smart title="Tabaka adlarından okunur adlar üret: Yol 9 · Siyah kot gibi">✨ Okunur adlar</button>':'')+'</div>';
   if(pairs.length){
     out+='<div class="ec-note">'+volumePairs.map((r,i)=>{const v=assigned[i];
       return '<div><b>'+r.label+'</b> · '+(v.valid?(v.stripStrips?.length||v.strip?'Sıyırma '+(v.strip||0).toLocaleString('tr-TR',{maximumFractionDigits:2})+' m² · ':'')+'Kazı '+v.negative.toLocaleString('tr-TR',{maximumFractionDigits:2})+' m² · Dolgu '+v.positive.toLocaleString('tr-TR',{maximumFractionDigits:2})+' m²':'Seçili alan içinde eksik kot')+'</div>';
@@ -35540,6 +35562,7 @@ function ecWireEditor(b){
   b.querySelector('#ecSource').addEventListener('focus',ecRefreshSource);for(const id of ['ecBaseLayer','ecCompareLayer'])b.querySelector('#'+id).addEventListener('change',()=>{ecClearVolume();EC.outputRevision++;ecUpdateDifference();ecPaftaOnizleme();});
   b.querySelector('#ecSource').addEventListener('pointerdown',ecRefreshSource);
   b.querySelector('#ecJsonFile').addEventListener('change',e=>ecQueueFiles(e.target,true));
+  b.addEventListener('click',ecLegendClick);ecWireFloat(b);
   b.querySelector('#ecKtbFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f)ecLoadKtb(f);});
   b.querySelector('#ecMergeFile').addEventListener('change',e=>ecQueueFiles(e.target,false));
   b.addEventListener('change',e=>{
@@ -35714,10 +35737,14 @@ function ecNetcadDocument(R){
     return out;
   };
   const sections=[],profiles=names.map(()=>[]);
+  // NetCAD her kesitte eksen yerine INFO_CER tabakasında kısa bir düşey çizgi bırakır: ofset 0 odur
+  const axisMarks=LN.filter(l=>/^INFO_CER$/i.test(l.lay)&&Math.abs(l.pts[0][0]-l.pts[1][0])<1e-6);let axisFound=0;
   for(const c of cells){
     const segs=names.map(n=>per.get(n).get(c)||[]),xs=segs.flat().flatMap(s=>[s[0],s[2]]);
     if(!xs.length){sections.push(null);continue;}
-    const lo=Math.min(...xs),hi=Math.max(...xs),mid=(lo+hi)/2,left=mid-lo+.01,right=hi-mid+.01;
+    const lo=Math.min(...xs),hi=Math.max(...xs),mk=axisMarks.filter(l=>cellOf(l.pts[0][0],l.pts[0][1])===c&&cellOf(l.pts[1][0],l.pts[1][1])===c);
+    const ax=mk.length===1?(mk[0].pts[0][0]-c.x)/SX:null,okAx=ax!==null&&ax>lo-50&&ax<hi+50;if(okAx)axisFound++;
+    const mid=okAx?ax:(lo+hi)/2,left=Math.max(.01,mid-lo+.01),right=Math.max(.01,hi-mid+.01);
     sections.push({station:c.station,left,right,p:[c.x+mid*SX,c.y0],a:[c.x+(mid-left)*SX,c.y0],b:[c.x+(mid+right)*SX,c.y0],rows:[],data:true,netcad:true});
     segs.forEach((sg,k)=>profiles[k].push(chain(sg.map(([a,za,b,zb])=>[a-mid,za,b-mid,zb]))));
   }
@@ -35738,7 +35765,7 @@ function ecNetcadDocument(R){
   const colors=R.layerColors||{},guess=n=>/krm|kirmizi|kırmızı/i.test(n)?'#c0262b':/syr|siyirma|sıyırma/i.test(n)?'#2f8f4e':/par/i.test(n)?'#1aa6a6':'#222222';
   const layers=names.map((n,k)=>({id:'ncz_'+k+'_'+Date.now().toString(36),name:ecLayerName(n),color:ecHex(typeof colors[n]==='string'?colors[n]:guess(n)),visible:true,edited:false,origin:'NetCAD enkesit çizimi',profiles:profiles[k]}));
   const secs=keep.map(i=>sections[i]);
-  const report=secs.length+' NetCAD kesiti · '+names.length+' yüzey · ölçek 1/'+dx+(dy!==dx?' – 1/'+dy:'')+(med==null?' · kot yazısı denetlenemedi':' · kot denetimi '+checked+' yazı, medyan fark '+med.toFixed(3)+' m'+(med>.02?' ⚠ ölçek veya kıyas uyuşmuyor olabilir':''));
+  const report=secs.length+' NetCAD kesiti · '+names.length+' yüzey · '+(axisFound===secs.length?'ofsetler eksenden':axisFound?axisFound+'/'+secs.length+' kesitte eksen işareti':'eksen işareti yok, ofset kesit ortasından')+' · ölçek 1/'+dx+(dy!==dx?' – 1/'+dy:'')+(med==null?' · kot yazısı denetlenemedi':' · kot denetimi '+checked+' yazı, medyan fark '+med.toFixed(3)+' m'+(med>.02?' ⚠ ölçek veya kıyas uyuşmuyor olabilir':''));
   return {sections:secs,layers,axis:null,project:null,report};
 }
 // ---- NetCAD kesit dosyası (KSE) → A-CAD kesit projesi ----
@@ -35804,6 +35831,59 @@ function ecKseDocument(txt,filename,axis,km0){
   const pts=profiles.reduce((a,p)=>a+p.length,0);
   const report=filename+': '+list.length+' kesit · '+pts+' nokta'+(zname?' · '+zname:'')+(P?' · '+onAxis+'/'+list.length+' KM eksene oturdu':' · eksen yok (plan konumu yok)')+(gaps?' · '+gaps+' ölçüsüz aralık (parçalı KM)':'')+(back?' · ⚠ '+back+' geri dönen nokta atlandı':'')+(bad?' · ⚠ '+bad+' satır okunamadı':'');
   return {sections,layers,axis:P&&onAxis?P.map(q=>[q[0],q[1]]):null,project:null,report};
+}
+// Tabaka adından okunur kesit adı: HKDS_4_YOL9_KRMZ → "Yol 9 · Kırmızı kot", 251_9_SYH → "251/9 · Siyah kot"
+function ecSmartName(raw){
+  const n=String(raw||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const kind=/(?:^|[^a-z])syr|siyirma/.test(n)?'Sıyırma tabanı':/kirmizi|(?:^|[^a-z])krmz?(?:[^a-z]|$)|proje/.test(n)?'Kırmızı kot':/siyah|(?:^|[^a-z])syh(?:[^a-z]|$)|zemin|arazi/.test(n)?'Siyah kot':null;
+  if(!kind)return null;
+  const yol=n.match(/yol\s*_?\s*(\d+)/),par=n.match(/(?:^|[^0-9])(\d{2,4})[_\/](\d{1,3})(?:[^0-9]|$)/);
+  const own=yol?'Yol '+yol[1]:par?par[1]+'/'+par[2]+' Parsel':/yol/.test(n)?'Yol':/parsel/.test(n)?'Parsel':null;
+  return own?own+' · '+kind:kind;
+}
+const ecNameHints=['Yol · Siyah kot','Yol · Kırmızı kot','Yol · Sıyırma tabanı','Parsel · Siyah kot','Parsel · Kırmızı kot','Parsel · Sıyırma tabanı','İlk ölçüm','Son ölçüm'];
+function ecRenameLayer(i,name){
+  const l=EC.layers[i];if(!l)return;const v=ecLayerName(String(name||'').trim());if(!v||v===l.name)return ecRefreshPlot();
+  if(EC.layers.some((x,j)=>j!==i&&x.name===v)){ecStatus('“'+v+'” adı başka yüzeyde kullanılıyor.',true);return ecRefreshPlot();}
+  const old=l.name;l.name=v;ecSyncDiffSelectors();ecRefreshPlot();ecStatus('“'+old+'” → “'+v+'”. Pafta ve Excel bu adla çıkar. Kayıtlı projeye işlemek için Projeyi kaydet.');
+}
+function ecStartRename(i){
+  const t=document.querySelector(`#acadEnkesitBox [data-leg-act="${i}"]`);const l=EC.layers[i];if(!t||!l)return;
+  const hints=[ecSmartName(l.name),...ecNameHints].filter((v,k,a)=>v&&a.indexOf(v)===k);
+  t.outerHTML=`<input class="ec-leg-input" data-leg-input="${i}" value="${ecHtml(l.name)}" maxlength="70" list="ecNameHintList"><datalist id="ecNameHintList">${hints.map(h=>`<option value="${ecHtml(h)}">`).join('')}</datalist>`;
+  const inp=document.querySelector(`#acadEnkesitBox [data-leg-input="${i}"]`);inp.focus();inp.select();
+  let done=false;const fin=ok=>{if(done)return;done=true;ok?ecRenameLayer(i,inp.value):ecRefreshPlot();};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true);}if(e.key==='Escape'){e.preventDefault();fin(false);}});
+  inp.addEventListener('blur',()=>fin(true));
+}
+function ecLegendClick(e){
+  const t=e.target.closest('[data-leg-vis],[data-leg-act],[data-leg-ren],[data-leg-smart]');if(!t||!t.closest('[data-ec-legend]'))return;
+  if(t.hasAttribute('data-leg-vis')){const l=EC.layers[+t.dataset.legVis];l.visible=!l.visible;ecRefreshPlot();return;}
+  if(t.hasAttribute('data-leg-ren'))return ecStartRename(+t.dataset.legRen);
+  if(t.hasAttribute('data-leg-smart')){let k=0;EC.layers.forEach(l=>{const v=ecSmartName(l.name);if(v&&v!==l.name&&!EC.layers.some(x=>x.name===v)){l.name=v;k++;}});ecSyncDiffSelectors();ecRefreshPlot();return ecStatus(k+' yüzeye okunur ad verildi. Beğenmediğini ✎ ile değiştir.');}
+  if(t.hasAttribute('data-leg-act')){
+    const i=+t.dataset.legAct;if(e.detail>1)return ecStartRename(i);
+    clearTimeout(EC.legTimer);EC.legTimer=setTimeout(()=>{if(EC.activeLayer!==i){EC.activeLayer=i;EC.layers[i].visible=true;ecRefreshPlot();ecStatus('Etkin yüzey: '+EC.layers[i].name+' · noktalarını sürükleyerek kotu düzeltebilirsin.');}},220);
+  }
+}
+// Panel sürükle / boyutlandır: başlıktan tutup taşı, sağ alt köşeden büyüt; konum tarayıcıda saklanır
+function ecWireFloat(b){
+  const head=b.querySelector('.ec-head');if(!head||head._ecFloat)return;head._ecFloat=true;
+  const grip=document.createElement('div');grip.className='ec-grip';grip.title='Boyutlandır';b.appendChild(grip);
+  const save=()=>{try{const r=b.getBoundingClientRect();localStorage.setItem('acad-ec-float',JSON.stringify({x:r.left,y:r.top,w:r.width,h:b.classList.contains('ec-sized')?r.height:null}));}catch(_){}};
+  const place=(x,y)=>{const r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight;x=Math.min(Math.max(0,x),Math.max(0,W-Math.min(r.width,W)));y=Math.min(Math.max(0,y),Math.max(0,H-48));
+    b.classList.add('ec-free');Object.assign(b.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'});};
+  try{const o=JSON.parse(localStorage.getItem('acad-ec-float')||'null');if(o&&innerWidth>700){if(o.w)b.style.width=Math.min(o.w,innerWidth-10)+'px';if(o.h){b.classList.add('ec-sized');b.style.height=Math.min(o.h,innerHeight-10)+'px';}place(o.x,o.y);}}catch(_){}
+  const drag=(el,fn)=>el.addEventListener('pointerdown',e=>{
+    if(e.button!==0||(el===head&&e.target.closest('button,input,select,a')))return;
+    e.preventDefault();const r=b.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;el.setPointerCapture(e.pointerId);b.classList.add('ec-moving');
+    const mv=ev=>fn(r,ev.clientX-sx,ev.clientY-sy),up=()=>{el.removeEventListener('pointermove',mv);b.classList.remove('ec-moving');save();};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up,{once:true});el.addEventListener('pointercancel',up,{once:true});
+  });
+  drag(head,(r,dx,dy)=>place(r.left+dx,r.top+dy));
+  drag(grip,(r,dx,dy)=>{b.classList.add('ec-sized');place(r.left,r.top);b.style.width=Math.max(380,Math.min(innerWidth-r.left-4,r.width+dx))+'px';b.style.height=Math.max(260,Math.min(innerHeight-r.top-4,r.height+dy))+'px';});
+  head.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;b.classList.remove('ec-free','ec-sized');for(const k of ['left','top','right','bottom','width','height'])b.style[k]='';try{localStorage.removeItem('acad-ec-float');}catch(_){}});
+  head.title='Sürükleyerek taşı · çift tıkla: yerine döndür';
 }
 function ecMergeKeyStation(v){
   const s=String(v??'').trim().replace(',','.');const km=s.match(/^(\d+)\+(\d+(?:\.\d+)?)$/);
@@ -35927,8 +36007,24 @@ function ecCombineDocument(set,data,filename,mode,tag){
 let ecFileQueue=Promise.resolve();
 function ecQueueFiles(input,open){
   const files=Array.from(input.files||[]);input.value='';
-  const mode=ecEl('ecMergeMode').value,tag=ecEl('ecMergeLabel').value.trim();
-  if(files.length)ecFileQueue=ecFileQueue.then(()=>ecReadBatch(files,open,mode,tag)).catch(error=>ecStatus(error.message,true));
+  const compare=!open&&EC.addCompare;EC.addCompare=false;
+  const mode=compare?'stage':ecEl('ecMergeMode').value,tag=ecEl('ecMergeLabel').value.trim();
+  if(!files.length)return;
+  const before=EC.layers.length;
+  ecFileQueue=ecFileQueue.then(()=>ecReadBatch(files,open,mode,tag)).then(()=>{if(compare)ecFocusComparison(before);}).catch(error=>ecStatus(error.message,true));
+}
+// Eklenen kesiti aynı adlı (ön ekli) eski yüzeyle karşılaştırmaya hazırlar
+function ecFocusComparison(before){
+  if(EC.layers.length<=before)return ecStatus('Eklenen dosyada bu KM’lerle eşleşen yeni yüzey bulunamadı.',true);
+  const plain=n=>String(n).split(' · ').pop().replace(/\s*\(\d+\)$/,'').toLocaleLowerCase('tr');
+  const key=n=>ecSmartName(plain(n))||plain(n);let c=before,ref=-1;
+  for(let j=before;j<EC.layers.length&&ref<0;j++){const r=EC.layers.findIndex((l,i)=>i<before&&key(l.name)===key(EC.layers[j].name));if(r>=0){c=j;ref=r;}}
+  ecSyncDiffSelectors();
+  ecEl('ecBaseLayer').value=String(ref>=0?ref:0);ecEl('ecCompareLayer').value=String(c);
+  const det=document.querySelector('#acadEnkesitBox .ec-compare-controls');if(det)det.open=true;
+  EC.layers.forEach((l,i)=>{if(i>=before)l.visible=true;});
+  ecRefreshPlot();
+  ecStatus((EC.layers.length-before)+' yüzey eklendi · '+EC.layers[ref>=0?ref:0].name+' ↔ '+EC.layers[c].name+' farkı “Aşama farkı” bölümünde. Lejanttan adları düzeltebilirsin.');
 }
 async function ecReadBatch(files,open,mode,tag){
   try{
