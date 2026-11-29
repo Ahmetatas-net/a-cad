@@ -11875,6 +11875,14 @@ function pickArea(X,Y,selected=null){
     if(!isKub)kub3Boundary(ring,true,hit);closePop();showTab("kesit");
   }catch(error){const msg=$("pop").querySelector("[role=status]")||$("pop").appendChild(document.createElement("p"));msg.setAttribute("role","status");msg.textContent=error.message;}};
   return true; }
+/* Bilgi kartı (nokta / alan sorgusu) başlığından tutulup plan içinde taşınabilir */
+(() => { const pop = $("pop"); let d = null;
+  pop.addEventListener("pointerdown", e => { const head = e.target.closest(".row"); if (!head || head !== pop.firstElementChild || e.target.closest("button")) return;
+    const r = pop.getBoundingClientRect(), host = pop.offsetParent?.getBoundingClientRect() || { left: 0, top: 0 }; d = { dx: e.clientX - r.left, dy: e.clientY - r.top, host }; pop.setPointerCapture(e.pointerId); e.preventDefault(); });
+  pop.addEventListener("pointermove", e => { if (!d) return; Object.assign(pop.style, { left: Math.max(0, e.clientX - d.dx - d.host.left) + "px", top: Math.max(0, e.clientY - d.dy - d.host.top) + "px", right: "auto", bottom: "auto" }); });
+  const up = () => { d = null; }; pop.addEventListener("pointerup", up); pop.addEventListener("pointercancel", up);
+  new MutationObserver(() => { const h = pop.firstElementChild; if (h && h.classList.contains("row")) { h.style.cursor = "grab"; h.style.touchAction = "none"; h.title = "Sürükleyerek taşı"; } }).observe(pop, { childList: true });
+})();
 function closePop() { $("pop").hidden = true; PICK = null; if (MODE === "sec") { PSEL = null; PMOVE = null; } draw(); }
 /* ---------- Plan: seç · sil · taşı · düzenle (noktalar, alanlar, eksen) ---------- */
 let PSEL = null, PMOVE = null, PBOX = null, PUNDO = [];
@@ -35251,6 +35259,8 @@ function ecOpen(){
     });
     b.querySelectorAll('input[name="ecMode"]').forEach(el=>el.addEventListener('change',()=>{
       EC.mode=el.value;ecEl('ecWidthControls').hidden=EC.mode!=='width';ecEl('ecAreaControls').hidden=EC.mode!=='area';ecInputsChanged();
+      // Planda alan moduna geçince sınır yoksa doğrudan planda alan seçimi başlar
+      if(EC.mode==='area'&&!EC.area&&ecInPlan()&&!EC.planPick){ecWirePlan();ecPlanPickMode(true,'area');}
     }));
     b.querySelectorAll('#ecLeft,#ecRight,#ecStep,#ecStart,#ecExtra').forEach(input=>input.addEventListener('input',ecInputsChanged));b.querySelector('#ecVertices').addEventListener('change',ecInputsChanged);ecWireEditor(b);
   }
