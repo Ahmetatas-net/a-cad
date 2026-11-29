@@ -35114,7 +35114,7 @@ function ecOpen(){
     <div class="ec-body">
       <div class="ec-row ec-actions"><button type="button" class="ec-primary" data-ec="generate">Enkesitleri çiz</button><button type="button" class="ec-primary" data-ec="pdf" disabled>PDF al</button><button type="button" data-ec="open-json" title="A-CAD kesit projesi (JSON) veya NetCAD enkesit çizimi (NCZ / DXF)">Proje / NCZ aç</button></div>
       <div id="ecStatus" role="status" aria-live="polite">Önce ekseni seç, ardından genişlik veya alan sınırını belirle.</div>
-      <details id="ecInputs" open><summary class="ec-input-head">Eksen ve kesit ölçüleri</summary><div class="ec-inputs"><div class="ec-row ec-axis"><div><b>Eksen</b><small id="ecAxisText">Henüz seçilmedi</small></div><div class="ec-buttons"><button type="button" data-ec="poly" class="ec-primary">Eksen çiz</button><button type="button" data-ec="axis" title="Hazır çizgiye dokun: uç uca bağlı parçalar (kurplar dahil) tek eksen olarak birleştirilir">Çizgi / güzergâh seç</button><button type="button" data-ec="two">2 nokta</button><button type="button" data-ec="axis-reverse" title="Eksenin başlangıç ve bitişini değiştir">⇄ Yönü çevir</button></div></div>
+      <details id="ecInputs" open><summary class="ec-input-head">Eksen ve kesit ölçüleri</summary><div class="ec-inputs"><div class="ec-row ec-axis"><div><b>Eksen</b><small id="ecAxisText">Henüz seçilmedi</small></div><div class="ec-buttons"><button type="button" data-ec="poly" class="ec-primary">Eksen çiz</button><button type="button" data-ec="axis" title="Hazır çizgiye dokun: uç uca bağlı parçalar (kurplar dahil) tek eksen olarak birleştirilir">Çizgi / güzergâh seç</button><button type="button" data-ec="two">2 nokta</button><button type="button" data-ec="axis-reverse" title="Eksenin başlangıç ve bitişini değiştir">⇄ Yönü çevir</button><button type="button" data-ec="ktb" title="NetCAD güzergâh dosyası (KTB): doğrular ve kurplar eksen olur, başlangıç KM dosyadan alınır">KTB güzergâh</button><input id="ecKtbFile" type="file" accept=".ktb,.KTB" hidden></div></div>
       <div class="ec-row ec-modes"><label><input type="radio" name="ecMode" value="width" checked> Sağ / sol genişlik</label><label><input type="radio" name="ecMode" value="area"> Alan sınırı seç</label></div>
       <div id="ecWidthControls" class="ec-fields"><label>Sol (m)<input id="ecLeft" inputmode="decimal" value="10" autocomplete="off"></label><label>Sağ (m)<input id="ecRight" inputmode="decimal" value="10" autocomplete="off"></label></div>
       <div id="ecAreaControls" class="ec-row" hidden><div><b>Kapalı alan</b><small id="ecAreaText">Bir kapalı alan seç</small></div><button type="button" data-ec="area">Alan seç</button></div>
@@ -35173,7 +35173,7 @@ function ecOpen(){
     b.querySelectorAll('[data-ec]').forEach(btn=>btn.addEventListener('click',()=>{
       const action=btn.dataset.ec;
       if(action==='close')ecClose();if(action==='mini')ecCompact(!b.classList.contains('ec-mini'));
-      if(action==='axis')ecSelect('axis');if(action==='axis-reverse')ecReverseAxis();if(action==='two')ecSelect('two');if(action==='poly')ecSelect('poly');if(action==='area')ecSelect('area');if(action==='finish')ecFinishAxis();if(action==='undo-point')ecUndoAxisPoint();
+      if(action==='axis')ecSelect('axis');if(action==='axis-reverse')ecReverseAxis();if(action==='ktb')ecEl('ecKtbFile').click();if(action==='two')ecSelect('two');if(action==='poly')ecSelect('poly');if(action==='area')ecSelect('area');if(action==='finish')ecFinishAxis();if(action==='undo-point')ecUndoAxisPoint();
       if(action==='pick-road'||action==='pick-parcel')ecSelect(action);if(action==='volume')ecCalculateVolumes();if(action==='generate')ecGenerate();if(action==='pdf')ecExportPDF();if(action==='csv')ecExportCSV();if(action==='dxf')ecExportDXF();if(action==='overlay')ecExportOverlay();if(action==='diff-csv')ecExportDiffCSV();
       if(action==='prev')ecPage(EC.page-1);if(action==='next')ecPage(EC.page+1);if(action==='edit-undo')ecEditUndo();if(action==='edit-cut')ecCutMode(!EC.cutMode);if(action==='place')ecPlace();if(action==='save-json')ecExportJSON();if(action==='open-json')ecEl('ecJsonFile').click();if(action==='merge-json')ecEl('ecMergeFile').click();if(action==='add-stage')ecAddStage();if(action==='refresh-models'){ecRefreshSource();ecStatus('Güncel yüzey listesi yenilendi.');}if(action==='copy-stage')ecCopyStage();if(action==='add-point')ecAddPoint();
     }));
@@ -35223,6 +35223,17 @@ function ecChainAxis(start){
   if(parts===1)return start;
   ecStatus(parts+' parça tek eksen olarak birleştirildi'+(stop?' ('+stop+')':'')+'.');
   return {t:'pline',closed:false,lay:start.lay,pts,chained:parts};
+}
+async function ecLoadKtb(file){
+  try{
+    const txt=await file.text(),o=A.ktbParse(txt),ax=A.ktbAxis(o);
+    if(!ax.pts||ax.pts.length<2)throw Error('KTB içinde eksen bulunamadı.');
+    const e={t:'pline',closed:false,lay:'KTB_GUZERGAH',pts:ax.pts.map(p=>[p[0],p[1],0]),ktb:file.name};
+    if(!ecSetAxis(e,true))return;
+    if(Number.isFinite(ax.km0)){ecEl('ecStart').value=String(Math.round(ax.km0*1000)/1000).replace('.',',');}
+    ecStatus(file.name+' · '+ax.description+' · başlangıç KM '+EG.km(ax.km0||0)+' · '+EG.axisLength(e.pts).toFixed(2)+' m. Genişlikleri belirleyip “Enkesitleri çiz” düğmesine bas.');
+    ecUpdateLabels();
+  }catch(err){ecStatus('KTB okunamadı: '+err.message,true);}
 }
 function ecReverseAxis(){
   if(!EC.axis)return ecStatus('Önce ekseni seç.',true);
@@ -35518,6 +35529,7 @@ function ecWireEditor(b){
   b.querySelector('#ecSource').addEventListener('focus',ecRefreshSource);for(const id of ['ecBaseLayer','ecCompareLayer'])b.querySelector('#'+id).addEventListener('change',()=>{ecClearVolume();EC.outputRevision++;ecUpdateDifference();ecPaftaOnizleme();});
   b.querySelector('#ecSource').addEventListener('pointerdown',ecRefreshSource);
   b.querySelector('#ecJsonFile').addEventListener('change',e=>ecQueueFiles(e.target,true));
+  b.querySelector('#ecKtbFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f)ecLoadKtb(f);});
   b.querySelector('#ecMergeFile').addEventListener('change',e=>ecQueueFiles(e.target,false));
   b.addEventListener('change',e=>{
     const t=e.target;
