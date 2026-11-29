@@ -35516,6 +35516,9 @@ async function ecGenerate(){
   EC.busy=false;const valid=out.filter(x=>x.data).length;
   if(!out.length||!valid){ecEl('ecResults').hidden=!EC.sections.length;ecStatus(!out.length?`Seçilen alan içinde kesit oluşmadı (${skipped} istasyon alan dışında). Önceki kesitler korundu.`:'Yeni ayarlarda gerçek yüzey kotu yok. Önceki kesitler korundu.',true);return false;}
   ecClearVolume();EC.sections=out;EC.surfaces=S;EC.page=0;EC.inputsDirty=false;ecInitLayers(S,out);const smartNote=ecSmartSurfaces();
+  {/* yeni kesitler eski KM aralığının dışındaysa aralık temizlenir: "Bu aralıkta kesit yok" kalmasın */
+    const f=ecEl('ecVolFrom'),t=ecEl('ecVolTo'),lo=f.value.trim()?ecMergeKeyStation(f.value):-Infinity,hi=t.value.trim()?ecMergeKeyStation(t.value):Infinity;
+    if((f.value.trim()||t.value.trim())&&out.filter(x=>x.station>=lo-0.006&&x.station<=hi+0.006).length<2){f.value='';t.value='';}}
   ecEl('ecResults').hidden=false;
   ecEl('ecSummary').textContent=`${out.length} kesit · ${valid} kotlu · ${withoutKot} kot verisi yok · ${skipped} alan dışında${failed?' · '+failed+' hesap hatası':''}`;
   document.querySelector('#acadEnkesitBox [data-ec="csv"]').disabled=!valid;
@@ -36822,7 +36825,7 @@ function ecCalculateVolumes(){
     const from=ecEl('ecVolFrom').value.trim(),to=ecEl('ecVolTo').value.trim(),lo=from?ecMergeKeyStation(from):-Infinity,hi=to?ecMergeKeyStation(to):Infinity;
     if(isNaN(lo)||isNaN(hi)||lo>hi)throw Error('Geçerli bir başlangıç ve bitiş KM gir.');
     const indices=EC.sections.map((s,i)=>i).filter(i=>EC.sections[i].station>=lo-0.006&&EC.sections[i].station<=hi+0.006);
-    if(!indices.length)throw Error('Bu aralıkta kesit yok.');
+    if(!indices.length)throw Error(`Bu aralıkta kesit yok. Kesitler KM ${EG.km(EC.sections[0].station)} – ${EG.km(EC.sections[EC.sections.length-1].station)} arasında; KM aralığını boşalt ya da bu aralıktan yaz.`);
     let pairs=ecChosenPairs();
     const picks=ecRoles.map((_,i)=>ecEl('ecRole'+i).value);
     for(let i=0;i<4;i+=2)if((picks[i]||picks[i+1])&&(picks[i]===''||picks[i+1]===''||picks[i]===picks[i+1]))throw Error(ecRoles[i].split(' ')[0]+' için iki farklı siyah ve kırmızı yüzey seç.');
