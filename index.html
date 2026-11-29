@@ -37064,6 +37064,7 @@ function ecCalculateVolumes(){
       const a=EC.sections[indices[0]].station,b=EC.sections[indices[indices.length-1]].station;
       const head=`<div class="ec-vres-head">Hesap: <b>KM ${km(a)} → ${km(b)}</b> · ${indices.length} kesit · ${(b-a).toFixed(2).replace('.',',')} m · ortalama alan yöntemi${ecCurveOn()?' + <b>kurp düzeltmesi</b>':''}`+(pairs.length===2?` · ortak imalat: <b>${ecPriorityLabels[ecPriority()]}</b>`:'')+(withStrip?` · sıyırma: <b>${st.mode==='thick'?String(st.t).replace('.',',')+' m':'çizilmiş taban'}</b>, ${ecStripApplies[st.apply].toLocaleLowerCase('tr')}`:' · sıyırma yok')+'</div>';
       let T={s:0,k:0,f:0},rowsHtml='';
+      const warn=pairs.length===2&&ecPriority()!=='divider'&&(pairs[0].c===pairs[1].c||pairs[0].b===pairs[1].b)?`<div class="ec-vres-head" style="color:#ffb35c"><b>Dikkat:</b> Yol ve Parsel aynı ${pairs[0].c===pairs[1].c?'kırmızı':'siyah'} yüzeyi kullanıyor; “${ecPriorityLabels[ecPriority()]}” kuralında ortak malzemenin tamamı ${ecPriority()==='parcel'?'parsele':'tek imalata'} yazılır. Hakediş için “Kesişen imalatın payı” = <b>${ecPriorityLabels.divider}</b> seç.</div>`:'';
       results.forEach((r,j)=>{const p=volumePairs[j];
         if(r.used){T.s+=r.strip||0;T.k+=r.cut;T.f+=r.fill;}
         const note=[];if(r.used<r.rows.length)note.push(`${r.rows.length-r.used} aralıkta eksik kot (hesaba girmedi)`);if(r.partial)note.push(`${r.partial} aralıkta yalnız ölçülü genişlik`);
@@ -37073,7 +37074,7 @@ function ecCalculateVolumes(){
       const total=results.length>1?`<tr class="ec-vres-total"><th colspan="3">TOPLAM (mükerrer yok)</th>`+(withStrip?`<td class="n">${format(T.s)}</td>`:'')+`<td class="n">${format(T.k)}</td><td class="n">${format(T.f)}</td></tr>`:'';
       const table=`<table class="ec-vres"><thead><tr><th>İmalat</th><th>İlk hâl · siyah</th><th>Son hâl · kırmızı</th>`+(withStrip?'<th class="n">Sıyırma m³</th>':'')+`<th class="n">Kazı m³</th><th class="n">Dolgu m³</th></tr></thead><tbody>${rowsHtml}${total}</tbody></table>`;
       const det=results.map((r,j)=>'<details><summary>'+ecHtml(r.label)+' · KM aralıkları</summary>'+r.rows.map(row=>'<div>'+km(row.from)+' – '+km(row.to)+' · '+(row.k==null?'Eksik kot':(withStrip?'S '+format(row.s)+' · ':'')+'K '+format(row.k)+' · D '+format(row.f)+' m³')+'</div>').join('')+'</details>').join('');
-      out.innerHTML=head+table+det;return;
+      out.innerHTML=head+warn+table+det;return;
     }
     out.innerHTML=priority+results.map((r,j)=>{
       const p=volumePairs[j];
@@ -37296,7 +37297,7 @@ function ecSetProject(raw) {
   EC.rings=[0,1].map(i=>{const r=raw?.ecRings?.[i];return r&&Array.isArray(r.pts)&&r.pts.length>=3&&r.pts.length<=100000&&r.pts.every(p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(Number.isFinite))?{name:String(r.name||'Alan').slice(0,140),pts:r.pts.map(p=>p.slice(0,2))}:null;});
   EC.roleNames=Array.isArray(raw?.ecRoleNames)?raw.ecRoleNames.slice(0,4).map(n=>typeof n==='string'?n:undefined):[];
   // Old projects only stored a checkbox. Keep road as the default for either old setting.
-  ecEl('ecPriority').value=Object.hasOwn(ecPriorityLabels,raw?.ecPriority)?raw.ecPriority:'divider';
+  ecEl('ecPriority').value=Object.hasOwn(ecPriorityLabels,raw?.ecPriority)&&!(raw.ecPriority==='road'&&!raw.ecPriorityV)?raw.ecPriority:'divider';
   ecEl('ecStripMode').value=Object.hasOwn(ecStripModes,raw?.ecStrip?.mode)?raw.ecStrip.mode:'none';
   ecEl('ecStripApply').value=Object.hasOwn(ecStripApplies,raw?.ecStrip?.apply)?raw.ecStrip.apply:'all';
   ecEl('ecStripT').value=Number.isFinite(raw?.ecStrip?.t)?String(raw.ecStrip.t).replace('.',','):'0,25';
@@ -37308,7 +37309,7 @@ function ecSetProject(raw) {
   ecEl("ecPaper").value=raw?.paper==="a3"?"a3":"a4";
   ecEl("ecPrintScale").value=String(raw?.printScale || 150);
 }
-function ecProject() { return {...EC.project,ecRoleNames:EC.roleNames,ecRings:EC.rings,ecPriority:ecPriority(),ecStrip:(({mode,apply,t})=>({mode,apply,t}))(ecStrip()),ecStripNames:EC.stripNames||[],is:EC.project?.is || CDOC?.name || "",shadeAll:!!ecEl("ecShadeAll")?.checked,paper:ecEl("ecPaper")?.value||"a4",printScale:Number(ecEl("ecPrintScale")?.value)||150}; }
+function ecProject() { return {...EC.project,ecRoleNames:EC.roleNames,ecRings:EC.rings,ecPriority:ecPriority(),ecPriorityV:2,ecStrip:(({mode,apply,t})=>({mode,apply,t}))(ecStrip()),ecStripNames:EC.stripNames||[],is:EC.project?.is || CDOC?.name || "",shadeAll:!!ecEl("ecShadeAll")?.checked,paper:ecEl("ecPaper")?.value||"a4",printScale:Number(ecEl("ecPrintScale")?.value)||150}; }
 function ecPaftaProfilleri(index) {
   return EC.layers.map((layer,i)=>({
     layer:"ENK_PROFIL_"+(i+1),name:layer.name,color:ecHex(layer.color),visible:layer.visible,
