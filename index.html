@@ -769,6 +769,13 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #acadEnkesitBox .ec-axis-ctl{display:none;background:#146b8c;color:#f4fbff;border-color:#6da4be;font-weight:700}
 #acadEnkesitBox.ec-drawing .ec-axis-ctl{display:inline-flex;align-items:center}
 #acadEnkesitBox.ec-drawing .ec-head{background:#124764}
+#acadEnkesitBox .ec-strip{display:flex;gap:2px;margin:8px 0 2px;min-height:18px;flex-wrap:wrap}
+#acadEnkesitBox .ec-strip button{flex:1 1 8px;min-width:8px;max-width:26px;height:18px;padding:0;border-radius:3px;border:1px solid rgba(0,0,0,.25);cursor:pointer;position:relative;font-size:10px;line-height:16px;color:#173040}
+#acadEnkesitBox .ec-strip .ok{background:#4caf6e}#acadEnkesitBox .ec-strip .part{background:#e8c04a}#acadEnkesitBox .ec-strip .bad{background:#d9534f;color:#fff}#acadEnkesitBox .ec-strip .none{background:#8a9aa3}
+#acadEnkesitBox .ec-strip .cur{outline:2px solid #fff;outline-offset:1px}#acadEnkesitBox .ec-strip .ed::after{content:'✎';position:absolute;inset:0;font-size:10px}
+#acadEnkesitBox .ec-strip-info{font-size:12px;color:#bfd4e5;margin:2px 0 6px}#acadEnkesitBox .ec-strip-info b{color:#fff}
+#acadEnkesitBox .ec-edit-tools{gap:6px;align-items:center;flex-wrap:wrap}#acadEnkesitBox .ec-edit-tools [aria-pressed="true"]{background:#c0392b;color:#fff}
+#acadEnkesitBox #ecChart svg circle[data-pt]{cursor:ns-resize;touch-action:none}#acadEnkesitBox #ecChart.ec-cutting svg{cursor:crosshair}
 #acadEnkesitBox .ec-single{display:flex;flex-direction:column;font-size:12px;color:#bfd4e5;gap:4px;margin:8px 0}
 #acadEnkesitBox .ec-single input,#acadEnkesitBox .ec-stage-actions input:not([type=checkbox]),#acadEnkesitBox .ec-stage-actions select,
 #acadEnkesitBox .ec-layer-row input[type=text],#acadEnkesitBox .ec-point-table input{
@@ -35117,7 +35124,7 @@ function ecOpen(){
 
 
       <details id="ecAreas"><summary>Yol ve parsel sınırları</summary><div class="ec-fields"><label>Yol alanı<select id="ecRing0"></select></label><label>Parsel alanı<select id="ecRing1"></select></label></div><div class="ec-row"><button type="button" data-ec="pick-road">Yol sınırını planda seç</button><button type="button" data-ec="pick-parcel">Parsel sınırını planda seç</button></div><small>CAD’deki kapalı alanları tabaka ve alan büyüklüğüyle seç. Enkesitleri çizdiğinde ölçü genişliği seçilen iki alanı kapsar.</small></details>
-      <div id="ecResults" class="ec-results" hidden><div id="ecSummary" class="ec-summary"></div><div class="ec-pager"><button type="button" data-ec="prev">‹ Önceki</button><span id="ecPage"></span><button type="button" data-ec="next">Sonraki ›</button></div><div id="ecChart"></div><details id="ecPaftaGorunum"><summary>Kesit paftası · 1/150</summary><div class="ec-row" style="margin-top:8px"><button id="ecPaftaOlc" type="button" aria-pressed="false" disabled>İki nokta ölç</button><small id="ecPaftaOlcumSonuc" role="status"></small></div><canvas id="ecPaftaKanvas" aria-label="1/150 enkesit paftası"></canvas><div id="ecPaftaDurum" class="ec-note" role="status"></div></details><div id="ecSectionTable"></div><section class="ec-vol"><div class="ec-row"><b>Enkesit kübajı</b><button type="button" class="ec-primary" data-ec="volume">Hesapla</button></div>
+      <div id="ecResults" class="ec-results" hidden><div id="ecSummary" class="ec-summary"></div><div class="ec-pager"><button type="button" data-ec="prev">‹ Önceki</button><span id="ecPage"></span><button type="button" data-ec="next">Sonraki ›</button></div><div id="ecStrip" class="ec-strip" role="list" aria-label="Kesit durumu"></div><div id="ecStripInfo" class="ec-strip-info"></div><div class="ec-row ec-edit-tools"><button type="button" data-ec="edit-undo" disabled>↶ Geri al</button><button type="button" data-ec="edit-cut" aria-pressed="false">✂ Aralığı hesaptan çıkar</button><small id="ecEditHint">Etkin yüzeyin noktalarını sürükleyerek kotu düzelt.</small></div><div id="ecChart"></div><details id="ecPaftaGorunum"><summary>Kesit paftası · 1/150</summary><div class="ec-row" style="margin-top:8px"><button id="ecPaftaOlc" type="button" aria-pressed="false" disabled>İki nokta ölç</button><small id="ecPaftaOlcumSonuc" role="status"></small></div><canvas id="ecPaftaKanvas" aria-label="1/150 enkesit paftası"></canvas><div id="ecPaftaDurum" class="ec-note" role="status"></div></details><div id="ecSectionTable"></div><section class="ec-vol"><div class="ec-row"><b>Enkesit kübajı</b><button type="button" class="ec-primary" data-ec="volume">Hesapla</button></div>
       <details id="ecVolumeSettings"><summary>Yüzey eşleştirme ve KM aralığı</summary><div class="ec-fields">${ecRoles.map((r,i)=>'<label>'+r+'<select id="ecRole'+i+'"></select></label>').join('')}<label>Başlangıç KM<input id="ecVolFrom" placeholder="İlk kesit"></label><label>Bitiş KM<input id="ecVolTo" placeholder="Son kesit"></label></div><label class="ec-single">Kesişen imalatın payı<select id="ecPriority">${Object.entries(ecPriorityLabels).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')}</select></label><small>Ortak kazı veya dolgu bir kez hesaplanır. Kot önceliği kırmızı proje kotlarına bakar. Eşitlikte ortak miktar yol imalatına yazılır.</small><div class="ec-fields ec-strip"><label>Sıyırma<select id="ecStripMode">${Object.entries(ecStripModes).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripApplyWrap">Sıyırma yapılan yer<select id="ecStripApply">${Object.entries(ecStripApplies).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripTWrap">Sıyırma kalınlığı (m)<input id="ecStripT" inputmode="decimal" list="ecStripTList" value="0,25"><datalist id="ecStripTList"><option value="0,20"></option><option value="0,25"></option><option value="0,30"></option></datalist></label><label id="ecStripRoleWrap0">Yol sıyırma tabanı<select id="ecStripRole0"></select></label><label id="ecStripRoleWrap1">Parsel sıyırma tabanı<select id="ecStripRole1"></select></label></div><small id="ecStripHelp">Sıyırma açıkken kazı ve dolgu sıyırma tabanından hesaplanır. Aynı düşeyde iki imalatın sıyırması üst üste gelirse ortak payı yukarıdaki seçime göre bir kez yazılır.</small></details><div id="ecVolumeOut" aria-live="polite"></div></section>
        <details class="ec-compare-controls"><summary>Aşama farkı ve kesit alanı</summary>
          <div class="ec-compare-picks"><label>Referans / ilk ölçüm<select id="ecBaseLayer"></select></label><label>Karşılaştırılacak aşama<select id="ecCompareLayer"></select></label><button type="button" data-ec="diff-csv">📊 Fark raporu CSV</button></div>
@@ -35168,7 +35175,7 @@ function ecOpen(){
       if(action==='close')ecClose();if(action==='mini')ecCompact(!b.classList.contains('ec-mini'));
       if(action==='axis')ecSelect('axis');if(action==='two')ecSelect('two');if(action==='poly')ecSelect('poly');if(action==='area')ecSelect('area');if(action==='finish')ecFinishAxis();if(action==='undo-point')ecUndoAxisPoint();
       if(action==='pick-road'||action==='pick-parcel')ecSelect(action);if(action==='volume')ecCalculateVolumes();if(action==='generate')ecGenerate();if(action==='pdf')ecExportPDF();if(action==='csv')ecExportCSV();if(action==='dxf')ecExportDXF();if(action==='overlay')ecExportOverlay();if(action==='diff-csv')ecExportDiffCSV();
-      if(action==='prev')ecPage(EC.page-1);if(action==='next')ecPage(EC.page+1);if(action==='place')ecPlace();if(action==='save-json')ecExportJSON();if(action==='open-json')ecEl('ecJsonFile').click();if(action==='merge-json')ecEl('ecMergeFile').click();if(action==='add-stage')ecAddStage();if(action==='refresh-models'){ecRefreshSource();ecStatus('Güncel yüzey listesi yenilendi.');}if(action==='copy-stage')ecCopyStage();if(action==='add-point')ecAddPoint();
+      if(action==='prev')ecPage(EC.page-1);if(action==='next')ecPage(EC.page+1);if(action==='edit-undo')ecEditUndo();if(action==='edit-cut')ecCutMode(!EC.cutMode);if(action==='place')ecPlace();if(action==='save-json')ecExportJSON();if(action==='open-json')ecEl('ecJsonFile').click();if(action==='merge-json')ecEl('ecMergeFile').click();if(action==='add-stage')ecAddStage();if(action==='refresh-models'){ecRefreshSource();ecStatus('Güncel yüzey listesi yenilendi.');}if(action==='copy-stage')ecCopyStage();if(action==='add-point')ecAddPoint();
     }));
     const planLink=document.createElement("button");
     planLink.type="button";
@@ -35190,7 +35197,7 @@ function ecOpen(){
 function ecIsAxis(e){return e && (e.t==='line'||e.t==='pline')&&!e.closed&&e.pts?.length>=2;}
 function ecIsArea(e){return e&&e.t==='pline'&&e.closed&&e.pts?.length>=3;}
 function ecInputsChanged(){if(EC.busy){EC.serial++;EC.busy=false;ecEl('ecResults').hidden=!EC.sections.length;}if(EC.sections.length){EC.inputsDirty=true;ecStatus('Ayar değişti. Kaydedilmiş kesitler ve aşamalar korunuyor; yeni ayarla hesaplamak için Enkesitleri çiz düğmesine bas.',true);}}
-function ecInvalidate(){EC.serial++;EC.sections=[];EC.surfaces=[];EC.layers=[];EC.busy=false;
+function ecInvalidate(){EC.serial++;EC.sections=[];EC.surfaces=[];EC.layers=[];EC.busy=false;EC.editUndo=[];EC.editedPages=new Set();EC.stripKey=null;
   const r=ecEl('ecResults');if(r)r.hidden=true;
   for(const a of ['csv','dxf','overlay','pdf','place','save-json']){const b=document.querySelector(`#acadEnkesitBox [data-ec="${a}"]`);if(b)b.disabled=true;}
 }
@@ -35335,7 +35342,7 @@ function ecPage(i){
   if(!EC.sections.length)return;
   EC.page=Math.max(0,Math.min(EC.sections.length-1,i));
   ecRolesSync();const s=EC.sections[EC.page];ecEl('ecPage').textContent=`KM ${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;
-  ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);
+  ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);ecRenderStrip();
   ecEl('ecSectionTable').innerHTML=`<div class="ec-info">Sol ${s.left.toFixed(2)} m · Sağ ${s.right.toFixed(2)} m${s.rows.length?' · '+s.rows.length+' hesap noktası':''} ${s.data?'':'· kot verisi yok'}</div>`;ecRenderEditor();ecUpdateDifference();ecPaftaOnizleme();
   // Show the matching section as a temporary annotation; do not mutate survey entities.
   ANN=[{t:'hl',e:{t:'line',pts:[[s.a[0],s.a[1],0],[s.b[0],s.b[1],0]]}}];draw();
@@ -35404,6 +35411,7 @@ function ecSvg(section){
   const x=off=>x0+(off+section.left)/span*(x1-x0);
   let zmin=Infinity,zmax=-Infinity;for(const z of zs){zmin=Math.min(zmin,z);zmax=Math.max(zmax,z);}const pad=Math.max(.35,(zmax-zmin)*.16);zmin-=pad;zmax+=pad;
   const y=z=>yb-(z-zmin)/(zmax-zmin)*(yb-yt);
+  EC.chartScale={W,H,x0,x1,yt,yb,zmin,zmax,left:section.left,span};
   let out=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="KM ${EG.km(section.station)} çoklu enkesit karşılaştırma">`;
   out+=`<rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#f1f5f6"/>`;
   out+=`<text x="8" y="18" fill="#4a636f" font-size="12">Kot (m)</text>`;
@@ -35423,12 +35431,19 @@ function ecSvg(section){
       out+='<line x1="'+x(l).toFixed(2)+'" y1="'+y(c).toFixed(2)+'" x2="'+x(r).toFixed(2)+'" y2="'+y(d).toFixed(2)+'" stroke="#25814a" stroke-width="1.2" stroke-dasharray="4 3"/>';
     }
   }
+  let handles='';
   for(const l of active){const points=ecGetProfile(l,EC.page);let d='',open=false;
     for(const q of points){if(!Number.isFinite(q.z)){open=false;continue;}d+=(open?' L':' M')+`${x(q.off).toFixed(2)} ${y(q.z).toFixed(2)}`;open=true;}
     if(!d)continue;const stroke=ortakPaftaProfilRengi(ecHex(l.color));
-    out+=`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${EC.layers[EC.activeLayer]===l?2.4:1.8}" stroke-linejoin="round" stroke-linecap="round"><title>${ecHtml(l.name)}</title></path>`;
-    if(EC.layers[EC.activeLayer]===l){const visible=points.filter(q=>Number.isFinite(q.z)),stride=Math.max(1,Math.ceil(visible.length/18));visible.forEach((q,i)=>{if(i%stride&&i!==visible.length-1)return;out+=`<circle cx="${x(q.off).toFixed(2)}" cy="${y(q.z).toFixed(2)}" r="2.5" fill="${stroke}"><title>Ofset ${q.off.toFixed(3)} m · Kot ${q.z.toFixed(3)} m</title></circle>`;});}
+    out+=`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${EC.layers[EC.activeLayer]===l?2.4:1.8}" stroke-linejoin="round" stroke-linecap="round" pointer-events="stroke"><title>${ecHtml(l.name)}</title></path>`;
+    if(EC.layers[EC.activeLayer]===l){
+      // Düzenleme tutamakları: 400 noktaya kadar hepsi, daha yoğun kesitte seyreltilmiş olarak sürüklenebilir.
+      const stride=Math.max(1,Math.ceil(points.length/400));
+      points.forEach((q,i)=>{if(!Number.isFinite(q.z)||(i%stride&&i!==points.length-1))return;handles+=`<circle data-pt="${i}" cx="${x(q.off).toFixed(2)}" cy="${y(q.z).toFixed(2)}" r="3.4" fill="${stroke}" stroke="#fff" stroke-width=".8"><title>Ofset ${q.off.toFixed(3)} m · Kot ${q.z.toFixed(3)} m · sürükleyerek düzelt</title></circle>`;});
+      if(EC.cutFrom!=null)handles+=`<line x1="${x(EC.cutFrom).toFixed(2)}" y1="${yt}" x2="${x(EC.cutFrom).toFixed(2)}" y2="${yb}" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3"/>`;
+    }
   }
+  out+=handles; // tutamaklar her zaman en üstte
   out+=`<rect x="${x0}" y="211" width="${x1-x0}" height="60" rx="5" fill="#e6edef"/>`;
   const primary=active.find(l=>l===EC.layers[EC.activeLayer])||active[0],p=ecGetProfile(primary,EC.page);
   const candidates=[-section.left,0,section.right,...p.filter(q=>Number.isFinite(q.z)).map(q=>q.off)];
@@ -35484,7 +35499,7 @@ function ecWireEditor(b){
   });
   b.querySelector('#ecEditorWrap').addEventListener('toggle',e=>{if(e.target.open)ecRenderEditor();});
 }
-function ecRefreshPlot(){ecClearVolume();EC.outputRevision++;if(!EC.sections.length)return;ecRolesSync();const s=EC.sections[EC.page];ecEl('ecChart').innerHTML=ecSvg(s);ecRenderEditor();ecUpdateDifference();ecPaftaOnizleme();}
+function ecRefreshPlot(){ecClearVolume();EC.outputRevision++;if(!EC.sections.length)return;ecRolesSync();const s=EC.sections[EC.page];ecEl('ecChart').innerHTML=ecSvg(s);ecRenderStrip();ecRenderEditor();ecUpdateDifference();ecPaftaOnizleme();}
 function ecRenderEditor(){
   if(!EC.sections.length || !ecEl('ecEditorWrap').open)return;
   const list=ecEl('ecLayerList');if(!list)return;
@@ -35509,7 +35524,7 @@ function ecNumText(s){const v=String(s||'').trim().replace(',','.');return /^[-+
 function ecEditZ(i,input){
   const l=EC.layers[EC.activeLayer],p=ecGetProfile(l,EC.page);if(!p[i])return;
   const v=ecNumText(input);if(!Number.isFinite(v)||v< -15000||v>100000){ecStatus('Geçerli kot gir (−15000 ile 100000 m).',true);ecRenderPointTable();return;}
-  p[i].z=v;l.edited=true;ecStatus(`KM ${EG.km(EC.sections[EC.page].station)} · ${l.name}: kot ${v.toFixed(3)} m olarak değiştirildi (yalnız kesit kopyası).`);ecRefreshPlot();
+  ecEditPush('tablodan kot');p[i].z=v;ecEditDone(`kot ${v.toFixed(3)} m olarak değiştirildi`);
 }
 function ecAddPoint(){
   if(!EC.sections.length)return;const s=EC.sections[EC.page],l=EC.layers[EC.activeLayer];
@@ -35825,7 +35840,108 @@ function ecSetOwnerRing(owner,e){
 }
 function ecDrawBands(){
   if(!EC.sections.length)return;
-  ecEl('ecChart').innerHTML=ecSvg(EC.sections[EC.page]);ecPaftaOnizleme();
+  ecEl('ecChart').innerHTML=ecSvg(EC.sections[EC.page]);ecRenderStrip();ecPaftaOnizleme();
+}
+// ---- Kesit durum şeridi: her kesitin hesaba girip girmediği tek bakışta görünür ----
+function ecSectionState(i,pairs,st){
+  if(!pairs.length){const has=EC.layers.some(l=>ecGetProfile(l,i).some(q=>Number.isFinite(q.z)));return {c:has?'ok':'none',t:has?'Kot var (yüzey eşleştirmesi seçilmedi)':'Kot verisi yok'};}
+  const bad=[],part=[];
+  for(const p of pairs){
+    const r=ecPairSection(p,i,st);
+    if(!r.valid)bad.push(p.label);else if(r.partial&&EC.rings?.[p.owner])part.push(p.label);
+  }
+  if(bad.length)return {c:'bad',t:'Eksik çizgi/kot: '+bad.join(', ')+' · bu kesitin komşu aralıkları hacme girmez'};
+  if(part.length)return {c:'part',t:'Seçili alanın bir kısmında kot yok: '+part.join(', ')+' · yalnız ölçülü genişlik hesaplanır'};
+  return {c:'ok',t:'Tam'};
+}
+function ecRenderStrip(){
+  const box=ecEl('ecStrip'),info=ecEl('ecStripInfo');if(!box||!EC.sections.length)return;
+  const key=EC.outputRevision+'|'+EC.page+'|'+EC.sections.length;
+  if(EC.stripKey!==key){
+    const pairs=ecChosenPairs(),st=ecStrip();
+    EC.stripStates=EC.sections.map((_,i)=>ecSectionState(i,pairs,st));EC.stripKey=key;
+  }
+  const S=EC.stripStates,count=c=>S.filter(x=>x.c===c).length,edited=EC.editedPages||new Set();
+  box.innerHTML=S.map((x,i)=>`<button type="button" role="listitem" data-strip="${i}" class="${x.c}${i===EC.page?' cur':''}${edited.has(i)?' ed':''}" title="KM ${EG.km(EC.sections[i].station)} · ${ecHtml(x.t)}${edited.has(i)?' · elle düzeltildi':''}"></button>`).join('');
+  const bad=S.map((x,i)=>x.c==='bad'?EG.km(EC.sections[i].station):null).filter(Boolean);
+  info.innerHTML=`<b>${S.length}</b> kesit · <span style="color:#7fd39a">${count('ok')} tam</span> · <span style="color:#f0cf6a">${count('part')} kısmi</span> · <span style="color:#ff8f8a">${count('bad')} eksik</span>${edited.size?' · ✎ '+edited.size+' elle düzeltilen':''}${bad.length?'<br><small>Eksik: '+bad.slice(0,12).join(', ')+(bad.length>12?' …':'')+'</small>':''}`;
+}
+// ---- Kesit üzerinde elle düzeltme: sürükle-bırak kot, aralığı hesaptan çıkarma, geri al ----
+function ecEditPush(label){
+  const l=EC.layers[EC.activeLayer];if(!l)return;
+  (EC.editUndo||(EC.editUndo=[])).push({layer:l,page:EC.page,profile:ecGetProfile(l,EC.page).map(q=>({...q})),edited:l.edited,label});
+  if(EC.editUndo.length>60)EC.editUndo.shift();
+  ecEl('acadEnkesitBox').querySelector('[data-ec="edit-undo"]').disabled=false;
+}
+function ecEditDone(msg){
+  const l=EC.layers[EC.activeLayer];l.edited=true;(EC.editedPages||(EC.editedPages=new Set())).add(EC.page);
+  ecStatus(`KM ${EG.km(EC.sections[EC.page].station)} · ${l.name}: ${msg} (yalnız kesit kopyası; üçgen yüzey değişmez).`);ecRefreshPlot();
+}
+function ecEditUndo(){
+  const u=EC.editUndo?.pop();if(!u)return;
+  if(!EC.layers.includes(u.layer)){ecStatus('Geri alınacak yüzey artık yok.',true);return;}
+  u.layer.profiles[u.page]=u.profile;u.layer.edited=u.edited;
+  const still=(EC.editUndo||[]).some(x=>x.page===u.page);if(!still&&!u.edited)EC.editedPages?.delete(u.page);
+  ecEl('acadEnkesitBox').querySelector('[data-ec="edit-undo"]').disabled=!EC.editUndo.length;
+  EC.page=u.page;ecStatus('Geri alındı: '+u.label+'.');ecPage(u.page);ecRefreshPlot();
+}
+function ecCutMode(on){
+  EC.cutMode=!!on;EC.cutFrom=null;
+  const b=ecEl('acadEnkesitBox').querySelector('[data-ec="edit-cut"]');b.setAttribute('aria-pressed',String(EC.cutMode));
+  ecEl('ecChart').classList.toggle('ec-cutting',EC.cutMode);
+  ecEl('ecEditHint').textContent=EC.cutMode?'Hesaptan çıkarılacak aralığın başlangıç ve bitişine dokun (etkin yüzey).':'Etkin yüzeyin noktalarını sürükleyerek kotu düzelt.';
+  ecDrawBands();
+}
+function ecChartPoint(ev){
+  const svg=ecEl('ecChart').querySelector('svg'),c=EC.chartScale;if(!svg||!c)return null;
+  const r=svg.getBoundingClientRect(),vx=(ev.clientX-r.left)/r.width*c.W,vy=(ev.clientY-r.top)/r.height*c.H;
+  return {off:(vx-c.x0)/(c.x1-c.x0)*c.span-c.left,z:c.zmin+(c.yb-vy)/(c.yb-c.yt)*(c.zmax-c.zmin),inside:vx>=c.x0-2&&vx<=c.x1+2};
+}
+function ecCutRange(a,b){
+  const l=EC.layers[EC.activeLayer],p=ecGetProfile(l,EC.page);if(!l||p.length<2)return;
+  const lo=Math.min(a,b),hi=Math.max(a,b);if(hi-lo<.01)return ecStatus('Aralık çok kısa.',true);
+  ecEditPush('aralığı hesaptan çıkarma');
+  const za=ecProfileVal(p,lo),zb=ecProfileVal(p,hi),out=[];
+  for(const q of p){if(q.off<lo-1e-7||q.off>hi+1e-7)out.push(q);}
+  // Sınır kotları korunur; aradaki parça "veri yok" olur ve hiçbir alana girmez.
+  if(Number.isFinite(za))out.push({off:lo,z:za});
+  out.push({off:lo+(hi-lo)*1e-4,z:null},{off:hi-(hi-lo)*1e-4,z:null});
+  if(Number.isFinite(zb))out.push({off:hi,z:zb});
+  out.sort((x,y)=>x.off-y.off);
+  l.profiles[EC.page]=out.filter((q,i,arr)=>!i||q.off-arr[i-1].off>1e-8);
+  ecEditDone(`${lo.toFixed(2)} … ${hi.toFixed(2)} m aralığı hesaptan çıkarıldı`);
+}
+function ecWireChart(){
+  const chart=ecEl('ecChart');if(!chart||chart._ecWired)return;chart._ecWired=true;
+  let drag=null;
+  chart.addEventListener('pointerdown',ev=>{
+    if(EC.cutMode){
+      const q=ecChartPoint(ev);if(!q?.inside)return;ev.preventDefault();
+      if(EC.cutFrom==null){EC.cutFrom=q.off;ecStatus(`Başlangıç ${q.off.toFixed(2)} m. Bitiş noktasına dokun.`);ecDrawBands();}
+      else{const a=EC.cutFrom;EC.cutFrom=null;ecCutMode(false);ecCutRange(a,q.off);}
+      return;
+    }
+    const c=ev.target.closest?.('circle[data-pt]');if(!c)return;
+    ev.preventDefault();const i=+c.dataset.pt,l=EC.layers[EC.activeLayer],p=ecGetProfile(l,EC.page);if(!p[i])return;
+    drag={i,c,z0:p[i].z,moved:false};c.setPointerCapture?.(ev.pointerId);
+  });
+  chart.addEventListener('pointermove',ev=>{
+    if(!drag)return;const q=ecChartPoint(ev);if(!q)return;
+    const z=Math.round(q.z*1000)/1000,c=EC.chartScale;
+    drag.z=z;drag.moved=Math.abs(z-drag.z0)>=.001;
+    drag.c.setAttribute('cy',(c.yb-(z-c.zmin)/(c.zmax-c.zmin)*(c.yb-c.yt)).toFixed(2));
+    ecEl('ecEditHint').textContent=`Ofset ${ecGetProfile(EC.layers[EC.activeLayer],EC.page)[drag.i].off.toFixed(3)} m · yeni kot ${z.toFixed(3)} m (fark ${(z-drag.z0>=0?'+':'')+(z-drag.z0).toFixed(3)})`;
+  });
+  const end=()=>{
+    if(!drag)return;const d=drag;drag=null;
+    if(!d.moved||!Number.isFinite(d.z)){ecDrawBands();return;}
+    ecEditPush('kot sürükleme');
+    const p=ecGetProfile(EC.layers[EC.activeLayer],EC.page);p[d.i].z=d.z;
+    ecEl('ecEditHint').textContent='Etkin yüzeyin noktalarını sürükleyerek kotu düzelt.';
+    ecEditDone(`ofset ${p[d.i].off.toFixed(3)} m kotu ${d.z0.toFixed(3)} → ${d.z.toFixed(3)} m`);
+  };
+  chart.addEventListener('pointerup',end);chart.addEventListener('pointercancel',end);
+  ecEl('ecStrip').addEventListener('click',ev=>{const b=ev.target.closest('[data-strip]');if(b)ecPage(+b.dataset.strip);});
 }
 function ecRingOptions(owner){
   const el=ecEl('ecRing'+owner),ring=EC.rings?.[owner];
@@ -36055,7 +36171,7 @@ function ecGroupWire(b){
     EC.stripNames[k]=e.target.value!==''&&EC.layers[+e.target.value]?EC.layers[+e.target.value].name:'';
     EC.outputRevision++;ecClearVolume();ecDrawBands();
   }));
-  ecStripUI();
+  ecStripUI();ecWireChart();
 }
 function ecClearVolume(){const x=ecEl('ecVolumeOut');if(x)x.replaceChildren();}
 
