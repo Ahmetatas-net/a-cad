@@ -718,6 +718,7 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #acadEnkesitBox.ec-mini .ec-mini-nav{display:inline-flex}
 #acadEnkesitBox .ec-mini-nav b{font-size:12px;color:#e9f3fb;white-space:nowrap;min-width:90px;text-align:center}
 #acadEnkesitBox .ec-mini-nav button{padding:2px 9px;min-height:0}
+#acadEnkesitBox .ec-role-warn{margin:6px 0;padding:6px 9px;border-radius:7px;background:#4a2a12;color:#ffd9a8;font-size:12.5px}
 #acadEnkesitBox.ec-free{transition:none}
 #acadEnkesitBox.ec-sized{display:flex;flex-direction:column;max-height:none}
 #acadEnkesitBox.ec-sized .ec-body{max-height:none!important;flex:1;min-height:0}
@@ -10797,7 +10798,10 @@ function planSrcColor(D, lay) { const rgb = D?.layerRGB?.[lay]; let c = typeof r
 const PAL = ["#1f77b4", "#ff7f0e", "#2ca02c", "#9467bd", "#8c564b", "#e377c2", "#17becf", "#bcbd22", "#7f7f7f", "#d62728", "#393b79", "#637939"];
 function saveLayers(which, fname, D) {
   const m = new Map(); const g = l => { if (!m.has(l)) m.set(l, { lay: l, which, file: fname, tri: 0, pt: 0, ln: 0, cl: 0, op: 0, tx: 0, lines: [], polys: [], points: [], kmt: [], show: true, srcColor: planSrcColor(D, l) }); return m.get(l); };
-  D.faces.forEach(f => g(f.lay).tri++); D.points.forEach(p => { const k = g(p.lay); k.pt++; if (k.points.length < 20000) k.points.push([p.e, p.y]); });
+  { const byL = new Map(); D.faces.forEach(f => { g(f.lay).tri++; if (!byL.has(f.lay)) byL.set(f.lay, []); byL.get(f.lay).push(f); });
+    /* her üçgen tabakası ayrı yüzey: enkesit / profil bütün üçgen modelleri görür */
+    for (const [l, F] of byL) { try { const M_ = K.facesToModel(F.map(f => ({ p: f.p }))); g(l).tin = { pts: M_.pts, tri: Array.from(M_.tri) }; } catch (e) { } } }
+  D.points.forEach(p => { const k = g(p.lay); k.pt++; if (k.points.length < 20000) k.points.push([p.e, p.y]); });
   D.lines.forEach(l => { const k = g(l.lay); k.ln++; if (l.lt) (k.ltLines = k.ltLines || []).push(k.lines.length); k.lines.push(l.pts.map(q => [q[0], q[1]])); });
   D.polys.forEach(pp => { const k = g(pp.lay); if (pp.closed) k.cl++; else k.op++; k.polys.push({ c: pp.closed, p: pp.pts.map(q => [q[0], q[1]]), ...(pp.lt ? { lt: pp.lt } : {}) }); });
   Object.entries(D.texts || {}).forEach(([l, n]) => g(l).tx += n);
@@ -33078,8 +33082,12 @@ window.LAS_PAL = Object.fromEntries(Object.entries(LAS_SINIF).map(([k, v]) => [k
 function faceModel(l) { const F = FACES.filter(f => f.lay === l), key = l + "|" + F.length + "|" + FVER; let c = SFC.get(l); if (c && c.key === key) return c.M; const M = K.index(K.facesToModel(F.map(f => ({ p: f.p })))); SFC.set(l, { key, M }); return M; }
 const SCOL = ["#ffd800", "#ff6a6a", "#5ad1ff", "#9dff6a", "#ff9df0"];
 function surfs() { const out = []; [...new Set(FACES.map(f => f.lay))].filter(l => lays[l] && lays[l].on && !/^EGRI_/.test(l)).forEach(l => out.push({ ad: l, M: faceModel(l) }));
-  if (typeof MS !== "undefined" && MS && MS.tri && MS.tri.length) out.push({ ad: "Siyah (ilk hâl)", M: MS }); if (typeof MR !== "undefined" && MR && ((MR.tri && MR.tri.length) || MR.flat !== undefined)) out.push({ ad: MR.flat !== undefined && !(MR.tri && MR.tri.length) ? "Kırmızı (sabit " + (+MR.flat).toFixed(2) + ")" : "Kırmızı (son hâl)", M: MR });
-  out.forEach((s_, i) => s_.col = /Kırmızı/.test(s_.ad) ? "#ff5050" : /Siyah/.test(s_.ad) ? "#e8e8e8" : SCOL[i % SCOL.length]); return out; }
+  const srcLay = o => { const t = String(o?.src || "").split(" · ").slice(1).join(" · "); return t ? " · " + t : ""; };
+  if (typeof MS !== "undefined" && MS && MS.tri && MS.tri.length) out.push({ ad: "Siyah (ilk hâl)" + (typeof ST !== "undefined" && !ST.ornek ? srcLay(ST.S) : ""), M: MS });
+  /* Kübaj projesindeki diğer üçgen tabakaları (aynı tabakada üst üste birden çok model olabilir): her biri ayrı yüzey */
+  if (typeof ST !== "undefined" && ST && Array.isArray(ST.katmanlar) && !ST.ornek) { const used = new Set([ST.S?.src, ST.R?.src].filter(Boolean)), seen = new Set(out.map(o => o.ad));
+    for (const k of ST.katmanlar) { const t = k.tin; if (!t || !t.tri || t.tri.length < 3 || k.show === false || used.has(`${k.file} · ${k.lay}`)) continue; let ad = k.lay; if (seen.has(ad)) ad = `${k.lay} · ${k.file}`; seen.add(ad); const IX = window.__acadTinIx || (window.__acadTinIx = new WeakMap()); let M_ = IX.get(t); if (!M_) { try { M_ = K.index({ pts: t.pts, tri: Int32Array.from(t.tri) }); IX.set(t, M_); } catch (e) { continue; } } out.push({ ad, M: M_, planColor: k.color }); } } if (typeof MR !== "undefined" && MR && ((MR.tri && MR.tri.length) || MR.flat !== undefined)) out.push({ ad: MR.flat !== undefined && !(MR.tri && MR.tri.length) ? "Kırmızı (sabit " + (+MR.flat).toFixed(2) + ")" : "Kırmızı (son hâl)" + (typeof ST !== "undefined" && !ST.ornek ? srcLay(ST.R) : ""), M: MR });
+  const usedC = new Set(); out.forEach((s_, i) => { let c = /Kırmızı/.test(s_.ad) ? "#ff5050" : /Siyah/.test(s_.ad) ? "#e8e8e8" : s_.planColor || SCOL[i % SCOL.length]; if (usedC.has(c)) { c = SCOL.find(x => !usedC.has(x)) || c; } usedC.add(c); s_.col = c; }); return out; }
 const zOn = (M, x, y) => { if (M.flat !== undefined && !(M.tri && M.tri.length)) return +M.flat; try { const z = K.zAt(M, x, y); return z == null ? null : z; } catch (e) { return null; } };
 /* kesin profil: her parçada bütün yüzeylerin üçgen kenarlarını kestiği yerler + köşeler */
 function profC(L, S, checkGaps=false) { const rows = []; let d0 = 0; for (let i = 1; i < L.length; i++) { const A_ = L[i - 1], B_ = L[i], len = Math.hypot(B_[0] - A_[0], B_[1] - A_[1]); if (len < 1e-9) continue; let ts = [0, 1]; for (const s_ of S) if (s_.M.tri && s_.M.tri.length) ts = ts.concat(K.edgeHits(s_.M, A_, B_));
@@ -36459,14 +36467,15 @@ function ecRolesSync(){
   const names=EC.layers.map(l=>l.name);
   ecRoles.forEach((role,i)=>{
     const el=ecEl('ecRole'+i),choice=EC.roleNames?.[i];
-    const matches=names.filter(n=>ecGuessRole(n)===i);
+    let matches=names.filter(n=>ecGuessRole(n)===i);
+    if(!matches.length&&i<2&&!names.some(n=>ecGuessRole(n)>=0)){const kind=n=>{const t=n.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');return /kirmizi|(?:^|[^a-z])krmz?(?:[^a-z]|$)|son hal|proje/.test(t)?1:/siyah|(?:^|[^a-z])syh(?:[^a-z]|$)|ilk hal|zemin|arazi/.test(t)?0:-1;};matches=names.filter(n=>kind(n)===i);}
     const name=choice===undefined?(matches.length===1?matches[0]:''):choice;
     el.replaceChildren(new Option('Yüzey seç',''));
     EC.layers.forEach((l,k)=>el.add(new Option(l.name,String(k))));
     const k=names.indexOf(name);
     el.value=k>=0?String(k):'';
   });
-  ecStripRolesSync();
+  ecStripRolesSync();ecRoleWarn();
 }
 function ecStripUI(){
   const m=ecEl('ecStripMode')?.value||'none';
@@ -36484,6 +36493,14 @@ function ecStripRolesSync(){
     EC.layers.forEach((l,i)=>el.add(new Option(l.name,String(i))));
     const i=names.indexOf(name);el.value=i>=0?String(i):'';
   }
+}
+function ecRoleWarn(){
+  const v=[0,1,2,3].map(i=>ecEl('ecRole'+i)?.value??''),msg=[];
+  if(v[0]!==''&&v[0]===v[1])msg.push('Yol siyah ile yol kırmızı aynı yüzey: yol hesaplanmaz.');
+  if(v[2]!==''&&v[2]===v[3])msg.push('Parsel siyah ile parsel kırmızı aynı yüzey: parsel hesaplanmaz.');
+  if(v.every(x=>x===''))msg.push('Hesap için en az bir çift seç: siyah (ilk hâl) ve kırmızı (son hâl).');
+  let w=ecEl('ecRoleWarn');if(!w){const sel=ecEl('ecRole3');const host=sel?.closest('label')?.parentElement;if(!host)return;w=document.createElement('p');w.id='ecRoleWarn';w.className='ec-role-warn';host.after(w);}
+  w.textContent=msg.join(' ');w.hidden=!msg.length;
 }
 function ecChosenPairs(){
   const pairs=[];
@@ -36667,7 +36684,7 @@ function ecGroupWire(b){
     });
   }
   ecRoles.forEach((_,i)=>ecEl('ecRole'+i).addEventListener('change',e=>{
-    EC.roleNames[i]=EC.layers[+e.target.value]&&e.target.value!==''?EC.layers[+e.target.value].name:'';
+    EC.roleNames[i]=EC.layers[+e.target.value]&&e.target.value!==''?EC.layers[+e.target.value].name:'';setTimeout(ecRoleWarn,0);
     EC.outputRevision++;ecClearVolume();ecDrawBands();
   }));
   for(const id of ['ecVolFrom','ecVolTo','ecPriority'])ecEl(id).addEventListener('input',()=>{ecClearVolume();if(id==='ecPriority'){EC.outputRevision++;ecDrawBands();}});
