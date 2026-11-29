@@ -10492,7 +10492,7 @@ window.V3D = window.V3Dmake();
 
 </script>
 <script src="maslak-kirik.js?v=ortak-pafta-16"></script>
-<script src="maslak-cad.js?v=ortak-pafta-19"></script>
+<script src="maslak-cad.js?v=ortak-pafta-20"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -35112,7 +35112,7 @@ function ecOpen(){
     b=document.createElement('section');b.id='acadEnkesitBox';b.setAttribute('role','dialog');b.setAttribute('aria-label','Enkesit çiz');
     b.innerHTML=`<header class="ec-head"><div><strong>Enkesit Çiz</strong><small>CAD üçgen yüzeyinden gerçek kotlar</small></div><div class="ec-hbtn"><button type="button" class="ec-axis-ctl" data-ec="undo-point" title="Son eksen noktasını geri al">↶</button><button type="button" class="ec-axis-ctl ec-finish" data-ec="finish" title="Ekseni tamamla">✓ Bitir</button><button type="button" data-ec="mini" aria-label="Küçült">▁</button><button type="button" data-ec="close" aria-label="Kapat">✕</button></div></header>
     <div class="ec-body">
-      <div class="ec-row ec-actions"><button type="button" class="ec-primary" data-ec="generate">Enkesitleri çiz</button><button type="button" class="ec-primary" data-ec="pdf" disabled>PDF al</button><button type="button" data-ec="open-json">Proje aç</button></div>
+      <div class="ec-row ec-actions"><button type="button" class="ec-primary" data-ec="generate">Enkesitleri çiz</button><button type="button" class="ec-primary" data-ec="pdf" disabled>PDF al</button><button type="button" data-ec="open-json" title="A-CAD kesit projesi (JSON) veya NetCAD enkesit çizimi (NCZ / DXF)">Proje / NCZ aç</button></div>
       <div id="ecStatus" role="status" aria-live="polite">Önce ekseni seç, ardından genişlik veya alan sınırını belirle.</div>
       <details id="ecInputs" open><summary class="ec-input-head">Eksen ve kesit ölçüleri</summary><div class="ec-inputs"><div class="ec-row ec-axis"><div><b>Eksen</b><small id="ecAxisText">Henüz seçilmedi</small></div><div class="ec-buttons"><button type="button" data-ec="poly" class="ec-primary">Eksen çiz</button><button type="button" data-ec="axis">Çizgi seç</button><button type="button" data-ec="two">2 nokta</button></div></div>
       <div class="ec-row ec-modes"><label><input type="radio" name="ecMode" value="width" checked> Sağ / sol genişlik</label><label><input type="radio" name="ecMode" value="area"> Alan sınırı seç</label></div>
@@ -35144,9 +35144,9 @@ function ecOpen(){
          <label class="ec-check"><input type="checkbox" id="ecKotTags" checked> Kot tablolarını çiz</label>
          <label class="ec-check"><input type="checkbox" id="ecShadeAll"> Tüm görünür aşamaları referansa göre tara</label>
        </div></details><details class="kesit-sablon"><summary>Pafta şablonu ve imzalar</summary><p>Buradaki değişiklikler bu projenin tüm enkesitlerine uygulanır.</p><div class="kesit-antet-alanlari" id="ecAntet"></div></details></div>
-      <details class="ec-file-group"><summary>Proje ve dosya aktarımı</summary>       <div class="ec-stage-actions ec-import-controls"><label>Ekleme biçimi<select id="ecMergeMode"><option value="auto">Otomatik · KM / yüzey</option><option value="km">Kilometreleri birleştir</option><option value="stage">Ölçüm aşaması ekle</option></select></label><label>Dosya etiketi / tarih<input id="ecMergeLabel" type="text" maxlength="60" placeholder="Örn. 19.11.2026 son durum"></label><button type="button" data-ec="merge-json">Kesitleri ekle · JSON / CSV</button><input id="ecMergeFile" type="file" accept=".json,.csv,application/json,text/csv" multiple hidden></div>
+      <details class="ec-file-group"><summary>Proje ve dosya aktarımı</summary>       <div class="ec-stage-actions ec-import-controls"><label>Ekleme biçimi<select id="ecMergeMode"><option value="auto">Otomatik · KM / yüzey</option><option value="km">Kilometreleri birleştir</option><option value="stage">Ölçüm aşaması ekle</option></select></label><label>Dosya etiketi / tarih<input id="ecMergeLabel" type="text" maxlength="60" placeholder="Örn. 19.11.2026 son durum"></label><button type="button" data-ec="merge-json">Kesitleri ekle · JSON / CSV</button><input id="ecMergeFile" type="file" accept=".json,.csv,.ncz,.dxf,application/json,text/csv" multiple hidden></div>
        <div id="ecMergeReport" class="ec-note" role="status" aria-live="polite">Aynı KM’deki yüzeyler işaretli ofsetleriyle eşleşir. Yeni kilometreler sıraya eklenir.</div>
-<div class="ec-file-actions"><button type="button" data-ec="save-json" disabled>Projeyi kaydet</button><button type="button" data-ec="dxf" disabled>DXF pafta al</button><button type="button" data-ec="overlay" disabled title="Seçili kilometre · koordinatlar ofset ve mutlak kot">Çakıştırma DXF</button><button type="button" data-ec="csv" disabled>CSV al</button><button type="button" data-ec="place" disabled>Çizime yerleştir</button><input id="ecJsonFile" type="file" accept=".json,application/json" hidden></div></details>
+<div class="ec-file-actions"><button type="button" data-ec="save-json" disabled>Projeyi kaydet</button><button type="button" data-ec="dxf" disabled>DXF pafta al</button><button type="button" data-ec="overlay" disabled title="Seçili kilometre · koordinatlar ofset ve mutlak kot">Çakıştırma DXF</button><button type="button" data-ec="csv" disabled>CSV al</button><button type="button" data-ec="place" disabled>Çizime yerleştir</button><input id="ecJsonFile" type="file" accept=".json,.ncz,.dxf,application/json" hidden></div></details>
     </div>`;
     const style=document.createElement('style');
     style.textContent='#acadEnkesitBox .ec-vol,#acadEnkesitBox #ecAreas{padding:10px 12px;margin:8px 0;border:1px solid #49647766;border-radius:10px}#acadEnkesitBox .ec-vol summary,#acadEnkesitBox #ecAreas summary{cursor:pointer;padding:5px 0}#acadEnkesitBox .ec-vol .ec-row{justify-content:space-between}#acadEnkesitBox .ec-vol select,#acadEnkesitBox #ecAreas select{width:100%;min-width:0}#ecVolumeOut{overflow-wrap:anywhere}';
@@ -35562,15 +35562,15 @@ function ecCopyStage(){
   EC.layers.push({...src,id:'copy_'+Date.now().toString(36),name:ecLayerName(src.name+' · Kopya'),origin:'Kesit editöründe kopyalandı',profiles:src.profiles.map(p=>p.map(q=>({...q})))});
   EC.activeLayer=EC.layers.length-1;ecStatus('Kesit kopyası oluşturuldu; ayrı kot ve renk düzenleyebilirsin.');ecRefreshPlot();
 }
-function ecDoc(){return {schema:'ACAD-CROSS-SECTIONS-1',version:'7.1.15.37',created:new Date().toISOString(),description:'Kesit kotları gerçek modelden alınmış anlık kopyalardır; editör değişiklikleri kaynak TIN modelini değiştirmez.',axis:EC.axis?.pts?.map(q=>q.slice(0,2))||null,project:ecProject(),sections:EC.sections.map(s=>({station:s.station,p:s.p,a:s.a,b:s.b,left:s.left,right:s.right})),layers:EC.layers.map(l=>({...l,profiles:l.profiles.map(p=>p.map(q=>({off:q.off,z:q.z})))}))};}
+function ecDoc(){return {schema:'ACAD-CROSS-SECTIONS-1',version:'7.1.15.37',created:new Date().toISOString(),description:'Kesit kotları gerçek modelden alınmış anlık kopyalardır; editör değişiklikleri kaynak TIN modelini değiştirmez.',axis:EC.axis?.pts?.map(q=>q.slice(0,2))||null,project:ecProject(),sections:EC.sections.map(s=>({station:s.station,...(s.netcad?{netcad:true}:{}),p:s.p,a:s.a,b:s.b,left:s.left,right:s.right})),layers:EC.layers.map(l=>({...l,profiles:l.profiles.map(p=>p.map(q=>({off:q.off,z:q.z})))}))};}
 function ecExportJSON(){if(!EC.sections.length)return;ecDownload('Enkesit_Projesi.json',JSON.stringify(ecDoc(),null,2),'application/json;charset=utf-8');}
 function ecValidatedDoc(doc){
   if(!doc||doc.schema!=='ACAD-CROSS-SECTIONS-1'||!Array.isArray(doc.sections)||!Array.isArray(doc.layers))throw Error('Geçerli A-CAD enkesit projesi değil.');
-  if(!doc.sections.length||doc.sections.length>201||!doc.layers.length||doc.layers.length>32)throw Error('Kesit veya aşama sayısı sınır dışında.');
+  if(!doc.sections.length||doc.sections.length>2000||!doc.layers.length||doc.layers.length>32)throw Error('Kesit veya aşama sayısı sınır dışında.');
   const safeP=(p,n=2)=>Array.isArray(p)&&p.length>=n&&p.slice(0,n).every(Number.isFinite);
   const sections=doc.sections.map(s=>{
     if(!Number.isFinite(s.station)||!Number.isFinite(s.left)||!Number.isFinite(s.right)||s.left<0||s.right<0||s.left+s.right<=1e-8||!safeP(s.p)||!safeP(s.a)||!safeP(s.b))throw Error('Kesit geometri bilgisi hatalı.');
-    return {station:s.station,left:s.left,right:s.right,p:s.p.slice(0,2),a:s.a.slice(0,2),b:s.b.slice(0,2),rows:[],data:true};
+    return {station:s.station,left:s.left,right:s.right,p:s.p.slice(0,2),a:s.a.slice(0,2),b:s.b.slice(0,2),rows:[],data:true,...(s.netcad===true?{netcad:true}:{})};
   });
   if(new Set(sections.map(s=>Math.round(s.station*100))).size!==sections.length)throw Error('Dosyada aynı KM birden fazla kesit olarak kayıtlı.');
   const axis=Array.isArray(doc.axis)&&doc.axis.length>=2&&doc.axis.length<=250&&doc.axis.every(q=>Array.isArray(q)&&q.length>=2&&Number.isFinite(q[0])&&Number.isFinite(q[1]))?doc.axis.map(q=>q.slice(0,2)):null;
@@ -35587,6 +35587,101 @@ function ecValidatedDoc(doc){
     return {id:'imp_'+i+'_'+Date.now().toString(36),name:ecLayerName(l.name),color:ecHex(l.color),visible:l.visible!==false,edited:l.edited===true,origin:ecLayerName(l.origin||'Kaydedilmiş kesit'),profiles};
   });
   return {sections,layers,axis,project:doc.project};
+}
+// ---- NetCAD enkesit çizimi (NCZ/DXF) → A-CAD kesit projesi ----
+// Her kesit "Kıyas = …" yazısından bulunur; kıyas çizgisi kot tabanıdır. Ölçek 1/N yazısından okunur
+// (çizim birimi kâğıt mm). Profil tabakaları çizgi tabakalarıdır; bant yazıları ile kotlar doğrulanır.
+function ecNetcadDocument(R){
+  const num=v=>Number(String(v).replace(',','.')),T=R.texts||[],LN=[...(R.lines||[])];
+  for(const p of R.polys||[])for(let i=1;i<(p.pts||[]).length;i++)LN.push({lay:p.lay,pts:[p.pts[i-1],p.pts[i]]});
+  if(LN.length>3e6)throw Error('Çizim çok büyük.');
+  const kiy=T.filter(t=>/^\s*K[ıiIİ]yas\s*=\s*-?\d/.test(t.s||'')).map(t=>({x:t.e,y:t.y,h:t.h||2.2,kiyas:num(String(t.s).split('=')[1]),lay:t.lay}));
+  if(!kiy.length)throw Error('Bu çizimde NetCAD enkesiti ("Kıyas =" yazısı) bulunamadı.');
+  // ölçek
+  const dens=T.filter(t=>/^\s*1\s*\/\s*\d+(?:[.,]\d+)?\s*$/.test(t.s||'')).map(t=>({d:num(String(t.s).split('/')[1]),x:t.e,y:t.y}));
+  const k0=kiy[0],near=dens.filter(d=>Math.hypot(d.x-k0.x,d.y-k0.y)<60).sort((a,b)=>a.y-b.y);
+  const dx=near.length?near[0].d:dens[0]?.d||150,dy=near.length>1?near[near.length-1].d:dx;
+  const SX=1000/dx,SY=1000/dy;
+  const klay=new Set(kiy.map(k=>k.lay));
+  const kLines=LN.filter(l=>klay.has(l.lay));
+  // kıyas çizgisi ve bant derinliği
+  for(const k of kiy){
+    const hz=kLines.filter(l=>Math.abs(l.pts[0][1]-l.pts[1][1])<1e-6&&Math.abs(Math.min(l.pts[0][0],l.pts[1][0])-k.x)<1&&Math.abs(l.pts[0][1]-k.y)<k.h*1.6);
+    k.y0=hz.length?hz.sort((a,b)=>Math.abs(a.pts[0][1]-k.y)-Math.abs(b.pts[0][1]-k.y))[0].pts[0][1]:k.y-k.h/2;
+    const vt=kLines.filter(l=>Math.abs(l.pts[0][0]-l.pts[1][0])<1e-6&&Math.abs(l.pts[0][0]-k.x)<1&&Math.abs(Math.max(l.pts[0][1],l.pts[1][1])-k.y0)<1);
+    k.depth=vt.length?Math.max(...vt.map(l=>Math.abs(l.pts[0][1]-l.pts[1][1]))):108;
+  }
+  const cols=[];for(const k of [...kiy].sort((a,b)=>a.x-b.x)){const c=cols.find(c=>Math.abs(c.x-k.x)<2);if(c)c.items.push(k);else cols.push({x:k.x,items:[k]});}
+  cols.sort((a,b)=>a.x-b.x);
+  const cells=[];
+  cols.forEach((c,ci)=>{c.items.sort((a,b)=>a.y0-b.y0);c.items.forEach((k,ri)=>{const up=c.items[ri+1];
+    cells.push({...k,x0:k.x-3,x1:ci+1<cols.length?cols[ci+1].x-3:Infinity,ya:k.y0-.5,yb:up?up.y0-up.depth-2:Infinity});});});
+  // kesit etiketleri
+  const labRe=/^\s*\((\d+)\)\s*(\d+)\s*\+\s*(\d+(?:[.,]\d+)?)/;
+  const labels=T.filter(t=>labRe.test(t.s||''));
+  for(const c of cells){
+    const m=labels.filter(t=>t.e>=c.x0&&t.e<c.x1&&t.y<c.y0-c.depth*.5&&t.y>c.y0-c.depth-80).sort((a,b)=>b.y-a.y);
+    if(!m.length)throw Error('Kıyas '+c.kiyas+' kesitinin KM etiketi bulunamadı (x '+c.x.toFixed(1)+').');
+    const g=labRe.exec(m[0].s);c.no=+g[1];c.station=+g[2]*1000+num(g[3]);c.lab=m[0].s.trim();
+  }
+  const dup=cells.find((c,i)=>cells.findIndex(d=>Math.abs(d.station-c.station)<.005)!==i);
+  if(dup)throw Error('Aynı KM iki kez çizilmiş: '+EG.km(dup.station));
+  // profil tabakaları: kıyas/düşey hat/ölçek/çerçeve/şablon dışındaki, çoğunlukla düşey olmayan çizgi tabakaları
+  const skip=new Set([...klay,'DIK_HAT','OLCEK','INFO_CER','KINDEX','CIZPEN','ŞABLON','SABLON','YAZI','0']);
+  const cellOf=(x,y)=>cells.find(c=>x>=c.x0&&x<c.x1&&y>=c.ya&&y<c.yb);
+  const per=new Map(),stat=new Map();
+  for(const l of LN){
+    if(skip.has(l.lay))continue;const [a,b]=l.pts;
+    const st=stat.get(l.lay)||{n:0,v:0};st.n++;if(Math.abs(a[0]-b[0])<1e-9)st.v++;stat.set(l.lay,st);
+    const c=cellOf(a[0],a[1]);if(!c||c!==cellOf(b[0],b[1]))continue;
+    const key=l.lay;if(!per.has(key))per.set(key,new Map());const m=per.get(key);if(!m.has(c))m.set(c,[]);
+    m.get(c).push([(a[0]-c.x)/SX,c.kiyas+(a[1]-c.y0)/SY,(b[0]-c.x)/SX,c.kiyas+(b[1]-c.y0)/SY]);
+  }
+  const names=[...per.keys()].filter(n=>{const st=stat.get(n);return st.v<st.n*.8;});
+  if(!names.length)throw Error('Kesitlerde profil çizgisi bulunamadı.');
+  cells.sort((a,b)=>a.station-b.station);
+  const chain=sg=>{
+    const out=[];
+    for(let [a,za,b,zb] of sg.map(s=>s[0]<=s[2]?s:[s[2],s[3],s[0],s[1]]).sort((p,q)=>p[0]-q[0]||p[2]-q[2])){
+      if(b-a<1e-7)continue;
+      const last=out[out.length-1];
+      if(last&&b<=last.off+1e-7)continue;
+      if(last&&a<last.off-1e-7){za=za+(zb-za)*(last.off-a)/(b-a);a=last.off;}
+      if(last&&a>last.off+1e-6)out.push({off:(last.off+a)/2,z:null});
+      const L=out[out.length-1];
+      if(!L||Math.abs(a-L.off)>1e-7)out.push({off:a,z:za});
+      else if(Math.abs(za-L.z)>1e-6)out.push({off:a+2e-6,z:za});
+      out.push({off:Math.max(b,out[out.length-1].off+1e-6),z:zb});
+    }
+    return out;
+  };
+  const sections=[],profiles=names.map(()=>[]);
+  for(const c of cells){
+    const segs=names.map(n=>per.get(n).get(c)||[]),xs=segs.flat().flatMap(s=>[s[0],s[2]]);
+    if(!xs.length){sections.push(null);continue;}
+    const lo=Math.min(...xs),hi=Math.max(...xs),mid=(lo+hi)/2,left=mid-lo+.01,right=hi-mid+.01;
+    sections.push({station:c.station,left,right,p:[c.x+mid*SX,c.y0],a:[c.x+(mid-left)*SX,c.y0],b:[c.x+(mid+right)*SX,c.y0],rows:[],data:true,netcad:true});
+    segs.forEach((sg,k)=>profiles[k].push(chain(sg.map(([a,za,b,zb])=>[a-mid,za,b-mid,zb]))));
+  }
+  const keep=sections.map((s,i)=>s?i:-1).filter(i=>i>=0);
+  if(!keep.length)throw Error('Kesitlerde profil çizgisi bulunamadı.');
+  // kot doğrulaması: bant yazıları aynı tabakadaki profil kotuyla karşılaştırılır
+  let checked=0;const diffs=[];
+  names.forEach((n,k)=>{for(const t of T){if(t.lay!==n||!/^-?\d+[.,]\d{2,3}$/.test(String(t.s).trim()))continue;
+    const c=cellOf(t.e,t.y);if(c)continue; // bantlar hücre dışındadır
+    const cc=cells.find(c=>t.e>=c.x0&&t.e<c.x1&&t.y<c.y0&&t.y>c.y0-c.depth);if(!cc)continue;
+    const i=cells.indexOf(cc);if(!sections[i])continue;const mid=(sections[i].p[0]-cc.x)/SX,v=num(t.s);
+    if(Math.abs(v-cc.kiyas)>500)continue;
+    const p=profiles[k][keep.indexOf(i)];if(!p)continue;
+    let best=Infinity;for(let d=-.3;d<=.3001;d+=.05){const z=ecProfileVal(p,(t.e-cc.x)/SX-mid+d);if(Number.isFinite(z))best=Math.min(best,Math.abs(z-v));}
+    if(Number.isFinite(best)){diffs.push(best);checked++;}
+  }});
+  diffs.sort((a,b)=>a-b);const med=diffs.length?diffs[diffs.length>>1]:null;
+  const colors=R.layerColors||{},guess=n=>/krm|kirmizi|kırmızı/i.test(n)?'#c0262b':/syr|siyirma|sıyırma/i.test(n)?'#2f8f4e':/par/i.test(n)?'#1aa6a6':'#222222';
+  const layers=names.map((n,k)=>({id:'ncz_'+k+'_'+Date.now().toString(36),name:ecLayerName(n),color:ecHex(typeof colors[n]==='string'?colors[n]:guess(n)),visible:true,edited:false,origin:'NetCAD enkesit çizimi',profiles:profiles[k]}));
+  const secs=keep.map(i=>sections[i]);
+  const report=secs.length+' NetCAD kesiti · '+names.length+' yüzey · ölçek 1/'+dx+(dy!==dx?' – 1/'+dy:'')+(med==null?' · kot yazısı denetlenemedi':' · kot denetimi '+checked+' yazı, medyan fark '+med.toFixed(3)+' m'+(med>.02?' ⚠ ölçek veya kıyas uyuşmuyor olabilir':''));
+  return {sections:secs,layers,axis:null,project:null,report};
 }
 function ecMergeKeyStation(v){
   const s=String(v??'').trim().replace(',','.');const km=s.match(/^(\d+)\+(\d+(?:\.\d+)?)$/);
@@ -35720,12 +35815,19 @@ async function ecReadBatch(files,open,mode,tag){
     const set={sections:reset?[]:EC.sections.slice(),layers:reset?[]:EC.layers.map(l=>({...l,profiles:l.profiles.slice()})),axis:reset?null:EC.axis?.pts,project:null};
     const reports=[];
     for(const file of files){
-      if(file.size>12*1024*1024)throw Error(file.name+': 12 MB sınırı aşıldı.');
-      const txt=await file.text();
+      const drawing=/\.(ncz|dxf)$/i.test(file.name);
+      if(file.size>(drawing?60:12)*1024*1024)throw Error(file.name+': '+(drawing?60:12)+' MB sınırı aşıldı.');
       let data;
-      if(/\.json$/i.test(file.name))data=ecValidatedDoc(JSON.parse(txt));
+      if(drawing){
+        ecStatus(file.name+' okunuyor: NetCAD enkesitleri çıkarılıyor…');
+        const R=await window.APLT.readAny(file);
+        data=ecNetcadDocument(R);reports.push(data.report);
+      }
+      const txt=drawing?'':await file.text();
+      if(drawing){}
+      else if(/\.json$/i.test(file.name))data=ecValidatedDoc(JSON.parse(txt));
       else if(/\.csv$/i.test(file.name))data=ecCsvDocument(txt,set.sections,set.axis);
-      else throw Error('A-CAD kesit JSON veya KM ve ofset içeren CSV seç.');
+      else throw Error('A-CAD kesit JSON, NetCAD enkesit NCZ/DXF veya KM ve ofset içeren CSV seç.');
       if(!set.sections.length){
         if(!data.layers.some(l=>l.profiles.some(p=>p.some(q=>q.z!==null))))throw Error('Dosyada ölçülü kot bulunamadı.');
         Object.assign(set,data);
@@ -35827,10 +35929,15 @@ function ecStripBase(G,D,S,st){
   }
   return out.filter((q,i,a)=>i===0||q.off>a[i-1].off||Number.isFinite(q.z)!==Number.isFinite(a[i-1].z)||q.z!==a[i-1].z);
 }
+function ecNameOwner(n){
+  // NetCAD tabaka adları: YOL_2_SYH, 251_9_KRM gibi. Ada_parsel sayısı parsel sayılır.
+  const road=n.includes('yol'),parcel=!road&&/parsel|(?:^|[^a-z])gb(?:[^a-z]|$)|(?:^|[^0-9a-z])\d+_\d+(?:[^0-9]|$)/.test(n);
+  return road?0:parcel?1:-1;
+}
 function ecGuessRole(name){
   const n=name.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const road=n.includes('yol'),parcel=/parsel|(?:^|[^a-z])gb(?:[^a-z]|$)/.test(n);
-  const black=n.includes('siyah'),red=n.includes('kirmizi');
+  const owner=ecNameOwner(n),road=owner===0,parcel=owner===1;
+  const black=/siyah|(?:^|[^a-z])syh(?:[^a-z]|$)/.test(n),red=/kirmizi|(?:^|[^a-z])krmz?(?:[^a-z]|$)/.test(n);
   return road!==parcel&&black!==red?(parcel?2:0)+(red?1:0):-1;
 }
 function ecRingLabel(e){return (e.ad||e.name||e.lay||'Alan')+' · '+Math.abs(areaOf(e.pts)).toLocaleString('tr-TR',{maximumFractionDigits:1})+' m²';}
@@ -35972,7 +36079,7 @@ function ecStripRolesSync(){
   for(const k of [0,1]){
     const el=ecEl('ecStripRole'+k);if(!el)continue;
     const choice=EC.stripNames?.[k];
-    const guess=names.filter(n=>{const s=norm(n),road=s.includes('yol'),parcel=/parsel|(?:^|[^a-z])gb(?:[^a-z]|$)/.test(s);return /siyirma|syr/.test(s)&&(k===0?road&&!parcel:parcel&&!road);});
+    const guess=names.filter(n=>{const s=norm(n);return /siyirma|syr/.test(s)&&ecNameOwner(s)===k;});
     const name=choice===undefined?(guess.length===1?guess[0]:''):choice;
     el.replaceChildren(new Option('Yüzey seç',''));
     EC.layers.forEach((l,i)=>el.add(new Option(l.name,String(i))));
@@ -36284,7 +36391,7 @@ function ecPafta(index,project,paper="gercek") {
       if(b[1]<=a[1])j++;
     }
   }
-  return ortakEnkesitPaftasi({km:sec.station,center:sec.p,displayProfiles:profiles.filter(p=>p.visible),regions,ownerFills:groups.length?[...ecOwnerFills,['Sıyırma','T_SIYIRMA']]:null,
+  return ortakEnkesitPaftasi({km:sec.station,center:sec.netcad?null:sec.p,displayProfiles:profiles.filter(p=>p.visible),regions,ownerFills:groups.length?[...ecOwnerFills,['Sıyırma','T_SIYIRMA']]:null,
     showOffset:ecEl("ecOffsetTags")?.checked!==false,showKot:ecEl("ecKotTags")?.checked!==false,
     digits:ecEl("ecLabelDigits")?.value==="2"?2:3},project,paper);
 }

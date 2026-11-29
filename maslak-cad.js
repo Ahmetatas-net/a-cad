@@ -319,7 +319,7 @@ function maslakPaftalar(job,calc,part=0,standard=false){
       });
     });
     shapes.splice(profilesStart,0,...guides);
-    text(8,job.terrain?tableBottom-3.5:20,'Eksen   Y '+f(st.center[0],3)+' m     X '+f(st.center[1],3)+' m',2);
+    if(st.center)text(8,job.terrain?tableBottom-3.5:20,'Eksen   Y '+f(st.center[0],3)+' m     X '+f(st.center[1],3)+' m',2);
     if (job.terrain) {
       const footerStart=shapes.length;
       frame(7,4,W-7,23);
