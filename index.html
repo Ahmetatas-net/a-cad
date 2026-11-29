@@ -712,6 +712,12 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #acadEnkesitBox .ec-plan-bar b{color:#bff0d6;font-size:13px;margin-right:4px}
 #acadEnkesitBox .ec-plan-bar button{padding:6px 10px;font-size:12.5px}
 #acadEnkesitBox .ec-plan-bar button.ec-on{background:#1d7fc4;color:#fff;border-color:#8cc8f0}
+#acadEnkesitBox.ec-mini{height:auto!important;min-height:0!important;width:min(380px,calc(100vw - 18px))!important;display:block!important}
+#acadEnkesitBox.ec-mini .ec-grip{display:none}
+#acadEnkesitBox .ec-mini-nav{display:none;align-items:center;gap:4px}
+#acadEnkesitBox.ec-mini .ec-mini-nav{display:inline-flex}
+#acadEnkesitBox .ec-mini-nav b{font-size:12px;color:#e9f3fb;white-space:nowrap;min-width:90px;text-align:center}
+#acadEnkesitBox .ec-mini-nav button{padding:2px 9px;min-height:0}
 #acadEnkesitBox.ec-free{transition:none}
 #acadEnkesitBox.ec-sized{display:flex;flex-direction:column;max-height:none}
 #acadEnkesitBox.ec-sized .ec-body{max-height:none!important;flex:1;min-height:0}
@@ -11881,7 +11887,12 @@ function pickArea(X,Y,selected=null){
     const r = pop.getBoundingClientRect(), host = pop.offsetParent?.getBoundingClientRect() || { left: 0, top: 0 }; d = { dx: e.clientX - r.left, dy: e.clientY - r.top, host }; pop.setPointerCapture(e.pointerId); e.preventDefault(); });
   pop.addEventListener("pointermove", e => { if (!d) return; Object.assign(pop.style, { left: Math.max(0, e.clientX - d.dx - d.host.left) + "px", top: Math.max(0, e.clientY - d.dy - d.host.top) + "px", right: "auto", bottom: "auto" }); });
   const up = () => { d = null; }; pop.addEventListener("pointerup", up); pop.addEventListener("pointercancel", up);
-  new MutationObserver(() => { const h = pop.firstElementChild; if (h && h.classList.contains("row")) { h.style.cursor = "grab"; h.style.touchAction = "none"; h.title = "Sürükleyerek taşı"; } }).observe(pop, { childList: true });
+  Object.assign(pop.style, { resize: "both", minWidth: "220px", minHeight: "60px" });
+  new MutationObserver(() => { const h = pop.firstElementChild; if (!h || !h.classList.contains("row") || h.querySelector("[data-pop-min]")) return;
+    Object.assign(h.style, { cursor: "grab", touchAction: "none", userSelect: "none" }); h.title = "Sürükleyerek taşı · sağ alt köşeden boyutlandır";
+    const m = document.createElement("button"); m.type = "button"; m.dataset.popMin = "1"; m.style.padding = "4px 10px"; m.title = "Küçült / büyüt";
+    const set = () => { const mini = pop.classList.contains("pop-mini"); m.textContent = mini ? "▢" : "▁"; [...pop.children].forEach(c => { if (c !== h) c.style.display = mini ? "none" : ""; }); if (mini) { pop.style.height = "auto"; pop.style.minHeight = "0"; } else pop.style.minHeight = "60px"; };
+    m.onclick = () => { pop.classList.toggle("pop-mini"); set(); }; const x = h.querySelector("#popX"); x ? x.before(m) : h.append(m); set(); }).observe(pop, { childList: true });
 })();
 function closePop() { $("pop").hidden = true; PICK = null; if (MODE === "sec") { PSEL = null; PMOVE = null; } draw(); }
 /* ---------- Plan: seç · sil · taşı · düzenle (noktalar, alanlar, eksen) ---------- */
@@ -33875,7 +33886,10 @@ function kubOpen() { if (!ents.length && !FACES.length) return say("Önce 📂 D
   const gS = (L.find(([l]) => /S[İI]YAH|ARAZ[İI]|MEVCUT|[İI]LK|TOPO/i.test(l)) || L[0])[0], gR = (L.find(([l]) => /KIRMIZI|PROJE|SON|KAZI|TESV[İI]YE/i.test(l) && l !== gS) || [""])[0];
   $("ckS").innerHTML = o; $("ckS").value = gS; $("ckR").innerHTML = `<option value="">— Veri sekmesinde gireceğim —</option><option value="#sabit">Sabit kot (düz platform)</option>` + o; $("ckR").value = gR;
   const P = sel.size ? parcelOfSel() : null; $("ckI").innerHTML = P ? `Kübaj sınırı: seçili kapalı çizgi, <b>${fmt(Math.abs(areaOf(P)))} m²</b>.` : `Kübaj sınırı seçilmedi: sınırı kapatıp (kapalı çizgi ya da çizgiler) seçersen doğrudan kullanılır; seçmezsen Plan sekmesinde çizebilirsin.`;
-  $("ckFl").hidden = $("ckR").value !== "#sabit"; $("cadKub").hidden = false; $("cadKub").scrollIntoView({ block: "nearest" }); }
+  $("ckFl").hidden = $("ckR").value !== "#sabit"; const ck = $("cadKub"); ck.hidden = false;
+  /* Sağ panel gizliyken (geniş çizim) pencere görünmüyordu: çizim üstünde yüzen pencere olarak açılır */
+  if (!ck.getClientRects().length) { $("cadBox").append(ck); if (!ck.classList.contains("acad-floating")) { ck.classList.add("acad-floating"); ck.style.setProperty("position", "fixed", "important"); ck.style.setProperty("z-index", "2147482500", "important"); ck.style.setProperty("left", Math.max(8, (innerWidth - 460) / 2) + "px", "important"); ck.style.setProperty("top", Math.max(8, (innerHeight - 330) / 2) + "px", "important"); ck.style.width = "min(460px,94vw)"; } }
+  ck.scrollIntoView({ block: "nearest" }); }
 $("ckR").addEventListener("change", () => $("ckFl").hidden = $("ckR").value !== "#sabit");
 $("ckX").addEventListener("click", () => $("cadKub").hidden = true);
 $("ckGo").addEventListener("click", () => { const sl = $("ckS").value, rl = $("ckR").value; if (sl === rl) return say("Siyah ve kırmızı kot aynı tabakadan olamaz", true);
@@ -35109,7 +35123,7 @@ const ACAD_ENKESIT_GEOM = (() => {
     }
   }
   function axisLength(q){const P=axisPoints(q);let n=0;for(let i=1;i<P.length;i++)n+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return n;}
-  function stations(P,step,max=201){
+  function stations(P,step,max=2000){
     const length=axisLength(P),d=Number(step);
     if(!number(d)||d<=0)throw Error('Enkesit aralığı 0’dan büyük olmalı');
     const count=Math.ceil(length/d)+1;
@@ -35181,7 +35195,7 @@ function ecOpen(){
   let b=ecEl('acadEnkesitBox');
   if(!b){
     b=document.createElement('section');b.id='acadEnkesitBox';b.setAttribute('role','dialog');b.setAttribute('aria-label','Enkesit çiz');
-    b.innerHTML=`<header class="ec-head"><div><strong>Enkesit Çiz</strong><small>CAD üçgen yüzeyinden gerçek kotlar</small></div><div class="ec-hbtn"><button type="button" class="ec-axis-ctl" data-ec="undo-point" title="Son eksen noktasını geri al">↶</button><button type="button" class="ec-axis-ctl ec-finish" data-ec="finish" title="Ekseni tamamla">✓ Bitir</button><button type="button" data-ec="mini" aria-label="Küçült">▁</button><button type="button" data-ec="close" aria-label="Kapat">✕</button></div></header>
+    b.innerHTML=`<header class="ec-head"><div><strong>Enkesit Çiz</strong><small>CAD üçgen yüzeyinden gerçek kotlar</small></div><div class="ec-hbtn"><button type="button" class="ec-axis-ctl" data-ec="undo-point" title="Son eksen noktasını geri al">↶</button><button type="button" class="ec-axis-ctl ec-finish" data-ec="finish" title="Ekseni tamamla">✓ Bitir</button><span class="ec-mini-nav"><button type="button" data-ec="prev" aria-label="Önceki kesit">‹</button><b id="ecMiniKm">—</b><button type="button" data-ec="next" aria-label="Sonraki kesit">›</button></span><button type="button" data-ec="mini" aria-label="Küçült / büyüt" title="Küçült / büyüt">▁</button><button type="button" data-ec="close" aria-label="Kapat">✕</button></div></header>
     <div class="ec-body">
       <div class="ec-row ec-actions"><button type="button" class="ec-primary" data-ec="generate">Enkesitleri çiz</button><button type="button" class="ec-primary" data-ec="pdf" disabled>PDF al</button><button type="button" data-ec="open-json" title="A-CAD kesit projesi (JSON), NetCAD kesit dosyaları (KSE, güzergâh KTB ile birlikte seçilebilir) veya NetCAD enkesit çizimi (NCZ / DXF)">Proje / KSE / NCZ aç</button><button type="button" data-ec="add-compare" title="Başka dosyada çizilmiş kesiti (KSE, NCZ, DXF, JSON, CSV) aynı KM'lere ayrı aşama olarak ekler; farkı görmek için">＋ Kesit ekle</button></div>
       <div id="ecStatus" role="status" aria-live="polite">Önce ekseni seç, ardından genişlik veya alan sınırını belirle.</div>
@@ -35334,7 +35348,7 @@ function ecUpdateLabels(){
   if(ecEl('ecAreaText'))ecEl('ecAreaText').textContent=EC.area?`${EC.area.lay||'Alan'} · ${Math.abs(areaOf(EC.area.pts)).toFixed(2)} m²`:'Bir kapalı alan seç';
 }
 function ecStatus(msg,err=false){const n=ecEl('ecStatus');if(n){n.textContent=msg;n.classList.toggle('ec-error',!!err);}else say(msg,err);}
-function ecCompact(v){const b=ecEl('acadEnkesitBox');if(b)b.classList.toggle('ec-mini',!!v);}
+function ecCompact(v){const b=ecEl('acadEnkesitBox');if(!b)return;b.classList.toggle('ec-mini',!!v);const m=b.querySelector('[data-ec="mini"]');if(m)m.textContent=v?'▢':'▁';}
 function ecSelect(what){
   if(!ecEl('acadEnkesitBox'))ecOpen();
   if(ecInPlan()){ecWirePlan();return ecPlanPickMode(true,{axis:'axis',area:'area','pick-road':'road','pick-parcel':'parcel',poly:'poly',two:'two'}[what]||'auto');}
@@ -35464,7 +35478,7 @@ async function ecGenerate(){
 function ecPage(i){
   if(!EC.sections.length)return;
   EC.page=Math.max(0,Math.min(EC.sections.length-1,i));
-  ecRolesSync();const s=EC.sections[EC.page];ecEl('ecPage').textContent=`KM ${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;
+  ecRolesSync();const s=EC.sections[EC.page];ecEl('ecPage').textContent=`KM ${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;if(ecEl('ecMiniKm'))ecEl('ecMiniKm').textContent=`${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;
   ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);ecRenderStrip();try{window.ACAD_KUB_PLAN?.redraw();}catch(_){}
   ecEl('ecSectionTable').innerHTML=`<div class="ec-info">Sol ${s.left.toFixed(2)} m · Sağ ${s.right.toFixed(2)} m${s.rows.length?' · '+s.rows.length+' hesap noktası':''} ${s.data?'':'· kot verisi yok'}</div>`;ecRenderEditor();ecUpdateDifference();ecPaftaOnizleme();
   // Show the matching section as a temporary annotation; do not mutate survey entities.
@@ -35481,7 +35495,7 @@ function ecDownload(name,content,mime){if(/\.dxf$/i.test(name))return AcadModule
  * Manual edits affect cross-section documents only, never the source triangulation.
  */
 function ecStationList(P,step){
-  const L=EG.axisLength(P),set=EG.stations(P,step,201).map(s=>s.s);
+  const L=EG.axisLength(P),set=EG.stations(P,step,2000).map(s=>s.s);
   const extra=ecEl('ecExtra')?.value.trim()||'';
   if(extra){for(const token of extra.split(/[;,\s]+/).filter(Boolean)){
     if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(token))throw Error('Ara kesit mesafesi geçersiz: '+token);
@@ -35490,7 +35504,7 @@ function ecStationList(P,step){
   }}
   if(ecEl('ecVertices')?.checked){let s=0;for(let i=1;i<P.length-1;i++){s+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);set.push(s);}}
   const out=set.sort((a,b)=>a-b).filter((v,i,a)=>i===0||v-a[i-1]>1e-6);
-  if(out.length>201)throw Error(`Toplam ${out.length} kesit, en fazla 201. Aralığı büyüt veya ara kesitleri azalt.`);
+  if(out.length>2000)throw Error(`Toplam ${out.length} kesit, en fazla 2000. Aralığı büyüt veya ara kesitleri azalt.`);
   return out.map(s=>({s,...EG.pointOnAxis(P,s)}));
 }
 function ecAxisDrawingUI(){const b=ecEl('acadEnkesitBox');if(b)b.classList.toggle('ec-drawing',!!EC.axisDrawing);}
@@ -36036,6 +36050,7 @@ function ecOpenFromPlan(){
   P.redraw();
 }
 window.ACAD_ENKESIT_PLAN_OVERLAY=ecPlanOverlay;
+window.addEventListener('acad:tab',()=>setTimeout(()=>{try{ecPlanSync();if(EC.planPick&&!ecInPlan())ecPlanPickMode(false);}catch(_){}},120));
 function ecMergeKeyStation(v){
   const s=String(v??'').trim().replace(',','.');const km=s.match(/^(\d+)\+(\d+(?:\.\d+)?)$/);
   if(km)return Number(km[1])*1000+Number(km[2]);
