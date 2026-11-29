@@ -37406,7 +37406,23 @@ function ecPafta(index,project,paper="gercek") {
       if(b[1]<=a[1])j++;
     }
   }
-  return ortakEnkesitPaftasi({km:sec.station,center:sec.netcad?null:sec.p,displayProfiles:profiles.filter(p=>p.visible),regions,ownerFills:groups.length?[...ecOwnerFills,['Sıyırma','T_SIYIRMA']]:null,
+  // Yüzey eşleştirmesi seçiliyse paftada yalnız hesaba giren yüzeyler (siyah, kırmızı, parsel siyahı…) ve sıyırma tabanı
+  // yazılır; aynı dosyanın diğer üçgen tabakaları (UCGEN_MODEL, BOŞLUK_DOLDUR…) satır olarak çıkmaz.
+  let display=profiles.filter(p=>p.visible);
+  if(groups.length){
+    const roleIdx=[0,1,2,3].map(k=>{const v=ecEl('ecRole'+k)?.value;return v===''||v==null?null:+v;});
+    const both=groups.length===2,names=[both?'YOL SİYAH KOT':'SİYAH KOT',both&&roleIdx[1]!==roleIdx[3]?'YOL KIRMIZI KOT':'KIRMIZI KOT','PARSEL SİYAH KOT',both&&roleIdx[1]!==roleIdx[3]?'PARSEL KIRMIZI KOT':'KIRMIZI KOT'];
+    const cols=['#000000','#c00000','#3d4f5c','#c00000'],seen=new Set();display=[];
+    roleIdx.forEach((li,k)=>{if(li==null||seen.has(li)||!profiles[li])return;seen.add(li);display.push({...profiles[li],name:(EC.roleLabels?.[k])||names[k],color:cols[k],visible:true});});
+    const st=ecStrip();
+    if(st.mode!=='none'){const segs=[];
+      for(const pair of groups){if(pair.owner<0)continue;const on=st.mode==='thick'&&st.t!=null||st.mode==='layer'&&st.roles[pair.owner]!=null;if(!on)continue;
+        const G=ecGetProfile(EC.layers[pair.b],index),D=ecGetProfile(EC.layers[pair.c],index),S=st.mode==='layer'?ecGetProfile(EC.layers[st.roles[pair.owner]],index):null;
+        const B=ecStripBase(G,D,S,st);for(const [a,b] of ecProfileSegments(B)){const ga=ecProfileVal(G,a.off),gb=ecProfileVal(G,b.off);if(Number.isFinite(ga)&&Number.isFinite(gb)&&(a.z<ga-1e-4||b.z<gb-1e-4))segs.push([a.off,b.off,a.z,b.z]);}}
+      if(segs.length){segs.sort((x,y)=>x[0]-y[0]);const u=[];for(const q of segs)if(!u.some(w=>Math.abs(w[0]-q[0])<1e-6&&Math.abs(w[1]-q[1])<1e-6))u.push(q);
+        display.splice(1,0,{layer:'ENK_SIYIRMA',name:'SIYIRMA',color:'#00a000',visible:true,segments:u});}}
+  }
+  return ortakEnkesitPaftasi({km:sec.station,center:sec.netcad?null:sec.p,displayProfiles:display,regions,ownerFills:groups.length?[...ecOwnerFills,['Sıyırma','T_SIYIRMA']]:null,
     showOffset:ecEl("ecOffsetTags")?.checked!==false,showKot:ecEl("ecKotTags")?.checked!==false,
     digits:ecEl("ecLabelDigits")?.value==="2"?2:3},project,paper);
 }
