@@ -22,6 +22,11 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - DOĞRULAMA (Yol 2 / 267-1 gerçek yüzeyler, /tmp/y2r, vol.py ızgara 0,2 m): yüzey Yol K 1.890 D 6.112 S 776 · GB K 285 D 12.473 S 1.351.
   A-CAD 5 m + kurpta 1 m + kurp düzeltmesi + bölen çizgi + iki alan: Yol K 1.864 D 6.105 S 773 · GB K 292 D 12.462 S 1.352.
   Kurp düzeltmesiz D 4.324 / 8.366 (kurp etkisi ~5.900 m³). Test: /tmp/acs/t_y2real.py 5
+- Yol 1 doğrulaması (/tmp/y1r): yüzey kazı 86.046 m³; A-CAD (YOL_1_GZG ekseni, YOL_1_KUBAJ_ALANI iki parça, kırmızı
+  "Tüm üçgenler") 85.923 m³. Kırmızı dosyası 3 üçgen tabakasından oluşuyor; tek tabaka seçilince 75.099 çıkıyordu.
+  Aynı dosyadaki üçgen tabakaları `surfs()` içinde "Tüm üçgenler · dosya" olarak birleşik yüzey sunulur.
+  Sınır alanı = tabakanın bütün kapalı alanları (`ecSameLayerPolys`); kesit genişliği eksene bağlı bloktan (`ecCentralSpan`),
+  komşularından çok uzun kesit (kol/kurp) kısaltılır.
 - Dolgu sıyırma tabanından hesaplanır. Sıyırma seçenektir: yok / sabit 20-25-30 cm / çizilmiş; tamamında / yalnız kazı / yalnız dolgu.
 - Çizilmemiş çizgi kabul edilmez; ilk ölçüm esas alınır. Tarih biçimi gg.aa.yyyy.
 - Ara hacim: ortalama alan yöntemi, alanlar 2 haneye yuvarlanır (hakediş Excel'i).

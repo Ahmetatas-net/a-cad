@@ -33136,7 +33136,13 @@ function surfs() { const out = []; [...new Set(FACES.map(f => f.lay))].filter(l 
   if (typeof MS !== "undefined" && MS && MS.tri && MS.tri.length) out.push({ ad: "Siyah (ilk hâl)" + (typeof ST !== "undefined" && !ST.ornek ? srcLay(ST.S) : ""), M: MS, file: typeof ST !== "undefined" && !ST.ornek ? srcFile(ST.S) : "" });
   /* Kübaj projesindeki diğer üçgen tabakaları (aynı tabakada üst üste birden çok model olabilir): her biri ayrı yüzey */
   if (typeof ST !== "undefined" && ST && Array.isArray(ST.katmanlar) && !ST.ornek) { const used = new Set([ST.S?.src, ST.R?.src].filter(Boolean)), seen = new Set(out.map(o => o.ad));
-    for (const k of ST.katmanlar) { const t = k.tin; if (!t || !t.tri || t.tri.length < 3 || k.show === false || used.has(`${k.file} · ${k.lay}`)) continue; let ad = k.lay; if (seen.has(ad)) ad = `${k.lay} · ${k.file}`; seen.add(ad); const IX = window.__acadTinIx || (window.__acadTinIx = new WeakMap()); let M_ = IX.get(t); if (!M_) { try { M_ = K.index({ pts: t.pts, tri: Int32Array.from(t.tri) }); IX.set(t, M_); } catch (e) { continue; } } out.push({ ad, M: M_, planColor: k.color, file: k.file || "" }); } } if (typeof MR !== "undefined" && MR && ((MR.tri && MR.tri.length) || MR.flat !== undefined)) out.push({ ad: MR.flat !== undefined && !(MR.tri && MR.tri.length) ? "Kırmızı (sabit " + (+MR.flat).toFixed(2) + ")" : "Kırmızı (son hâl)" + (typeof ST !== "undefined" && !ST.ornek ? srcLay(ST.R) : ""), M: MR, file: typeof ST !== "undefined" && !ST.ornek ? srcFile(ST.R) : "" });
+    for (const k of ST.katmanlar) { const t = k.tin; if (!t || !t.tri || t.tri.length < 3 || k.show === false || used.has(`${k.file} · ${k.lay}`)) continue; let ad = k.lay; if (seen.has(ad)) ad = `${k.lay} · ${k.file}`; seen.add(ad); const IX = window.__acadTinIx || (window.__acadTinIx = new WeakMap()); let M_ = IX.get(t); if (!M_) { try { M_ = K.index({ pts: t.pts, tri: Int32Array.from(t.tri) }); IX.set(t, M_); } catch (e) { continue; } } out.push({ ad, M: M_, planColor: k.color, file: k.file || "" }); }
+    /* Aynı dosyada birden çok üçgen tabakası varsa (ör. kırmızı: UCGEN_MODEL + UCGEN_MODEL1 + BOŞLUK_DOLDUR) dosyanın bütün
+       üçgenleri tek yüzey olarak da sunulur; parçalı modelde tek tabaka seçilince kesitlerin bir bölümü kotsuz kalıyordu. */
+    const byFile = new Map(); for (const k of ST.katmanlar) { const t = k.tin; if (!t || !t.tri || t.tri.length < 3 || k.show === false) continue; const f = k.file || ""; if (!byFile.has(f)) byFile.set(f, []); byFile.get(f).push(k); }
+    for (const [f, ks] of byFile) { if (ks.length < 2) continue; const IX = window.__acadTinMergeIx || (window.__acadTinMergeIx = new WeakMap()); const key = ks[0].tin; let cache = IX.get(key); const sig = ks.map(k => k.lay + ":" + k.tin.tri.length).join("|");
+      if (!cache || cache.sig !== sig) { try { const pts = [], tri = []; for (const k of ks) { const o = pts.length; for (const q of k.tin.pts) pts.push(q); for (const v of k.tin.tri) tri.push(v + o); } cache = { sig, M: K.index({ pts, tri: Int32Array.from(tri) }) }; IX.set(key, cache); } catch (e) { continue; } }
+      out.push({ ad: "Tüm üçgenler · " + String(f).replace(/\.[a-z0-9_]+$/i, ""), M: cache.M, file: f, merged: ks.map(k => k.lay) }); } } if (typeof MR !== "undefined" && MR && ((MR.tri && MR.tri.length) || MR.flat !== undefined)) out.push({ ad: MR.flat !== undefined && !(MR.tri && MR.tri.length) ? "Kırmızı (sabit " + (+MR.flat).toFixed(2) + ")" : "Kırmızı (son hâl)" + (typeof ST !== "undefined" && !ST.ornek ? srcLay(ST.R) : ""), M: MR, file: typeof ST !== "undefined" && !ST.ornek ? srcFile(ST.R) : "" });
   const usedC = new Set(); out.forEach((s_, i) => { let c = /Kırmızı/.test(s_.ad) ? "#ff5050" : /Siyah/.test(s_.ad) ? "#e8e8e8" : s_.planColor || SCOL[i % SCOL.length]; if (usedC.has(c)) { c = SCOL.find(x => !usedC.has(x)) || c; } usedC.add(c); s_.col = c; }); return out; }
 const zOn = (M, x, y) => { if (M.flat !== undefined && !(M.tri && M.tri.length)) return +M.flat; try { const z = K.zAt(M, x, y); return z == null ? null : z; } catch (e) { return null; } };
 /* kesin profil: her parçada bütün yüzeylerin üçgen kenarlarını kestiği yerler + köşeler */
@@ -35524,18 +35530,25 @@ async function ecGenerate(){
   if(EC.sections.length&&EC.layers.some(l=>l.edited||/İçe aktarıldı|kopyalandı/i.test(l.origin||''))&&!confirm('Yeniden çizmek kayıtlı aşamaları değiştirecek. Önce Kesit projesi olarak kaydettiğine emin misin?'))return false;
   EC.busy=true;ecEl('ecResults').hidden=true;
   ecStatus(`${opt.stations.length} enkesit hazırlanıyor…`);
-  const out=[];let skipped=0,withoutKot=0,failed=0;
+  const out=[];let skipped=0,withoutKot=0,failed=0,capped=0;
+  // Kesit genişliği önce bütün kesitler için bulunur. Alan / sınır yalnız eksene bağlı (eksenin üstündeki ya da ona
+  // bitişik) parçasıyla genişliği belirler; kesit çizgisinin uzaktan kestiği başka kollar alınmaz. Kurpta ya da
+  // kollara ayrılan alanda bir kesit komşularından çok uzun çıkarsa (alanın içinden boyuna geçiyorsa) genişliği sınırlanır.
+  const spans=opt.stations.map(station=>{
+    let left=opt.left,right=opt.right,none=false;
+    if(EC.mode==='area'){const bounds=ecAreaSpan(station);if(!bounds&&!EC.rings?.some(Boolean))none=true;left=bounds?.left||0;right=bounds?.right||0;}
+    for(const ring of EC.rings||[])if(ring){const c=ecCentralSpan(ecRingIv(ring,station.p,station.right));if(c){left=Math.max(left,c.left);right=Math.max(right,c.right);}}
+    return {left,right,none};
+  });
+  if(EC.mode==='area'||EC.rings?.some(Boolean)){
+    const med=a=>{const v=a.filter(x=>x>0.01).sort((x,y)=>x-y);return v.length?v[v.length>>1]:0;};
+    const mL=med(spans.map(s=>s.left)),mR=med(spans.map(s=>s.right)),cL=Math.max(mL*2.5,mL+15),cR=Math.max(mR*2.5,mR+15);
+    for(const s of spans){if(mL&&s.left>cL){s.left=cL;capped++;}if(mR&&s.right>cR){s.right=cR;capped++;}}
+  }
   for(let i=0;i<opt.stations.length;i++){
     if(serial!==EC.serial)return false;
-    const station=opt.stations[i];let left=opt.left,right=opt.right;
-    if(EC.mode==='area'){
-      const bounds=ecAreaSpan(station);
-      if(!bounds&&!EC.rings?.some(Boolean)){skipped++;continue;}
-      left=bounds?.left||0;right=bounds?.right||0;
-    }
-    for(const ring of EC.rings||[])if(ring){
-      for(const [l,r] of ecRingIntervals(ring.pts,station.p,station.right)){left=Math.max(left,-l);right=Math.max(right,r);}
-    }
+    const station=opt.stations[i];let {left,right,none}=spans[i];
+    if(none){skipped++;continue;}
     if(left+right<=1e-7){skipped++;continue;}
     const {a,b}=EG.endpoints(station,left,right);
     let computed;
@@ -35563,7 +35576,7 @@ async function ecGenerate(){
   ecEl('ecSummary').textContent=`${out.length} kesit · ${valid} kotlu · ${withoutKot} kot verisi yok · ${skipped} alan dışında${failed?' · '+failed+' hesap hatası':''}`;
   document.querySelector('#acadEnkesitBox [data-ec="csv"]').disabled=!valid;
   document.querySelector('#acadEnkesitBox [data-ec="dxf"]').disabled=!valid;for(const a of ['overlay','pdf','place','save-json'])document.querySelector(`#acadEnkesitBox [data-ec="${a}"]`).disabled=!valid;
-  ecStatus(valid?`Kesitler çizildi. ${valid} kesitte yüzey kotu var. ${smartNote}`:'Kesit çizgileri hazır ancak yüzey kotu yok; model kapsamını kontrol et.',!valid);
+  ecStatus(valid?`Kesitler çizildi. ${valid} kesitte yüzey kotu var. ${smartNote}${capped?` · ${capped} kesit ucu, alanın içinden boyuna geçtiği için komşu kesitlere göre kısaltıldı (kol / kurp).`:''}`:'Kesit çizgileri hazır ancak yüzey kotu yok; model kapsamını kontrol et.',!valid);
   ecPage(0);if(valid)ecEl('ecInputs').open=false;return valid>0;
 }
 function ecPage(i){
@@ -36562,8 +36575,19 @@ function ecGuessRole(name){
   return road!==parcel&&black!==red?(parcel?2:0)+(red?1:0):-1;
 }
 function ecRingLabel(e){return (e.ad||e.name||e.lay||'Alan')+' · '+Math.abs(areaOf(e.pts)).toLocaleString('tr-TR',{maximumFractionDigits:1})+' m²';}
+// Bir sınır alanı NetCAD'deki gibi tabakanın bütün kapalı alanlarıdır (ör. YOL_1_KUBAJ_ALANI iki parça): aynı tabakadaki
+// diğer kapalı alanlar da sınıra katılır; üst üste kopyalar tek sayılır.
+function ecSameLayerPolys(e){
+  if(!e?.lay)return [e.pts];const key=q=>q.length+':'+q[0][0].toFixed(2)+','+q[0][1].toFixed(2)+':'+Math.round(ecPolyArea(q));
+  const src=ecInPlan()&&window.ACAD_KUB_PLAN?window.ACAD_KUB_PLAN.lines().filter(o=>o.closed):ents.filter(o=>ecIsArea(o));
+  const base=String(e.lay).replace(/^ALAN · /,''),seen=new Set(),out=[];
+  for(const o of [e,...src]){if(!o?.closed&&o!==e)continue;if(String(o.lay).replace(/^ALAN · /,'')!==base||!o.pts||o.pts.length<3)continue;const q=o.pts.map(p=>[p[0],p[1]]);const k=key(q);if(seen.has(k))continue;seen.add(k);out.push(q);}
+  return out.length?out:[e.pts.map(p=>[p[0],p[1]])];
+}
+function ecRingIv(ring,p,dir){const L=ring.list||[ring.pts],iv=[];for(const poly of L)for(const r of ecRingIntervals(poly,p,dir))iv.push(r);iv.sort((a,b)=>a[0]-b[0]);const m=[];for(const r of iv){const l=m[m.length-1];if(l&&r[0]<=l[1]+1e-9)l[1]=Math.max(l[1],r[1]);else m.push(r.slice());}return m;}
 function ecSetOwnerRing(owner,e){
-  EC.rings[owner]=e?{name:ecRingLabel(e),pts:e.pts.map(p=>p.slice(0,2))}:null;
+  const list=e?ecSameLayerPolys(e):null;
+  EC.rings[owner]=e?{name:ecRingLabel(e)+(list.length>1?' + '+(list.length-1)+' parça daha · toplam '+list.reduce((a,q)=>a+ecPolyArea(q),0).toLocaleString('tr-TR',{maximumFractionDigits:1})+' m²':''),pts:e.pts.map(p=>p.slice(0,2)),list}:null;
   ecRingOptions(owner);EC.outputRevision++;ecClearVolume();ecDrawBands();
 }
 function ecDrawBands(){
@@ -36840,7 +36864,7 @@ function ecSplitBand(otherBands,ownBands,ownsCommon,common){
 }
 function ecPairSection(pair,i,st=ecStrip()){
   const s=EC.sections[i],ring=EC.rings?.[pair.owner];
-  const ranges=ring?ecRingIntervals(ring.pts,s.p,ecSectionDirection(s)):[[-s.left,s.right]];
+  const ranges=ring?ecRingIv(ring,s.p,ecSectionDirection(s)).map(([l,r])=>[Math.max(l,-s.left),Math.min(r,s.right)]).filter(([l,r])=>r-l>1e-9):[[-s.left,s.right]];
   const G=ecGetProfile(EC.layers[pair.b],i),D=ecGetProfile(EC.layers[pair.c],i);
   let base=G,stripStrips=[];
   if(pair.owner>=0&&(st.mode==='thick'&&st.t!=null||st.mode==='layer'&&st.roles[pair.owner]!=null)){
@@ -37051,6 +37075,15 @@ function ecApplyStart(raw){
 // Kesit sınırı bir ya da birden çok kapalı alan (ör. yol alanı + 267/1 parsel): alanların eksene değen / ekseni
 // içine alan aralıkları birleştirilir; ortak sınırda (yol proje çizgisi) birleşen alanlar tek genişlik olur
 function ecAreaPolys(){return EC.area?(Array.isArray(EC.area.list)&&EC.area.list.length?EC.area.list:[EC.area.pts]):[];}
+// Kesit çizgisinin bir alanı kestiği aralıklardan eksene bağlı olanı (eksen içindeyse onu içeren, değilse eksene en yakın
+// bitişik blok; aralarında 0,05 m'den küçük boşluk olanlar birleşir)
+function ecCentralSpan(iv){
+  if(!iv||!iv.length)return null;const a=iv.map(r=>r.slice()).sort((x,y)=>x[0]-y[0]),m=[];
+  for(const r of a){const l=m[m.length-1];if(l&&r[0]<=l[1]+0.05)l[1]=Math.max(l[1],r[1]);else m.push(r);}
+  let hit=m.find(r=>r[0]<=0.05&&r[1]>=-0.05);
+  if(!hit){hit=m.slice().sort((x,y)=>Math.min(Math.abs(x[0]),Math.abs(x[1]))-Math.min(Math.abs(y[0]),Math.abs(y[1])))[0];}
+  return {left:Math.max(0,-hit[0]),right:Math.max(0,hit[1])};
+}
 function ecAreaSpan(station){
   const iv=[];for(const poly of ecAreaPolys())for(const r of EG.areaIntervals(poly.map(q=>[q[0],q[1]]),station.p,station.right))iv.push(r);
   if(!iv.length)return null;iv.sort((a,b)=>a[0]-b[0]);
@@ -37488,7 +37521,7 @@ function ecExportDXF(){
 window.ACAD_ENKESIT_AUDIT={compareArea:(reference,current)=>ecCompareProfileArea(reference,current),current:()=>{const r=ecComparisonRefs();return r&&EC.sections.length?ecCompareProfileArea(ecGetProfile(EC.layers[r.b],EC.page),ecGetProfile(EC.layers[r.c],EC.page)):null;}};
 CMDS.ENKESIT=()=>ecOpen();
 ALIAS.ENC='ENKESIT';ALIAS.ENKESITCIZ='ENKESIT';
-window.ACAD_ENKESIT={setRing:(k,pts,lay)=>ecSetOwnerRing(k,{t:'pline',closed:true,lay:lay||'ALAN',ad:lay||'ALAN',pts:pts.map(q=>[q[0],q[1],0])}),open:ecOpen,openFromPlan:ecOpenFromPlan,close:ecClose,setAxis:e=>ecSetAxis(e,false),setArea:ecSetArea,generate:ecGenerate,
+window.ACAD_ENKESIT={setAxisPlan:e=>ecSetAxis(e,true),setRing:(k,pts,lay)=>ecSetOwnerRing(k,{t:'pline',closed:true,lay:lay||'ALAN',ad:lay||'ALAN',pts:pts.map(q=>[q[0],q[1],0])}),open:ecOpen,openFromPlan:ecOpenFromPlan,close:ecClose,setAxis:e=>ecSetAxis(e,false),setArea:ecSetArea,generate:ecGenerate,
   state:()=>({axis:EC.axis?.id||null,mode:EC.mode,sections:EC.sections,labels:EC.surfaces.map(s=>s.ad),busy:EC.busy}),
   geometry:EG};
 
