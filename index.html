@@ -731,6 +731,14 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #acadEnkesitBox .ec-surf-actions{display:flex;flex-wrap:wrap;gap:6px}
 #acadEnkesitBox .ec-surf-actions button{font-size:12px;padding:5px 9px}
 #acadEnkesitBox .ec-leg-more{font-size:11px;color:#14507d;background:#dbe9f4;border-radius:5px;padding:0 5px;margin-left:3px}
+#acadEnkesitBox .ec-vol-range{grid-column:1/-1;margin:2px 0 4px;font-size:12.5px;color:#bff0d6}
+#acadEnkesitBox .ec-vol-range.ec-bad{color:#ffb4a8}
+#acadEnkesitBox #ecChart{position:relative}
+#acadEnkesitBox .ec-chart-tools{position:absolute;top:8px;right:10px;display:flex;gap:4px;z-index:2}
+#acadEnkesitBox .ec-chart-tools button{min-height:0;padding:3px 9px;font-size:12.5px;border-radius:7px;background:#ffffffd9;color:#1f3a4c;border:1px solid #b7c8d2;cursor:pointer}
+#acadEnkesitBox .ec-chart-tools button:disabled{opacity:.45;cursor:default}
+#acadEnkesitBox #ecChart svg{touch-action:none;cursor:grab}
+#acadEnkesitBox #ecChart svg circle[data-pt]{cursor:ns-resize}
 #acadEnkesitBox.ec-free{transition:none}
 #acadEnkesitBox.ec-sized{display:flex;flex-direction:column;max-height:none}
 #acadEnkesitBox.ec-sized .ec-body{max-height:none!important;flex:1;min-height:0}
@@ -744,7 +752,7 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #acadEnkesitBox .ec-grip-ne{right:0;top:0;cursor:nesw-resize}
 #acadEnkesitBox.ec-max{position:fixed!important;left:6px!important;top:6px!important;right:6px!important;bottom:6px!important;width:auto!important;height:auto!important;max-height:none!important;max-width:none!important;display:flex!important;flex-direction:column;z-index:2147482000}
 #acadEnkesitBox.ec-max .ec-body{max-height:none!important;flex:1;min-height:0;overflow:auto}
-#acadEnkesitBox.ec-max #ecChart svg{max-height:calc(100vh - 230px)}
+#acadEnkesitBox.ec-max #ecChart svg{max-height:calc(100vh - 150px)}
 #acadEnkesitBox.ec-max .ec-grip{display:none}
 #acadEnkesitBox .ec-legend .ec-leg{gap:3px;padding:2px 4px 2px 2px;border-radius:7px;border:1px solid transparent}
 #acadEnkesitBox .ec-legend .ec-leg.ec-act{border-color:#5d8db3;background:#dbe9f4}
@@ -785,7 +793,7 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #acadEnkesitBox .ec-pager{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
 #acadEnkesitBox #ecPage{color:#f0f7ff;font-weight:700;font-variant-numeric:tabular-nums;font-size:13px;text-align:center}
 #acadEnkesitBox #ecChart{background:#172633;border:1px solid #41566c;border-radius:9px;overflow:hidden;padding:5px}
-#acadEnkesitBox #ecChart svg{display:block;width:100%;height:auto;max-height:260px}
+#acadEnkesitBox #ecChart svg{display:block;width:100%;height:auto;max-height:none}
 #acadEnkesitBox .ec-legend{display:flex;align-items:center;flex-wrap:wrap;gap:7px 13px;padding:6px 10px;font-size:11px;color:#c9dae7}
 #acadEnkesitBox .ec-legend span{display:inline-flex;align-items:center;gap:4px}
 #acadEnkesitBox .ec-legend i{width:16px;height:3px;display:inline-block;border-radius:9px}
@@ -35251,7 +35259,7 @@ function ecOpen(){
           <div id="ecSurfList" class="ec-surf-list"></div>
           <div class="ec-surf-actions"><button type="button" data-ec="surf-smart">Akıllı göster (aynıları ve boşları gizle)</button><button type="button" data-ec="surf-all">Hepsini göster</button><button type="button" data-ec="surf-names">✨ Okunur adlar</button></div>
         </details><details id="ecPaftaGorunum"><summary>Kesit paftası · 1/150</summary><div class="ec-row" style="margin-top:8px"><button id="ecPaftaOlc" type="button" aria-pressed="false" disabled>İki nokta ölç</button><small id="ecPaftaOlcumSonuc" role="status"></small></div><canvas id="ecPaftaKanvas" aria-label="1/150 enkesit paftası"></canvas><div id="ecPaftaDurum" class="ec-note" role="status"></div></details><div id="ecSectionTable"></div><section class="ec-vol"><div class="ec-row"><b>Enkesit kübajı</b><button type="button" class="ec-primary" data-ec="volume">Hesapla</button><button type="button" data-ec="kse" title="Görünür yüzeyleri NetCAD kesit dosyası (KSE) olarak yazar; elle yapılan kot düzeltmeleri dahil">⇄ NetCAD KSE al</button><button type="button" data-ec="xlsx" title="Sıyırma, kazı ve dolgu cetvelleri hakediş biçiminde (ara hacimler 2 haneye yuvarlanır)">📊 Hakediş Excel'i</button></div>
-      <details id="ecVolumeSettings"><summary>Yüzey eşleştirme ve KM aralığı</summary><div class="ec-fields">${ecRoles.map((r,i)=>'<label>'+r+'<select id="ecRole'+i+'"></select></label>').join('')}<label>Başlangıç KM<input id="ecVolFrom" placeholder="İlk kesit"></label><label>Bitiş KM<input id="ecVolTo" placeholder="Son kesit"></label></div><label class="ec-single">Kesişen imalatın payı<select id="ecPriority">${Object.entries(ecPriorityLabels).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')}</select></label><small>Ortak kazı veya dolgu bir kez hesaplanır. Kot önceliği kırmızı proje kotlarına bakar. Eşitlikte ortak miktar yol imalatına yazılır.</small><div class="ec-fields ec-strip"><label>Sıyırma<select id="ecStripMode">${Object.entries(ecStripModes).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripApplyWrap">Sıyırma yapılan yer<select id="ecStripApply">${Object.entries(ecStripApplies).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripTWrap">Sıyırma kalınlığı (m)<input id="ecStripT" inputmode="decimal" list="ecStripTList" value="0,25"><datalist id="ecStripTList"><option value="0,20"></option><option value="0,25"></option><option value="0,30"></option></datalist></label><label id="ecStripRoleWrap0">Yol sıyırma tabanı<select id="ecStripRole0"></select></label><label id="ecStripRoleWrap1">Parsel sıyırma tabanı<select id="ecStripRole1"></select></label></div><small id="ecStripHelp">Sıyırma açıkken kazı ve dolgu sıyırma tabanından hesaplanır. Aynı düşeyde iki imalatın sıyırması üst üste gelirse ortak payı yukarıdaki seçime göre bir kez yazılır.</small></details><div id="ecVolumeOut" aria-live="polite"></div></section>
+      <details id="ecVolumeSettings"><summary>Yüzey eşleştirme ve KM aralığı</summary><div class="ec-fields">${ecRoles.map((r,i)=>'<label>'+r+'<select id="ecRole'+i+'"></select></label>').join('')}<label>Başlangıç KM<input id="ecVolFrom" placeholder="İlk kesit"></label><label>Bitiş KM<input id="ecVolTo" placeholder="Son kesit"></label><p id="ecVolRange" class="ec-vol-range"></p></div><label class="ec-single">Kesişen imalatın payı<select id="ecPriority">${Object.entries(ecPriorityLabels).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')}</select></label><small>Ortak kazı veya dolgu bir kez hesaplanır. Kot önceliği kırmızı proje kotlarına bakar. Eşitlikte ortak miktar yol imalatına yazılır.</small><div class="ec-fields ec-strip"><label>Sıyırma<select id="ecStripMode">${Object.entries(ecStripModes).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripApplyWrap">Sıyırma yapılan yer<select id="ecStripApply">${Object.entries(ecStripApplies).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripTWrap">Sıyırma kalınlığı (m)<input id="ecStripT" inputmode="decimal" list="ecStripTList" value="0,25"><datalist id="ecStripTList"><option value="0,20"></option><option value="0,25"></option><option value="0,30"></option></datalist></label><label id="ecStripRoleWrap0">Yol sıyırma tabanı<select id="ecStripRole0"></select></label><label id="ecStripRoleWrap1">Parsel sıyırma tabanı<select id="ecStripRole1"></select></label></div><small id="ecStripHelp">Sıyırma açıkken kazı ve dolgu sıyırma tabanından hesaplanır. Aynı düşeyde iki imalatın sıyırması üst üste gelirse ortak payı yukarıdaki seçime göre bir kez yazılır.</small></details><div id="ecVolumeOut" aria-live="polite"></div></section>
        <details class="ec-compare-controls"><summary>Aşama farkı ve kesit alanı</summary>
          <div class="ec-compare-picks"><label>Referans / ilk ölçüm<select id="ecBaseLayer"></select></label><label>Karşılaştırılacak aşama<select id="ecCompareLayer"></select></label><button type="button" data-ec="diff-csv">📊 Fark raporu CSV</button></div>
          <div id="ecDiffSummary" role="status" aria-live="polite"></div><small>Üst/alt fark, iki yüzeyin ortak kotlu aralığından hesaplanır. Kesit alanıdır (m²); tek başına kübaj (m³) değildir. Eksik kot bulunan bölüm tahmin edilmez.</small>
@@ -35517,9 +35525,9 @@ async function ecGenerate(){
 }
 function ecPage(i){
   if(!EC.sections.length)return;
-  EC.page=Math.max(0,Math.min(EC.sections.length-1,i));
+  EC.page=Math.max(0,Math.min(EC.sections.length-1,i));if(EC.cv&&EC.cv.page!==EC.page)EC.cv=null;
   ecRolesSync();const s=EC.sections[EC.page];ecEl('ecPage').textContent=`KM ${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;if(ecEl('ecMiniKm'))ecEl('ecMiniKm').textContent=`${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;
-  ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);ecRenderStrip();ecRenderSurfList();try{window.ACAD_KUB_PLAN?.redraw();}catch(_){}
+  ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);ecRenderStrip();ecRenderSurfList();ecVolRangeInfo();try{window.ACAD_KUB_PLAN?.redraw();}catch(_){}
   ecEl('ecSectionTable').innerHTML=`<div class="ec-info">Sol ${s.left.toFixed(2)} m · Sağ ${s.right.toFixed(2)} m${s.rows.length?' · '+s.rows.length+' hesap noktası':''} ${s.data?'':'· kot verisi yok'}</div>`;ecRenderEditor();ecUpdateDifference();ecPaftaOnizleme();
   // Show the matching section as a temporary annotation; do not mutate survey entities.
   ANN=[{t:'hl',e:{t:'line',pts:[[s.a[0],s.a[1],0],[s.b[0],s.b[1],0]]}}];draw();
@@ -35584,16 +35592,24 @@ function ecAllZ(index,showOnly=true){return EC.layers.filter(l=>!showOnly||l.vis
 function ecSvg(section){
   const active=EC.layers.filter(l=>l.visible),zs=ecAllZ(EC.page);
   if(!zs.length)return '<div class="ec-no-data">Görünür kesitlerde kot yok. Yüzey ekle veya aşamaları görünür yap.</div>';
-  const W=Math.max(290,Math.min(1020,ecEl("ecChart").clientWidth||360)),H=280,x0=78,x1=W-28,yt=30,yb=197,span=section.left+section.right||1;
-  const x=off=>x0+(off+section.left)/span*(x1-x0);
+  const box=ecEl('acadEnkesitBox'),dh=box?.classList.contains('ec-max')?Math.max(0,Math.min(520,(innerHeight-560)*.8))+(EC.chartDh||0):(EC.chartDh||0);
+  const W=Math.max(290,Math.min(1020,ecEl("ecChart").clientWidth||360)),H=280+dh,x0=78,x1=W-28,yt=30,yb=197+dh,BY=211+dh;
   let zmin=Infinity,zmax=-Infinity;for(const z of zs){zmin=Math.min(zmin,z);zmax=Math.max(zmax,z);}const pad=Math.max(.35,(zmax-zmin)*.16);zmin-=pad;zmax+=pad;
+  // yakınlaştırma: EC.cv = {o0,o1,z0,z1}; yoksa kesitin tamamı
+  let o0=-section.left,o1=section.right;const v=EC.cv;
+  if(v&&v.page===EC.page&&v.o1>v.o0&&v.z1>v.z0){o0=v.o0;o1=v.o1;zmin=v.z0;zmax=v.z1;}
+  const span=(o1-o0)||1,x=off=>x0+(off-o0)/span*(x1-x0),inView=off=>off>=o0-1e-9&&off<=o1+1e-9;
+  section={...section,left:-o0,right:o1};
   const y=z=>yb-(z-zmin)/(zmax-zmin)*(yb-yt);
-  EC.chartScale={W,H,x0,x1,yt,yb,zmin,zmax,left:section.left,span};
-  let out=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="KM ${EG.km(section.station)} çoklu enkesit karşılaştırma">`;
+  EC.chartScale={W,H,x0,x1,yt,yb,zmin,zmax,left:section.left,span,full:{o0:-EC.sections[EC.page].left,o1:EC.sections[EC.page].right}};
+  const zoomed=!!(v&&v.page===EC.page);
+  let out=`<div class="ec-chart-tools"><button type="button" data-chart="in" title="Yakınlaştır (fare tekerleği)">＋</button><button type="button" data-chart="out" title="Uzaklaştır">－</button><button type="button" data-chart="fit" title="Kesitin tamamı"${zoomed?'':' disabled'}>⤢ Tümü</button><button type="button" data-chart="tall" title="Grafik yüksekliği">↕ ${EC.chartDh?'Kısalt':'Uzat'}</button></div>`;
+  out+=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="KM ${EG.km(section.station)} çoklu enkesit karşılaştırma"><defs><clipPath id="ecPlotClip"><rect x="${x0}" y="${yt-6}" width="${x1-x0}" height="${yb-yt+12}"/></clipPath></defs>`;
   out+=`<rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#f1f5f6"/>`;
   out+=`<text x="8" y="18" fill="#4a636f" font-size="12">Kot (m)</text>`;
   for(let k=0;k<=5;k++){const z=zmin+(zmax-zmin)*k/5,py=y(z);out+=`<line x1="${x0}" y1="${py}" x2="${x1}" y2="${py}" stroke="#cbd6d9" stroke-dasharray="3 6"/><text x="${x0-8}" y="${py+4}" text-anchor="end" fill="#435963" font-size="12">${z.toFixed(2)}</text>`;}
-  for(const off of [-section.left,0,section.right]){const xx=x(off);out+=`<line x1="${xx}" y1="${yt}" x2="${xx}" y2="${yb}" stroke="${off===0?'#758a92':'#bdcbd1'}" stroke-dasharray="${off===0?'':'4 5'}"/>`;}
+  for(const off of [-EC.sections[EC.page].left,0,EC.sections[EC.page].right].filter(inView)){const xx=x(off);out+=`<line x1="${xx}" y1="${yt}" x2="${xx}" y2="${yb}" stroke="${off===0?'#758a92':'#bdcbd1'}" stroke-dasharray="${off===0?'':'4 5'}"/>`;}
+  out+='<g clip-path="url(#ecPlotClip)">';
   const pairs=ecChosenPairs(),assigned=ecAssignedSections(pairs,EC.page),volumePairs=ecVolumePairs(pairs);
   for(const [j,pair] of volumePairs.entries()){
     if(!ecPairVisible(pair,i=>EC.layers[i]?.visible,pairs))continue;
@@ -35621,12 +35637,13 @@ function ecSvg(section){
     }
   }
   out+=handles; // tutamaklar her zaman en üstte
-  out+=`<rect x="${x0}" y="211" width="${x1-x0}" height="60" rx="5" fill="#e6edef"/>`;
+  out+='</g>';
+  out+=`<rect x="${x0}" y="${BY}" width="${x1-x0}" height="60" rx="5" fill="#e6edef"/>`;
   const primary=active.find(l=>l===EC.layers[EC.activeLayer])||active[0],p=ecGetProfile(primary,EC.page);
-  const candidates=[-section.left,0,section.right,...p.filter(q=>Number.isFinite(q.z)).map(q=>q.off)];
+  const candidates=[o0,0,o1,...p.filter(q=>Number.isFinite(q.z)).map(q=>q.off)].filter(inView);
   const offs=ecThinLabels(candidates,Math.max(.01,span*62/(x1-x0)),14);
-  out+=`<text x="4" y="233" fill="#3c5866" font-size="12" font-weight="700">Ofset (m)</text><text x="4" y="258" fill="#3c5866" font-size="12" font-weight="700">Kot (m)</text>`;
-  for(const off of offs){const xx=x(off),val=ecProfileVal(p,off);out+=`<line x1="${xx}" y1="211" x2="${xx}" y2="271" stroke="#c4d2d8"/><text x="${xx}" y="233" text-anchor="middle" fill="#233d48" font-size="12">${off>0?'+':''}${off.toFixed(2)}</text>`;if(Number.isFinite(val))out+=`<text x="${xx}" y="258" text-anchor="middle" fill="${ortakPaftaProfilRengi(ecHex(primary.color))}" font-weight="700" font-size="12">${val.toFixed(2)}</text>`;}
+  out+=`<text x="4" y="${BY+22}" fill="#3c5866" font-size="12" font-weight="700">Ofset (m)</text><text x="4" y="${BY+47}" fill="#3c5866" font-size="12" font-weight="700">Kot (m)</text>`;
+  for(const off of offs){const xx=x(off),val=ecProfileVal(p,off);out+=`<line x1="${xx}" y1="${BY}" x2="${xx}" y2="${BY+60}" stroke="#c4d2d8"/><text x="${xx}" y="${BY+22}" text-anchor="middle" fill="#233d48" font-size="12">${off>0?'+':''}${off.toFixed(2)}</text>`;if(Number.isFinite(val))out+=`<text x="${xx}" y="${BY+47}" text-anchor="middle" fill="${ortakPaftaProfilRengi(ecHex(primary.color))}" font-weight="700" font-size="12">${val.toFixed(2)}</text>`;}
   out+='</svg>';
   {const groups=new Map();
     EC.layers.forEach((l,i)=>{if(!l.visible)return;const p=ecGetProfile(l,EC.page);if(!p.some(q=>Number.isFinite(q.z)))return;const sig=p.map(q=>Number.isFinite(q.z)?Math.round(q.z*1000):'x').join(',');if(!groups.has(sig))groups.set(sig,[]);groups.get(sig).push(i);});
@@ -36541,10 +36558,29 @@ function ecCutRange(a,b){
   l.profiles[EC.page]=out.filter((q,i,arr)=>!i||q.off-arr[i-1].off>1e-8);
   ecEditDone(`${lo.toFixed(2)} … ${hi.toFixed(2)} m aralığı hesaptan çıkarıldı`);
 }
+// Kesit grafiği yakınlaştır / kaydır: tekerlek, ＋/－, boş yerde sürükle; ⤢ Tümü kesitin tamamı
+function ecChartView(){const c=EC.chartScale;if(!c)return null;return {o0:-c.left,o1:-c.left+c.span,z0:c.zmin,z1:c.zmax};}
+function ecChartZoom(f,at){
+  const v=ecChartView(),c=EC.chartScale;if(!v)return;
+  const co=at?at.off:(v.o0+v.o1)/2,cz=at?at.z:(v.z0+v.z1)/2;
+  let o0=co-(co-v.o0)*f,o1=co+(v.o1-co)*f,z0=cz-(cz-v.z0)*f,z1=cz+(v.z1-cz)*f;
+  const full=c.full,fw=full.o1-full.o0;
+  if(o1-o0>=fw*1.02&&f>1){EC.cv=null;return ecChartRedraw();}
+  if(o1-o0<.2||z1-z0<.02)return;
+  EC.cv={page:EC.page,o0,o1,z0,z1};ecChartRedraw();
+}
+function ecChartRedraw(){if(!EC.sections.length)return;ecEl('ecChart').innerHTML=ecSvg(EC.sections[EC.page]);}
 function ecWireChart(){
   const chart=ecEl('ecChart');if(!chart||chart._ecWired)return;chart._ecWired=true;
-  let drag=null;
+  let drag=null,pan=null;
+  chart.addEventListener('click',ev=>{const b=ev.target.closest('[data-chart]');if(!b)return;const k=b.dataset.chart;
+    if(k==='in')ecChartZoom(.6);else if(k==='out')ecChartZoom(1/.6);else if(k==='fit'){EC.cv=null;ecChartRedraw();}
+    else if(k==='tall'){EC.chartDh=EC.chartDh?0:220;ecChartRedraw();}});
+  chart.addEventListener('wheel',ev=>{const q=ecChartPoint(ev);if(!q||!q.inside)return;ev.preventDefault();ecChartZoom(ev.deltaY>0?1.25:.8,q);},{passive:false});
   chart.addEventListener('pointerdown',ev=>{
+    if(!EC.cutMode&&!ev.target.closest?.('circle[data-pt],[data-chart]')&&ev.target.closest?.('svg')&&(ev.button===0||ev.button===1)){
+      const q=ecChartPoint(ev);if(q&&q.inside){const v=ecChartView();pan={x:ev.clientX,y:ev.clientY,v,moved:false,id:ev.pointerId};chart.setPointerCapture?.(ev.pointerId);ev.preventDefault();return;}
+    }
     if(EC.cutMode){
       const q=ecChartPoint(ev);if(!q?.inside)return;ev.preventDefault();
       if(EC.cutFrom==null){EC.cutFrom=q.off;ecStatus(`Başlangıç ${q.off.toFixed(2)} m. Bitiş noktasına dokun.`);ecDrawBands();}
@@ -36556,6 +36592,11 @@ function ecWireChart(){
     drag={i,c,z0:p[i].z,moved:false};c.setPointerCapture?.(ev.pointerId);
   });
   chart.addEventListener('pointermove',ev=>{
+    if(pan){const svg=chart.querySelector('svg'),c=EC.chartScale;if(!svg||!c)return;const r=svg.getBoundingClientRect();
+      const dx=(ev.clientX-pan.x)/r.width*c.W/(c.x1-c.x0)*(pan.v.o1-pan.v.o0),dz=(ev.clientY-pan.y)/r.height*c.H/(c.yb-c.yt)*(pan.v.z1-pan.v.z0);
+      if(Math.abs(ev.clientX-pan.x)+Math.abs(ev.clientY-pan.y)<3&&!pan.moved)return;pan.moved=true;
+      EC.cv={page:EC.page,o0:pan.v.o0-dx,o1:pan.v.o1-dx,z0:pan.v.z0+dz,z1:pan.v.z1+dz};
+      if(!pan.raf)pan.raf=requestAnimationFrame(()=>{if(pan)pan.raf=0;ecChartRedraw();});return;}
     if(!drag)return;const q=ecChartPoint(ev);if(!q)return;
     const z=Math.round(q.z*1000)/1000,c=EC.chartScale;
     drag.z=z;drag.moved=Math.abs(z-drag.z0)>=.001;
@@ -36563,6 +36604,7 @@ function ecWireChart(){
     ecEl('ecEditHint').textContent=`Ofset ${ecGetProfile(EC.layers[EC.activeLayer],EC.page)[drag.i].off.toFixed(3)} m · yeni kot ${z.toFixed(3)} m (fark ${(z-drag.z0>=0?'+':'')+(z-drag.z0).toFixed(3)})`;
   });
   const end=()=>{
+    if(pan){pan=null;return;}
     if(!drag)return;const d=drag;drag=null;
     if(!d.moved||!Number.isFinite(d.z)){ecDrawBands();return;}
     ecEditPush('kot sürükleme');
@@ -36762,12 +36804,24 @@ function ecVolumeRows(pairs,indices){
   }
   return results;
 }
+function ecSnapStation(v){const x=ecMergeKeyStation(String(v||'').trim());if(!Number.isFinite(x)||!EC.sections.length)return null;let best=null,bd=Infinity;for(const s of EC.sections){const d=Math.abs(s.station-x);if(d<bd){bd=d;best=s.station;}}return bd<=0.05?best:null;}
+function ecVolRangeInfo(){
+  const el=ecEl('ecVolRange');if(!el)return;if(!EC.sections.length){el.textContent='';return;}
+  const f=ecEl('ecVolFrom').value.trim(),t=ecEl('ecVolTo').value.trim(),lo=f?ecMergeKeyStation(f):-Infinity,hi=t?ecMergeKeyStation(t):Infinity;
+  const first=EC.sections[0].station,last=EC.sections[EC.sections.length-1].station;
+  if(isNaN(lo)||isNaN(hi)){el.textContent='KM şöyle yazılır: 342.68 veya 0+342.68';el.className='ec-vol-range ec-bad';return;}
+  if(lo>hi){el.textContent='Başlangıç bitişten büyük.';el.className='ec-vol-range ec-bad';return;}
+  const idx=EC.sections.map((s,i)=>i).filter(i=>EC.sections[i].station>=lo-0.006&&EC.sections[i].station<=hi+0.006);
+  if(!idx.length){el.textContent=`Bu aralıkta kesit yok. Kesitler KM ${EG.km(first)} – ${EG.km(last)} arasında.`;el.className='ec-vol-range ec-bad';return;}
+  const a=EC.sections[idx[0]].station,b=EC.sections[idx[idx.length-1]].station;
+  el.textContent=`Hesap: KM ${EG.km(a)} → ${EG.km(b)} · ${idx.length} kesit · ${(b-a).toFixed(2)} m`+(idx.length<2?' (en az iki kesit gerekir)':'');el.className='ec-vol-range'+(idx.length<2?' ec-bad':'');
+}
 function ecCalculateVolumes(){
   const out=ecEl('ecVolumeOut'),format=v=>v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
   try{
     const from=ecEl('ecVolFrom').value.trim(),to=ecEl('ecVolTo').value.trim(),lo=from?ecMergeKeyStation(from):-Infinity,hi=to?ecMergeKeyStation(to):Infinity;
     if(isNaN(lo)||isNaN(hi)||lo>hi)throw Error('Geçerli bir başlangıç ve bitiş KM gir.');
-    const indices=EC.sections.map((s,i)=>i).filter(i=>EC.sections[i].station>=lo-1e-7&&EC.sections[i].station<=hi+1e-7);
+    const indices=EC.sections.map((s,i)=>i).filter(i=>EC.sections[i].station>=lo-0.006&&EC.sections[i].station<=hi+0.006);
     if(!indices.length)throw Error('Bu aralıkta kesit yok.');
     let pairs=ecChosenPairs();
     const picks=ecRoles.map((_,i)=>ecEl('ecRole'+i).value);
@@ -36803,7 +36857,10 @@ function ecGroupWire(b){
     EC.roleNames[i]=EC.layers[+e.target.value]&&e.target.value!==''?EC.layers[+e.target.value].name:'';setTimeout(ecRoleWarn,0);
     EC.outputRevision++;ecClearVolume();ecDrawBands();
   }));
-  for(const id of ['ecVolFrom','ecVolTo','ecPriority'])ecEl(id).addEventListener('input',()=>{ecClearVolume();if(id==='ecPriority'){EC.outputRevision++;ecDrawBands();}});
+  for(const id of ['ecVolFrom','ecVolTo','ecPriority'])ecEl(id).addEventListener('input',()=>{ecClearVolume();if(id==='ecPriority'){EC.outputRevision++;ecDrawBands();}else ecVolRangeInfo();});
+  // başlangıç yazılınca bitiş son kesite tamamlanır; yazılan KM en yakın kesite oturtulur
+  ecEl('ecVolFrom').addEventListener('change',()=>{const f=ecEl('ecVolFrom'),t=ecEl('ecVolTo');if(!EC.sections.length)return;const sn=ecSnapStation(f.value);if(sn!==null)f.value=EG.km(sn);if(f.value.trim()&&!t.value.trim())t.value=EG.km(EC.sections[EC.sections.length-1].station);ecVolRangeInfo();});
+  ecEl('ecVolTo').addEventListener('change',()=>{const t=ecEl('ecVolTo');const sn=ecSnapStation(t.value);if(sn!==null)t.value=EG.km(sn);ecVolRangeInfo();});
   EC.stripNames=[];
   for(const id of ['ecStripMode','ecStripApply','ecStripT'])ecEl(id).addEventListener('input',()=>{ecStripUI();EC.outputRevision++;ecClearVolume();ecDrawBands();});
   [0,1].forEach(k=>ecEl('ecStripRole'+k).addEventListener('change',e=>{
@@ -36861,7 +36918,7 @@ async function ecExportXlsx(){
     const st=ecStrip();ecStripCheck(st,pairs);
     const from=ecEl('ecVolFrom').value.trim(),to=ecEl('ecVolTo').value.trim(),lo=from?ecMergeKeyStation(from):-Infinity,hi=to?ecMergeKeyStation(to):Infinity;
     if(isNaN(lo)||isNaN(hi)||lo>hi)throw Error('Geçerli bir başlangıç ve bitiş KM gir.');
-    const idx=EC.sections.map((s,i)=>i).filter(i=>EC.sections[i].station>=lo-1e-7&&EC.sections[i].station<=hi+1e-7);
+    const idx=EC.sections.map((s,i)=>i).filter(i=>EC.sections[i].station>=lo-0.006&&EC.sections[i].station<=hi+0.006);
     if(idx.length<2)throw Error('Cetvel için en az iki kesit gerekir.');
     const results=ecVolumeRows(pairs,idx),vp=ecVolumePairs(pairs),pr=ecProject(),withStrip=st.mode!=='none';
     const r2=v=>Math.round((v+Math.sign(v)*1e-9)*100)/100,X=O.xlsx(),km=x=>EG.km(x);
