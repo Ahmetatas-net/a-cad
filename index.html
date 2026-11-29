@@ -10781,17 +10781,20 @@ async function onFile(which, file) {
   $("dx" + which + "_ok").onclick = apply; apply();
 }
 const KMRE = /(\d+)\s*\+\s*(\d+(?:[.,]\d+)?)/;
+/* Kaynak (NetCAD / DXF) tabaka rengi: önce gerçek RGB, yoksa ACI. Beyaz ve çok açık tabakalar açık zeminde koyu çizilir. */
+function planSrcColor(D, lay) { const rgb = D?.layerRGB?.[lay]; let c = typeof rgb === "string" && /^#[0-9a-f]{6}$/i.test(rgb) ? rgb : null; const a = D?.layerColors?.[lay];
+  if (!c && Number.isInteger(a) && a > 0 && a < 256) c = K.aciHex(a); if (!c) return null; const n = parseInt(c.slice(1), 16), L = .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255); return L > 235 ? "#1b1b1b" : c; }
 const PAL = ["#1f77b4", "#ff7f0e", "#2ca02c", "#9467bd", "#8c564b", "#e377c2", "#17becf", "#bcbd22", "#7f7f7f", "#d62728", "#393b79", "#637939"];
 function saveLayers(which, fname, D) {
-  const m = new Map(); const g = l => { if (!m.has(l)) m.set(l, { lay: l, which, file: fname, tri: 0, pt: 0, ln: 0, cl: 0, op: 0, tx: 0, lines: [], polys: [], points: [], kmt: [], show: true }); return m.get(l); };
+  const m = new Map(); const g = l => { if (!m.has(l)) m.set(l, { lay: l, which, file: fname, tri: 0, pt: 0, ln: 0, cl: 0, op: 0, tx: 0, lines: [], polys: [], points: [], kmt: [], show: true, srcColor: planSrcColor(D, l) }); return m.get(l); };
   D.faces.forEach(f => g(f.lay).tri++); D.points.forEach(p => { const k = g(p.lay); k.pt++; if (k.points.length < 20000) k.points.push([p.e, p.y]); });
-  D.lines.forEach(l => { const k = g(l.lay); k.ln++; k.lines.push(l.pts.map(q => [q[0], q[1]])); });
-  D.polys.forEach(pp => { const k = g(pp.lay); if (pp.closed) k.cl++; else k.op++; k.polys.push({ c: pp.closed, p: pp.pts.map(q => [q[0], q[1]]) }); });
+  D.lines.forEach(l => { const k = g(l.lay); k.ln++; if (l.lt) (k.ltLines = k.ltLines || []).push(k.lines.length); k.lines.push(l.pts.map(q => [q[0], q[1]])); });
+  D.polys.forEach(pp => { const k = g(pp.lay); if (pp.closed) k.cl++; else k.op++; k.polys.push({ c: pp.closed, p: pp.pts.map(q => [q[0], q[1]]), ...(pp.lt ? { lt: pp.lt } : {}) }); });
   Object.entries(D.texts || {}).forEach(([l, n]) => g(l).tx += n);
   (D.textList || []).forEach(t => { if (KMRE.test(t.s)) { const k = g(t.lay); (k.kmt = k.kmt || []).push([t.e, t.y, t.s]); } });
   ST.katmanlar = (ST.katmanlar || []).filter(k => k.which !== which).concat([...m.values()]);
   if (!ST.kesitLay || !ST.katmanlar.some(k => k.lay === ST.kesitLay)) { const c = [...m.values()].filter(k => (k.ln + k.op) >= 3 && (k.kmt || []).length >= 2).sort((a, b) => b.kmt.length - a.kmt.length)[0]; ST.kesitLay = c ? c.lay : null; }
-  ST.katmanlar.forEach((k, i) => k.color = k.tri ? (k.which === "S" ? "#333" : "#d70000") : PAL[i % PAL.length]); renderKat();
+  ST.katmanlar.forEach((k, i) => k.color = k.srcColor || (k.tri ? (k.which === "S" ? "#333" : "#d70000") : PAL[i % PAL.length])); renderKat();
 }
 function renderKat() {
   const L = $("katList"); if (!L) return; const K_ = ST.katmanlar || [];
@@ -10878,7 +10881,7 @@ async function readSurveyToAdd(file) {
   const layer = name => {
     name = name || "0";
     if (!layerMap.has(name)) layerMap.set(name, {
-      lay: name, file: file.name, which: "ref:" + file.name, ref: true, show: true,
+      lay: name, file: file.name, which: "ref:" + file.name, ref: true, show: true, srcColor: planSrcColor(data, name),
       tri: 0, pt: 0, ln: 0, cl: 0, op: 0, tx: 0, lines: [], polys: [], points: [], txt: [], kmt: []
     });
     return layerMap.get(name);
@@ -10889,10 +10892,10 @@ async function readSurveyToAdd(file) {
     l.pt++;
   }
   for (const ln of data.lines || []) {
-    const l = layer(ln.lay); l.lines.push(ln.pts); l.ln++;
+    const l = layer(ln.lay); if (ln.lt) (l.ltLines = l.ltLines || []).push(l.lines.length); l.lines.push(ln.pts); l.ln++;
   }
   for (const poly of data.polys || []) {
-    const l = layer(poly.lay); l.polys.push({ c: !!poly.closed, p: poly.pts });
+    const l = layer(poly.lay); l.polys.push({ c: !!poly.closed, p: poly.pts, ...(poly.lt ? { lt: poly.lt } : {}) });
     if (poly.closed) l.cl++; else l.op++;
   }
   for (const t of data.textList || []) {
@@ -10996,7 +10999,7 @@ async function addSurveyFiles(which, files) {
       ST[key] = update;
       if (layers.length) {
         const previousLayers = ST.katmanlar || [];
-        layers.forEach((l, index) => l.color = PAL[(previousLayers.length + index) % PAL.length]);
+        layers.forEach((l, index) => l.color = l.srcColor || PAL[(previousLayers.length + index) % PAL.length]);
         ST.katmanlar = previousLayers.concat(layers);
       }
       SECS = []; VIEW.s = 0; buildModels(); save(); info(); renderAlanlar(); recalcIfReady(); draw();
@@ -11161,7 +11164,7 @@ async function openNewSurvey(files, generation) {
     survey.id="saha-"+i;
     for (const layer of survey.layers) {
       layer.surveyId=survey.id; layer.ref=false; layer.which="S";
-      layer.color=PAL[layers.length % PAL.length]; layers.push(layer);
+      layer.color=layer.srcColor||PAL[layers.length % PAL.length]; layers.push(layer);
     }
   }
   const models=layers.filter(layer=>layer.tin?.tri?.length);
@@ -11263,7 +11266,7 @@ let MODE = null, DRAFT = [], SNAP = null;
 let kubPlanFrame=0,kubPlanPaints=0;
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!$("v-plan").hidden){resize();draw();}}).observe(cv);
 function resize() { const r = cv.getBoundingClientRect(); DPR = ACAD_DISPLAY.density(r); ACAD_DISPLAY.size(cv, r, DPR); }
-function bounds(includeSurveyLayers = false) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const add = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
+function bounds(includeSurveyLayers = false, robust = false) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const XS = [], YS = []; const add = (x, y) => { if (!Number.isFinite(x) || !Number.isFinite(y)) return; if (robust && XS.length < 400000) { XS.push(x); YS.push(y); } if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
   (ST.S.pts || []).forEach(p => add(p.e, p.y)); if (ST.R.mode === "model") (ST.R.pts || []).forEach(p => add(p.e, p.y)); ST.alanlar.forEach(a => a.pts.forEach(p => add(p[0], p[1]))); (ST.eksen || []).forEach(p => add(p[0], p[1]));
   const hasGeometry = Number.isFinite(x0);
   if (!hasGeometry || includeSurveyLayers) for (const k of (ST.katmanlar || [])) { if (!k.show) continue; (k.txt||[]).forEach(q=>add(q[0],q[1])); k.points.forEach(q => add(q[0], q[1])); if (k.tin) k.tin.pts.forEach(q => add(q.e, q.y)); k.lines.forEach(l => l.forEach(q => add(q[0], q[1]))); k.polys.forEach(pp => pp.p.forEach(q => add(q[0], q[1]))); }
@@ -11271,8 +11274,12 @@ function bounds(includeSurveyLayers = false) { let x0 = Infinity, y0 = Infinity,
    (ST.ekNoktalar||[]).forEach(p=>add(p.e,p.y));(ST.yazilar||[]).forEach(p=>add(p.e,p.y));
    if(MODE==="cad-boundary")for(const c of boundaryChoices){add(c.b[0],c.b[1]);add(c.b[2],c.b[3]);}
   }
+  if (robust && XS.length > 20 && isFinite(x0)) { /* tek tük uzak nokta (0,0 vb.) bütün çizimi küçültmesin: CAD "Çizime odakla" ile aynı kural */
+    XS.sort((a, b) => a - b); YS.sort((a, b) => a - b); const n = XS.length, q = (A, f) => A[Math.min(n - 1, Math.max(0, Math.round((n - 1) * f)))];
+    const ax = q(XS, .01), bx = q(XS, .99), ay = q(YS, .01), by = q(YS, .99), cw = Math.max(1e-9, bx - ax), ch = Math.max(1e-9, by - ay);
+    if (x1 - x0 > cw * 2.4) { x0 = ax - cw * .03; x1 = bx + cw * .03; } if (y1 - y0 > ch * 2.4) { y0 = ay - ch * .03; y1 = by + ch * .03; } }
   return isFinite(x0) ? [x0, y0, x1, y1] : [0, 0, 100, 100]; }
-function fit() { resize();const [x0, y0, x1, y1] = bounds(true); VIEW.cx = (x0 + x1) / 2; VIEW.cy = (y0 + y1) / 2; VIEW.s = Math.min(cv.width / DPR / ((x1 - x0) || 1), cv.height / DPR / ((y1 - y0) || 1)) * 0.9; draw(); }
+function fit() { resize();const [x0, y0, x1, y1] = bounds(true, true); VIEW.cx = (x0 + x1) / 2; VIEW.cy = (y0 + y1) / 2; VIEW.s = Math.min(cv.width / DPR / ((x1 - x0) || 1), cv.height / DPR / ((y1 - y0) || 1)) * 0.9; draw(); }
 ACAD_PLAN.controls(cv,draw,$("kubPlanTools").querySelector(".kub-plan-extra"));
 const sx = e => (e - VIEW.cx) * VIEW.s * DPR + cv.width / 2, sy = n => (VIEW.cy - n) * VIEW.s * DPR + cv.height / 2;
 const wx = X => (X * DPR - cv.width / 2) / (VIEW.s * DPR) + VIEW.cx, wy = Y => VIEW.cy - (Y * DPR - cv.height / 2) / (VIEW.s * DPR);
@@ -11351,9 +11358,11 @@ function drawPlanFrame() {
   const labelPoint=labelPlacer(D);
   // tabakalar
   for (const k of (ST.katmanlar || [])) { if (!k.show) continue; if (k.tin) { const style = /KIRMIZI|KIRIMZI|KRMZ/i.test(k.lay) ? palette.R : palette.S; drawTin(k.tin, contours ? style.softMesh : style.mesh, .75); } ctx.strokeStyle = k.color; ctx.fillStyle = k.color; ctx.lineWidth = 1.4 * D; ctx.beginPath();
-    for (const l of k.lines) { ctx.moveTo(sx(l[0][0]), sy(l[0][1])); for (let i = 1; i < l.length; i++) ctx.lineTo(sx(l[i][0]), sy(l[i][1])); }
-    for (const pp of k.polys) { pp.p.forEach((q, i) => i ? ctx.lineTo(sx(q[0]), sy(q[1])) : ctx.moveTo(sx(q[0]), sy(q[1]))); if (pp.c && pp.p.length) ctx.lineTo(sx(pp.p[0][0]), sy(pp.p[0][1])); }
-    ctx.stroke(); if (k.points.length && k.points.length < 6000) for (const q of k.points) ctx.fillRect(sx(q[0]) - 1.5 * D, sy(q[1]) - 1.5 * D, 3 * D, 3 * D);
+    const ltSet = k.ltLines && k.ltLines.length ? new Set(k.ltLines) : null, dashed = [];
+    k.lines.forEach((l, li) => { if (ltSet && ltSet.has(li)) { dashed.push({ p: l, c: false }); return; } ctx.moveTo(sx(l[0][0]), sy(l[0][1])); for (let i = 1; i < l.length; i++) ctx.lineTo(sx(l[i][0]), sy(l[i][1])); });
+    for (const pp of k.polys) { if (pp.lt) { dashed.push(pp); continue; } pp.p.forEach((q, i) => i ? ctx.lineTo(sx(q[0]), sy(q[1])) : ctx.moveTo(sx(q[0]), sy(q[1]))); if (pp.c && pp.p.length) ctx.lineTo(sx(pp.p[0][0]), sy(pp.p[0][1])); }
+    ctx.stroke();
+    if (dashed.length) { ctx.save(); ctx.setLineDash([7 * D, 4 * D]); ctx.beginPath(); for (const pp of dashed) { pp.p.forEach((q, i) => i ? ctx.lineTo(sx(q[0]), sy(q[1])) : ctx.moveTo(sx(q[0]), sy(q[1]))); if (pp.c && pp.p.length) ctx.lineTo(sx(pp.p[0][0]), sy(pp.p[0][1])); } ctx.stroke(); ctx.restore(); ctx.beginPath(); } if (k.points.length && k.points.length < 6000) for (const q of k.points) ctx.fillRect(sx(q[0]) - 1.5 * D, sy(q[1]) - 1.5 * D, 3 * D, 3 * D);
     if (k.txt && k.txt.length) { const W_ = cv.width, H_ = cv.height; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; for (const t of k.txt) { const fp = (t[3] || 1) * VIEW.s * D * 1.25; if (fp < 5 * D) continue; const X_ = sx(t[0]), Y_ = sy(t[1]); if (X_ < -200 || Y_ < -50 || X_ > W_ + 50 || Y_ > H_ + 50) continue; ctx.save(); ctx.translate(X_, Y_); if (t[4]) ctx.rotate(-t[4] * Math.PI / 180); ctx.font = `${Math.min(fp, 60 * D)}px Arial`; ctx.fillText(t[2], 0, 0); ctx.restore(); } }
     if (k.ref && k.points.length < 3000 && $("lyN").checked) { ctx.font = `${10 * D}px Arial`; ctx.textAlign = "left"; for (const q of k.points) if (q[2]) labelPoint(q[2], sx(q[0])+4*D,sy(q[1])-3*D); } }
   if(coverageOverlay && SD!==coverageOverlay.sd){coverageOverlay=null;$("coverageLegend").hidden=true;}
@@ -12370,14 +12379,14 @@ $("tFit").addEventListener("click", fit);
 $("tOpen").addEventListener("change", e => {const fs=Array.from(e.target.files);e.target.value="";openPlanDrawings(fs);});
 async function openPlanDrawings(fs) { const project = ST; if (!fs.length) return; for (const f of fs) { $("coord").textContent = `${f.name} okunuyor…`;
   try { const D = await window.APLT.readAny(f, { lite: false,aplGeometry:true }); if (D.pdf) throw new Error("PDF çizim olarak açılamaz"); let faces = []; if (/\.ncz$/i.test(f.name)) { try { faces = (K.parseNCZ(new Uint8Array(await f.arrayBuffer())).faces || []); } catch (er) {} }
-    const m = new Map(); const g = l => { l = l || "0"; if (!m.has(l)) m.set(l, { lay: l, which: "ref:" + f.name, ref: true, file: f.name, tri: 0, pt: 0, ln: 0, cl: 0, op: 0, tx: 0, lines: [], polys: [], points: [], txt: [], kmt: [], show: true }); return m.get(l); };
+    const m = new Map(); const g = l => { l = l || "0"; if (!m.has(l)) m.set(l, { lay: l, which: "ref:" + f.name, ref: true, file: f.name, srcColor: planSrcColor(D, l), tri: 0, pt: 0, ln: 0, cl: 0, op: 0, tx: 0, lines: [], polys: [], points: [], txt: [], kmt: [], show: true }); return m.get(l); };
     (D.points || []).forEach(p => { const k = g(p.lay); k.pt++; if (k.points.length < 30000) k.points.push([p.e, p.y, p.n != null ? String(p.n) : "", isFinite(p.z) && Math.abs(p.z) > 1e-6 ? +p.z : null]); });
-    (D.lines || []).forEach(l => { const k = g(l.lay); k.ln++; k.lines.push(l.pts.map(q => [q[0], q[1]])); });
-    (D.polys || []).forEach(pp => { const k = g(pp.lay); if (pp.closed) k.cl++; else k.op++; k.polys.push({ c: !!pp.closed, name:pp.nativeName||pp.name||"",p: pp.pts.map(q => [q[0], q[1]]) }); });
+    (D.lines || []).forEach(l => { const k = g(l.lay); k.ln++; if (l.lt) (k.ltLines = k.ltLines || []).push(k.lines.length); k.lines.push(l.pts.map(q => [q[0], q[1]])); });
+    (D.polys || []).forEach(pp => { const k = g(pp.lay); if (pp.closed) k.cl++; else k.op++; k.polys.push({ c: !!pp.closed, name:pp.nativeName||pp.name||"",p: pp.pts.map(q => [q[0], q[1]]), ...(pp.lt ? { lt: pp.lt } : {}) }); });
     (D.texts || []).forEach(t => { if (!isFinite(t.e)) return; const k = g(t.lay); k.tx++; if (k.txt.length < 8000) k.txt.push([t.e, t.y, String(t.s), t.h || 1, t.rot || 0]); });
     { const byL = new Map(); faces.forEach(fc => { const l = fc.lay || "0"; if (!byL.has(l)) byL.set(l, []); byL.get(l).push(fc); }); for (const [l, F] of byL) { const k = g(l); k.tri = F.length; try { const M_ = K.facesToModel(F); k.tin = { pts: M_.pts, tri: M_.tri }; } catch (er) {} } }
     if (ST !== project) return;
-    ST.katmanlar = (ST.katmanlar || []).filter(k => !(k.ref && k.file === f.name)).concat([...m.values()]); ST.katmanlar.forEach((k, i) => { if (!k.color) k.color = k.ref && k.tri ? "#8a8a8a" : PAL[i % PAL.length]; });
+    ST.katmanlar = (ST.katmanlar || []).filter(k => !(k.ref && k.file === f.name)).concat([...m.values()]); ST.katmanlar.forEach((k, i) => { if (!k.color) k.color = k.srcColor || (k.ref && k.tri ? "#8a8a8a" : null) ||  PAL[i % PAL.length]; });
     const nP = [...m.values()].reduce((s_, k) => s_ + k.pt, 0), nL = [...m.values()].reduce((s_, k) => s_ + k.ln + k.cl + k.op, 0), nT = [...m.values()].reduce((s_, k) => s_ + k.tx, 0), nF = faces.length;
     save(); renderKat(); { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const ad = (x, y) => { if (!isFinite(x) || !isFinite(y)) return; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
       for (const k of m.values()) { k.points.forEach(q => ad(q[0], q[1])); k.lines.forEach(l => l.forEach(q => ad(q[0], q[1]))); k.polys.forEach(pp => pp.p.forEach(q => ad(q[0], q[1]))); if (k.tin) k.tin.pts.forEach(q => ad(q.e, q.y)); }
@@ -35157,7 +35166,7 @@ function ecOpen(){
 
 
       <details id="ecAreas"><summary>Yol ve parsel sınırları</summary><div class="ec-fields"><label>Yol alanı<select id="ecRing0"></select></label><label>Parsel alanı<select id="ecRing1"></select></label></div><div class="ec-row"><button type="button" data-ec="pick-road">Yol sınırını planda seç</button><button type="button" data-ec="pick-parcel">Parsel sınırını planda seç</button></div><small>CAD’deki kapalı alanları tabaka ve alan büyüklüğüyle seç. Enkesitleri çizdiğinde ölçü genişliği seçilen iki alanı kapsar.</small></details>
-      <div id="ecResults" class="ec-results" hidden><div id="ecSummary" class="ec-summary"></div><div class="ec-pager"><button type="button" data-ec="prev">‹ Önceki</button><span id="ecPage"></span><button type="button" data-ec="next">Sonraki ›</button></div><div id="ecStrip" class="ec-strip" role="list" aria-label="Kesit durumu"></div><div id="ecStripInfo" class="ec-strip-info"></div><div class="ec-row ec-edit-tools"><button type="button" data-ec="edit-undo" disabled>↶ Geri al</button><button type="button" data-ec="edit-cut" aria-pressed="false">✂ Aralığı hesaptan çıkar</button><small id="ecEditHint">Etkin yüzeyin noktalarını sürükleyerek kotu düzelt.</small></div><div id="ecChart"></div><details id="ecPaftaGorunum"><summary>Kesit paftası · 1/150</summary><div class="ec-row" style="margin-top:8px"><button id="ecPaftaOlc" type="button" aria-pressed="false" disabled>İki nokta ölç</button><small id="ecPaftaOlcumSonuc" role="status"></small></div><canvas id="ecPaftaKanvas" aria-label="1/150 enkesit paftası"></canvas><div id="ecPaftaDurum" class="ec-note" role="status"></div></details><div id="ecSectionTable"></div><section class="ec-vol"><div class="ec-row"><b>Enkesit kübajı</b><button type="button" class="ec-primary" data-ec="volume">Hesapla</button><button type="button" data-ec="xlsx" title="Sıyırma, kazı ve dolgu cetvelleri hakediş biçiminde (ara hacimler 2 haneye yuvarlanır)">📊 Hakediş Excel'i</button></div>
+      <div id="ecResults" class="ec-results" hidden><div id="ecSummary" class="ec-summary"></div><div class="ec-pager"><button type="button" data-ec="prev">‹ Önceki</button><span id="ecPage"></span><button type="button" data-ec="next">Sonraki ›</button></div><div id="ecStrip" class="ec-strip" role="list" aria-label="Kesit durumu"></div><div id="ecStripInfo" class="ec-strip-info"></div><div class="ec-row ec-edit-tools"><button type="button" data-ec="edit-undo" disabled>↶ Geri al</button><button type="button" data-ec="edit-cut" aria-pressed="false">✂ Aralığı hesaptan çıkar</button><small id="ecEditHint">Etkin yüzeyin noktalarını sürükleyerek kotu düzelt.</small></div><div id="ecChart"></div><details id="ecPaftaGorunum"><summary>Kesit paftası · 1/150</summary><div class="ec-row" style="margin-top:8px"><button id="ecPaftaOlc" type="button" aria-pressed="false" disabled>İki nokta ölç</button><small id="ecPaftaOlcumSonuc" role="status"></small></div><canvas id="ecPaftaKanvas" aria-label="1/150 enkesit paftası"></canvas><div id="ecPaftaDurum" class="ec-note" role="status"></div></details><div id="ecSectionTable"></div><section class="ec-vol"><div class="ec-row"><b>Enkesit kübajı</b><button type="button" class="ec-primary" data-ec="volume">Hesapla</button><button type="button" data-ec="kse" title="Görünür yüzeyleri NetCAD kesit dosyası (KSE) olarak yazar; elle yapılan kot düzeltmeleri dahil">⇄ NetCAD KSE al</button><button type="button" data-ec="xlsx" title="Sıyırma, kazı ve dolgu cetvelleri hakediş biçiminde (ara hacimler 2 haneye yuvarlanır)">📊 Hakediş Excel'i</button></div>
       <details id="ecVolumeSettings"><summary>Yüzey eşleştirme ve KM aralığı</summary><div class="ec-fields">${ecRoles.map((r,i)=>'<label>'+r+'<select id="ecRole'+i+'"></select></label>').join('')}<label>Başlangıç KM<input id="ecVolFrom" placeholder="İlk kesit"></label><label>Bitiş KM<input id="ecVolTo" placeholder="Son kesit"></label></div><label class="ec-single">Kesişen imalatın payı<select id="ecPriority">${Object.entries(ecPriorityLabels).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')}</select></label><small>Ortak kazı veya dolgu bir kez hesaplanır. Kot önceliği kırmızı proje kotlarına bakar. Eşitlikte ortak miktar yol imalatına yazılır.</small><div class="ec-fields ec-strip"><label>Sıyırma<select id="ecStripMode">${Object.entries(ecStripModes).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripApplyWrap">Sıyırma yapılan yer<select id="ecStripApply">${Object.entries(ecStripApplies).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label id="ecStripTWrap">Sıyırma kalınlığı (m)<input id="ecStripT" inputmode="decimal" list="ecStripTList" value="0,25"><datalist id="ecStripTList"><option value="0,20"></option><option value="0,25"></option><option value="0,30"></option></datalist></label><label id="ecStripRoleWrap0">Yol sıyırma tabanı<select id="ecStripRole0"></select></label><label id="ecStripRoleWrap1">Parsel sıyırma tabanı<select id="ecStripRole1"></select></label></div><small id="ecStripHelp">Sıyırma açıkken kazı ve dolgu sıyırma tabanından hesaplanır. Aynı düşeyde iki imalatın sıyırması üst üste gelirse ortak payı yukarıdaki seçime göre bir kez yazılır.</small></details><div id="ecVolumeOut" aria-live="polite"></div></section>
        <details class="ec-compare-controls"><summary>Aşama farkı ve kesit alanı</summary>
          <div class="ec-compare-picks"><label>Referans / ilk ölçüm<select id="ecBaseLayer"></select></label><label>Karşılaştırılacak aşama<select id="ecCompareLayer"></select></label><button type="button" data-ec="diff-csv">📊 Fark raporu CSV</button></div>
@@ -35207,7 +35216,7 @@ function ecOpen(){
       const action=btn.dataset.ec;
       if(action==='close')ecClose();if(action==='mini')ecCompact(!b.classList.contains('ec-mini'));
       if(action==='axis')ecSelect('axis');if(action==='axis-reverse')ecReverseAxis();if(action==='ktb')ecEl('ecKtbFile').click();if(action==='two')ecSelect('two');if(action==='poly')ecSelect('poly');if(action==='area')ecSelect('area');if(action==='finish')ecFinishAxis();if(action==='undo-point')ecUndoAxisPoint();
-      if(action==='pick-road'||action==='pick-parcel')ecSelect(action);if(action==='volume')ecCalculateVolumes();if(action==='xlsx')ecExportXlsx();if(action==='generate')ecGenerate();if(action==='pdf')ecExportPDF();if(action==='csv')ecExportCSV();if(action==='dxf')ecExportDXF();if(action==='overlay')ecExportOverlay();if(action==='diff-csv')ecExportDiffCSV();
+      if(action==='pick-road'||action==='pick-parcel')ecSelect(action);if(action==='volume')ecCalculateVolumes();if(action==='xlsx')ecExportXlsx();if(action==='kse')ecExportKse();if(action==='generate')ecGenerate();if(action==='pdf')ecExportPDF();if(action==='csv')ecExportCSV();if(action==='dxf')ecExportDXF();if(action==='overlay')ecExportOverlay();if(action==='diff-csv')ecExportDiffCSV();
       if(action==='prev')ecPage(EC.page-1);if(action==='next')ecPage(EC.page+1);if(action==='edit-undo')ecEditUndo();if(action==='edit-cut')ecCutMode(!EC.cutMode);if(action==='place')ecPlace();if(action==='save-json')ecExportJSON();if(action==='open-json')ecEl('ecJsonFile').click();if(action==='merge-json')ecEl('ecMergeFile').click();if(action==='add-compare'){if(!EC.sections.length)return ecStatus('Önce bir kesit projesi aç veya enkesitleri çiz; sonra karşılaştırılacak kesiti ekle.',true);EC.addCompare=true;ecEl('ecMergeFile').click();}if(action==='add-stage')ecAddStage();if(action==='refresh-models'){ecRefreshSource();ecStatus('Güncel yüzey listesi yenilendi.');}if(action==='copy-stage')ecCopyStage();if(action==='add-point')ecAddPoint();
     }));
     const planLink=document.createElement("button");
@@ -35773,10 +35782,10 @@ function ecNetcadDocument(R){
 // Ofsetler eksenden gerçek mesafedir (sol eksi, sağ artı). Aynı ofsette iki kot düşey basamaktır; sıra korunur.
 function ecKseDocument(txt,filename,axis,km0){
   const num=v=>Number(String(v).replace(',','.'));
-  let zname='',color=null;const secs=[],seen=new Map();let cur=null,bad=0;
+  let zname='',color=null;const secs=[],seen=new Map(),head=[];let cur=null,bad=0;
   for(const raw of String(txt).split(/\r?\n/)){
     const t=raw.trim();if(!t)continue;const f=t.split(/\s+/);
-    if(f[0]==='2'){const m=t.match(/=SECTION=GENERAL=Z=(.*)$/i);if(m)zname=m[1].trim();const c=t.match(/=COLOR=SECTION=DISPLAY=(-?\d+)/i);if(c)color=Number(c[1]);continue;}
+    if(f[0]==='2'){if(head.length<80)head.push(t);const m=t.match(/=SECTION=GENERAL=Z=(.*)$/i);if(m)zname=m[1].trim();const c=t.match(/=COLOR=SECTION=DISPLAY=(-?\d+)/i);if(c)color=Number(c[1]);continue;}
     if(f[0]==='1'&&f.length>=3){
       const st=num(f[2]);if(!Number.isFinite(st))throw Error(filename+': KM okunamadı ('+t.slice(0,40)+')');
       const key=Math.round(st*100);
@@ -35827,7 +35836,7 @@ function ecKseDocument(txt,filename,axis,km0){
   const hex=Number.isFinite(color)?(()=>{const c=color>>>0;return '#'+[c&255,(c>>8)&255,(c>>16)&255].map(v=>v.toString(16).padStart(2,'0')).join('');})():null;
   const guess=/krm|kirmizi|kırmızı/i.test(stem+zname)?'#c0262b':/syr|siyirma|sıyırma/i.test(stem+zname)?'#2f8f4e':'#222222';
   const col=hex&&hex!=='#ffffff'?hex:guess;
-  const layers=[{id:'kse_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,color:ecHex(col),visible:true,edited:false,origin:ecLayerName('NetCAD KSE: '+filename+(zname?' · '+zname:'')),profiles}];
+  const layers=[{id:'kse_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,color:ecHex(col),visible:true,edited:false,origin:ecLayerName('NetCAD KSE: '+filename+(zname?' · '+zname:'')),kseHead:head,kseFile:filename,profiles}];
   const pts=profiles.reduce((a,p)=>a+p.length,0);
   const report=filename+': '+list.length+' kesit · '+pts+' nokta'+(zname?' · '+zname:'')+(P?' · '+onAxis+'/'+list.length+' KM eksene oturdu':' · eksen yok (plan konumu yok)')+(gaps?' · '+gaps+' ölçüsüz aralık (parçalı KM)':'')+(back?' · ⚠ '+back+' geri dönen nokta atlandı':'')+(bad?' · ⚠ '+bad+' satır okunamadı':'');
   return {sections,layers,axis:P&&onAxis?P.map(q=>[q[0],q[1]]):null,project:null,report};
@@ -36516,6 +36525,45 @@ function ecGroupWire(b){
 // ---- Hakediş biçiminde kübaj cetveli (Excel) ----
 // Panelde hesaplanan bölüşümün aynısı yazılır. Alanlar ve ara hacimler 2 haneye yuvarlanır (hakediş usulü);
 // eksik kesitin iki yanındaki aralık panelde olduğu gibi 0 yazılır ve kırmızı işaretlenir.
+// ---- A-CAD → NetCAD KSE: her yüzey ayrı .KSE; okunan dosyanın ayar satırları korunur, elle düzeltilen kotlar yazılır ----
+function ecKseText(l,idx){
+  const ktb=EC.axis?.ktb||'';const head=Array.isArray(l.kseHead)&&l.kseHead.length?l.kseHead.slice():null;
+  const rgb=parseInt(ecHex(l.color).slice(1),16),delphi=-16777216+((rgb&255)<<16|(rgb&0xff00)|(rgb>>16&255));
+  const renamed=l.kseFile&&l.name!==String(l.kseFile).replace(/\.(_?kse)$/i,'');const out=head?head.map(h=>renamed&&/=SECTION=GENERAL=Z=/i.test(h)?h.replace(/(=SECTION=GENERAL=Z=).*$/i,'$1'+l.name):h)
+    :['2 @=PATH=NAME=NAME='+ktb,'2 @=COLOR=SECTION=DISPLAY='+delphi,'2 @=SECTION=GENERAL=Z='+l.name];
+  const f7=v=>v.toFixed(7).padStart(16),pad=(v,n)=>String(v).padStart(n);let n=0,pts=0;
+  const lastI=[...idx].reverse().find(i=>ecGetProfile(l,i).filter(q=>Number.isFinite(q.z)).length>=2);
+  for(const i of idx){
+    const sec=EC.sections[i],p=ecGetProfile(l,i);if(!p.length)continue;
+    const pieces=[];let cur=[];
+    for(const q of p){if(Number.isFinite(q.z))cur.push(q);else if(cur.length){pieces.push(cur);cur=[];}}
+    if(cur.length)pieces.push(cur);
+    const good=pieces.filter(pc=>pc.length>=2);if(!good.length)continue;n++;
+    good.forEach((pc,k)=>{
+      out.push(' 1'+pad(n,7)+sec.station.toFixed(3).padStart(11)+(i===lastI?' PS':' MODEL'));
+      let last=null;
+      pc.forEach((q,j)=>{const off=last!==null&&Math.abs(q.off-last)<5e-6?last:q.off;last=off;pts++;
+        out.push(' 0'+f7(off)+f7(q.z)+(j===0&&k===0?' SOL':j===pc.length-1&&k===good.length-1?' SAĞ':''));});
+    });
+  }
+  return {text:out.join('\r\n')+'\r\n',sections:n,points:pts};
+}
+function ecExportKse(){
+  try{
+    if(!EC.sections.length)throw Error('Önce kesitleri aç veya çiz.');
+    let idx;try{idx=ecExportIndices();}catch(e){idx=EC.sections.map((_,i)=>i);}
+    const layers=EC.layers.filter(l=>l.visible);if(!layers.length)throw Error('Görünür yüzey yok: lejanttan en az birini aç.');
+    const safe=n=>String(n).replace(/[\\/:*?"<>|]+/g,'_').replace(/\s*·\s*/g,'_').replace(/\s+/g,'_').slice(0,60)||'YUZEY';
+    const files=[],rep=[];const used=new Set();
+    for(const l of layers){const r=ecKseText(l,idx);if(!r.sections)continue;
+      let nm=(l.kseFile&&!l.edited?l.kseFile.replace(/\.(_?kse)$/i,''):safe(l.name));let k=2;while(used.has(nm.toLowerCase()))nm=nm+'_'+k++;used.add(nm.toLowerCase());
+      files.push({name:nm+'.KSE',data:r.text});rep.push(nm+'.KSE '+r.sections+' KM');}
+    if(!files.length)throw Error('Seçilen KM aralığında yazılacak kot yok.');
+    if(files.length===1)ecDownload(files[0].name,files[0].data,'text/plain;charset=utf-8');
+    else ecDownload('Enkesit_KSE_'+EG.km(EC.sections[idx[0]].station).replace(/[^\d+.]/g,'')+'.zip',O.zip(files.map(f=>({name:f.name,data:new TextEncoder().encode(f.data)})),{nczYok:1}),'application/zip');
+    ecStatus('NetCAD KSE hazırlandı: '+rep.join(' · ')+'. NetCAD’de Enkesit → Kesit dosyası aç ile yüklenir; elle düzeltilen kotlar dosyadadır.');
+  }catch(e){ecStatus('KSE yazılamadı: '+e.message,true);}
+}
 async function ecExportXlsx(){
   try{
     if(!EC.sections.length)throw Error('Önce kesitleri aç veya çiz.');
