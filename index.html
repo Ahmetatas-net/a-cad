@@ -739,6 +739,10 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #acadEnkesitBox .ec-chart-tools button:disabled{opacity:.45;cursor:default}
 #acadEnkesitBox #ecChart svg{touch-action:none;cursor:grab}
 #acadEnkesitBox #ecChart svg circle[data-pt]{cursor:ns-resize}
+#acadEnkesitBox .ec-km-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+#acadEnkesitBox .ec-km-bar label{display:flex;align-items:center;gap:6px;font-weight:700;color:#e5eef6;font-size:13px}
+#acadEnkesitBox .ec-km-bar input{width:130px;padding:5px 8px;border-radius:7px;border:1px solid #4a6680;background:#0f1b27;color:#fff;font-weight:700}
+#acadEnkesitBox .ec-km-bar span{font-size:12.5px;color:#9db4c7}
 #acadEnkesitBox.ec-free{transition:none}
 #acadEnkesitBox.ec-sized{display:flex;flex-direction:column;max-height:none}
 #acadEnkesitBox.ec-sized .ec-body{max-height:none!important;flex:1;min-height:0}
@@ -35247,13 +35251,13 @@ function ecOpen(){
       <div class="ec-row ec-modes"><label><input type="radio" name="ecMode" value="width" checked> Sağ / sol genişlik</label><label><input type="radio" name="ecMode" value="area"> Alan sınırı seç</label></div>
       <div id="ecWidthControls" class="ec-fields"><label>Sol (m)<input id="ecLeft" inputmode="decimal" value="10" autocomplete="off"></label><label>Sağ (m)<input id="ecRight" inputmode="decimal" value="10" autocomplete="off"></label></div>
       <div id="ecAreaControls" class="ec-row" hidden><div><b>Kapalı alan</b><small id="ecAreaText">Bir kapalı alan seç</small></div><button type="button" data-ec="area">Alan seç</button></div>
-      <div class="ec-fields"><label>Enkesit aralığı (m)<input id="ecStep" inputmode="decimal" value="5" autocomplete="off"></label><label>Başlangıç km (m)<input id="ecStart" inputmode="decimal" value="0" autocomplete="off"></label></div><details class="ec-extra"><summary>Ara kilometre ve köşe noktaları</summary><label class="ec-single">Ara kesit kilometreleri (m, başlangıçtan itibaren)<input id="ecExtra" placeholder="Örn. 12.5; 35; 78.4" autocomplete="off"></label><label class="ec-check"><input type="checkbox" id="ecVertices" checked> Eksenin köşe noktalarında da kesit al</label>
+      <div class="ec-fields"><label>Enkesit aralığı (m)<input id="ecStep" inputmode="decimal" value="5" autocomplete="off"></label><label>Eksen başlangıç KM (ör. 345 veya 0+345)<input id="ecStart" inputmode="decimal" value="0" autocomplete="off"></label></div><details class="ec-extra"><summary>Ara kilometre ve köşe noktaları</summary><label class="ec-single">Ara kesit kilometreleri (m, başlangıçtan itibaren)<input id="ecExtra" placeholder="Örn. 12.5; 35; 78.4" autocomplete="off"></label><label class="ec-check"><input type="checkbox" id="ecVertices" checked> Eksenin köşe noktalarında da kesit al</label>
       <p class="ec-help">Sağ ve sol, eksenin çizim yönüne göredir. Ekseni Bitir veya Enter ile tamamlayabilirsin.</p></details>
       </div></details>
 
 
       <details id="ecAreas"><summary>Yol ve parsel sınırları</summary><div class="ec-fields"><label>Yol alanı<select id="ecRing0"></select></label><label>Parsel alanı<select id="ecRing1"></select></label></div><div class="ec-row"><button type="button" data-ec="pick-road">Yol sınırını planda seç</button><button type="button" data-ec="pick-parcel">Parsel sınırını planda seç</button></div><small>CAD’deki kapalı alanları tabaka ve alan büyüklüğüyle seç. Enkesitleri çizdiğinde ölçü genişliği seçilen iki alanı kapsar.</small></details>
-      <div id="ecResults" class="ec-results" hidden><div id="ecSummary" class="ec-summary"></div><div class="ec-pager"><button type="button" data-ec="prev">‹ Önceki</button><span id="ecPage"></span><button type="button" data-ec="next">Sonraki ›</button></div><div id="ecStrip" class="ec-strip" role="list" aria-label="Kesit durumu"></div><div id="ecStripInfo" class="ec-strip-info"></div><div class="ec-row ec-edit-tools"><button type="button" data-ec="edit-undo" disabled>↶ Geri al</button><button type="button" data-ec="edit-cut" aria-pressed="false">✂ Aralığı hesaptan çıkar</button><small id="ecEditHint">Etkin yüzeyin noktalarını sürükleyerek kotu düzelt.</small></div><div id="ecChart"></div>
+      <div id="ecResults" class="ec-results" hidden><div class="ec-km-bar"><label>Başlangıç KM <input id="ecStartQuick" inputmode="decimal" autocomplete="off" placeholder="0+000.00" title="Eksenin başlangıç KM’si: 100, 200, 0+345.50… Değişince bütün kesitlerin KM’si kaydırılır, kotlar değişmez"></label><span id="ecKmSpan"></span></div><div id="ecSummary" class="ec-summary"></div><div class="ec-pager"><button type="button" data-ec="prev">‹ Önceki</button><span id="ecPage"></span><button type="button" data-ec="next">Sonraki ›</button></div><div id="ecStrip" class="ec-strip" role="list" aria-label="Kesit durumu"></div><div id="ecStripInfo" class="ec-strip-info"></div><div class="ec-row ec-edit-tools"><button type="button" data-ec="edit-undo" disabled>↶ Geri al</button><button type="button" data-ec="edit-cut" aria-pressed="false">✂ Aralığı hesaptan çıkar</button><small id="ecEditHint">Etkin yüzeyin noktalarını sürükleyerek kotu düzelt.</small></div><div id="ecChart"></div>
         <details class="ec-surf-panel" id="ecSurfPanel"><summary>Yüzeyler <span id="ecSurfCount"></span></summary>
           <p class="ec-hint">Kesitte çizilen her yüzey burada. Aynı çıkanlar ve kotu olmayanlar gizlenir; adı, rengi ve görünürlüğü buradan değişir. Gizli yüzey hesapta seçilebilir.</p>
           <div id="ecSurfList" class="ec-surf-list"></div>
@@ -35324,7 +35328,9 @@ function ecOpen(){
       // Planda alan moduna geçince sınır yoksa doğrudan planda alan seçimi başlar
       if(EC.mode==='area'&&!EC.area&&ecInPlan()&&!EC.planPick){ecWirePlan();ecPlanPickMode(true,'area');}
     }));
-    b.querySelectorAll('#ecLeft,#ecRight,#ecStep,#ecStart,#ecExtra').forEach(input=>input.addEventListener('input',ecInputsChanged));b.querySelector('#ecVertices').addEventListener('change',ecInputsChanged);ecWireEditor(b);
+    b.querySelectorAll('#ecLeft,#ecRight,#ecStep,#ecExtra').forEach(input=>input.addEventListener('input',ecInputsChanged));
+    for(const id of ['ecStart','ecStartQuick'])b.querySelector('#'+id).addEventListener('change',e=>ecApplyStart(e.target.value));
+    b.querySelectorAll('#ecStart,#ecStartQuick').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}}));b.querySelector('#ecVertices').addEventListener('change',ecInputsChanged);ecWireEditor(b);
   }
   b.hidden=false;ecCompact(false);ecUpdateLabels();const inputs=ecEl('ecInputs');if(inputs&&EC.sections.length)inputs.open=false;
   // Reuse a preselected axis, if it is a valid open polyline or line.
@@ -35378,7 +35384,7 @@ function ecReverseAxis(){
 }
 function ecIsArea(e){return e&&e.t==='pline'&&e.closed&&e.pts?.length>=3;}
 function ecInputsChanged(){if(EC.busy){EC.serial++;EC.busy=false;ecEl('ecResults').hidden=!EC.sections.length;}if(EC.sections.length){EC.inputsDirty=true;ecStatus('Ayar değişti. Kaydedilmiş kesitler ve aşamalar korunuyor; yeni ayarla hesaplamak için Enkesitleri çiz düğmesine bas.',true);}}
-function ecInvalidate(){EC.serial++;EC.sections=[];EC.surfaces=[];EC.layers=[];EC.busy=false;EC.editUndo=[];EC.editedPages=new Set();EC.stripKey=null;
+function ecInvalidate(){EC.serial++;EC.startUsed=undefined;EC.sections=[];EC.surfaces=[];EC.layers=[];EC.busy=false;EC.editUndo=[];EC.editedPages=new Set();EC.stripKey=null;
   const r=ecEl('ecResults');if(r)r.hidden=true;
   for(const a of ['csv','dxf','overlay','pdf','place','save-json']){const b=document.querySelector(`#acadEnkesitBox [data-ec="${a}"]`);if(b)b.disabled=true;}
 }
@@ -35466,7 +35472,7 @@ function ecAssertGeometry(){
   const left=EC.mode==='width'?ecNum('ecLeft',0,2000):null;
   const right=EC.mode==='width'?ecNum('ecRight',0,2000):null;
   if(EC.mode==='width'&&left+right<0.01)throw Error('Sol + sağ genişlik sıfır olamaz.');
-  const step=ecNum('ecStep',0.1,10000),start=ecNum('ecStart',0,100000000);
+  const step=ecNum('ecStep',0.1,10000),start=ecStartValue();if(!Number.isFinite(start)||start<0||start>1e8)throw Error('Eksen başlangıç KM’si geçersiz: 345 veya 0+345 gibi yaz.');
   return {P,left,right,step,start,stations:ecStationList(P,step)};
 }
 async function ecGenerate(){
@@ -35515,7 +35521,7 @@ async function ecGenerate(){
   if(serial!==EC.serial)return false;
   EC.busy=false;const valid=out.filter(x=>x.data).length;
   if(!out.length||!valid){ecEl('ecResults').hidden=!EC.sections.length;ecStatus(!out.length?`Seçilen alan içinde kesit oluşmadı (${skipped} istasyon alan dışında). Önceki kesitler korundu.`:'Yeni ayarlarda gerçek yüzey kotu yok. Önceki kesitler korundu.',true);return false;}
-  ecClearVolume();EC.sections=out;EC.surfaces=S;EC.page=0;EC.inputsDirty=false;ecInitLayers(S,out);const smartNote=ecSmartSurfaces();
+  ecClearVolume();EC.sections=out;EC.surfaces=S;EC.page=0;EC.inputsDirty=false;EC.startUsed=opt.start;ecInitLayers(S,out);const smartNote=ecSmartSurfaces();
   {/* yeni kesitler eski KM aralığının dışındaysa aralık temizlenir: "Bu aralıkta kesit yok" kalmasın */
     const f=ecEl('ecVolFrom'),t=ecEl('ecVolTo'),lo=f.value.trim()?ecMergeKeyStation(f.value):-Infinity,hi=t.value.trim()?ecMergeKeyStation(t.value):Infinity;
     if((f.value.trim()||t.value.trim())&&out.filter(x=>x.station>=lo-0.006&&x.station<=hi+0.006).length<2){f.value='';t.value='';}}
@@ -35530,7 +35536,7 @@ function ecPage(i){
   if(!EC.sections.length)return;
   EC.page=Math.max(0,Math.min(EC.sections.length-1,i));if(EC.cv&&EC.cv.page!==EC.page)EC.cv=null;
   ecRolesSync();const s=EC.sections[EC.page];ecEl('ecPage').textContent=`KM ${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;if(ecEl('ecMiniKm'))ecEl('ecMiniKm').textContent=`${EG.km(s.station)} · ${EC.page+1}/${EC.sections.length}`;
-  ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);ecRenderStrip();ecRenderSurfList();ecVolRangeInfo();try{window.ACAD_KUB_PLAN?.redraw();}catch(_){}
+  ecEl('ecChart').innerHTML=ecSvg(s,EC.surfaces);ecRenderStrip();ecRenderSurfList();ecVolRangeInfo();ecShowStart();try{window.ACAD_KUB_PLAN?.redraw();}catch(_){}
   ecEl('ecSectionTable').innerHTML=`<div class="ec-info">Sol ${s.left.toFixed(2)} m · Sağ ${s.right.toFixed(2)} m${s.rows.length?' · '+s.rows.length+' hesap noktası':''} ${s.data?'':'· kot verisi yok'}</div>`;ecRenderEditor();ecUpdateDifference();ecPaftaOnizleme();
   // Show the matching section as a temporary annotation; do not mutate survey entities.
   ANN=[{t:'hl',e:{t:'line',pts:[[s.a[0],s.a[1],0],[s.b[0],s.b[1],0]]}}];draw();
@@ -36386,6 +36392,7 @@ async function ecReadBatch(files,open,mode,tag){
     }
     EC.layers=set.layers.map(l=>({...l,profiles:order.map(i=>l.profiles[i])}));
     EC.sections=order.map((j,i)=>({...set.sections[j],data:EC.layers.some(l=>l.profiles[i].some(q=>Number.isFinite(q.z)))}));
+    {const sv=ecStartValue();EC.startUsed=Number.isFinite(sv)?sv:0;}
     EC.activeLayer=reset?0:Math.min(EC.activeLayer,EC.layers.length-1);
     EC.outputRevision++;
     ecClearVolume();ecUpdateLabels();ecEl('ecResults').hidden=false;ecEl('ecInputs').open=false;
@@ -36818,6 +36825,23 @@ function ecVolRangeInfo(){
   if(!idx.length){el.textContent=`Bu aralıkta kesit yok. Kesitler KM ${EG.km(first)} – ${EG.km(last)} arasında.`;el.className='ec-vol-range ec-bad';return;}
   const a=EC.sections[idx[0]].station,b=EC.sections[idx[idx.length-1]].station;
   el.textContent=`Hesap: KM ${EG.km(a)} → ${EG.km(b)} · ${idx.length} kesit · ${(b-a).toFixed(2)} m`+(idx.length<2?' (en az iki kesit gerekir)':'');el.className='ec-vol-range'+(idx.length<2?' ec-bad':'');
+}
+// Eksen başlangıç KM: "345", "345,5" veya "0+345.50". Kesitler varken değişirse bütün KM'ler kayar, kotlar aynı kalır.
+function ecStartValue(v){const t=String(v??ecEl('ecStart')?.value??'').trim();if(!t)return 0;return ecMergeKeyStation(t);}
+function ecShowStart(){const v=Number.isFinite(EC.startUsed)?EC.startUsed:ecStartValue();const q=ecEl('ecStartQuick');if(q&&document.activeElement!==q)q.value=Number.isFinite(v)?EG.km(v):'';
+  const sp=ecEl('ecKmSpan');if(sp)sp.textContent=EC.sections.length?`Kesitler KM ${EG.km(EC.sections[0].station)} → ${EG.km(EC.sections[EC.sections.length-1].station)}`:'';}
+function ecApplyStart(raw){
+  const v=ecStartValue(raw);
+  if(!Number.isFinite(v)||v<0){ecStatus('Başlangıç KM şöyle yazılır: 100, 345,50 veya 0+345.50',true);ecShowStart();return;}
+  const txt=String(Math.round(v*1000)/1000).replace('.',',');ecEl('ecStart').value=txt;
+  if(!EC.sections.length){EC.startUsed=undefined;ecShowStart();return;}
+  if(!Number.isFinite(EC.startUsed))EC.startUsed=0;
+  const d=v-EC.startUsed;if(Math.abs(d)<1e-6){ecShowStart();return;}
+  for(const s of EC.sections)s.station=Math.round((s.station+d)*1e6)/1e6;
+  EC.startUsed=v;EC.cv=null;ecClearVolume();EC.outputRevision++;
+  const f=ecEl('ecVolFrom'),t=ecEl('ecVolTo');if(f)f.value='';if(t)t.value='';
+  ecPage(EC.page);ecShowStart();
+  ecStatus(`Başlangıç KM ${EG.km(v)} yapıldı: bütün kesitler ${d>0?'+':''}${d.toFixed(3)} m kaydırıldı (KM ${EG.km(EC.sections[0].station)} → ${EG.km(EC.sections[EC.sections.length-1].station)}). Kotlar değişmedi; hacmi yeniden hesapla.`);
 }
 function ecCalculateVolumes(){
   const out=ecEl('ecVolumeOut'),format=v=>v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
