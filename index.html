@@ -56636,11 +56636,13 @@ if(kgmBuild)kgmBuild.onclick=async()=>{
 <style>#kamModeBar{display:none}
 body.kub-focus #v-plan.kub-modern .plan-workspace{grid-template: auto minmax(0,1fr) / minmax(0,1fr)!important;gap:0;min-height:0;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));}
 body.kub-focus #v-plan.kub-modern .plan-map{display:contents!important}
+body.wide.kub-focus #v-plan.kub-modern .plan-workspace #planBox{grid-row:2!important;position:relative!important;top:auto!important;height:100%!important;order:0}
+body.wide.kub-focus:not(.kub-tools-open) #v-plan.kub-modern .plan-workspace #planBox{grid-column:1/-1!important}
 body.kub-focus #v-plan.kub-modern .plan-mapbar{grid-area:1/1;z-index:2;position:static;min-width:0}body.kub-focus #v-plan.kub-modern .plan-view-actions button{min-height:42px}
 body.kub-focus #v-plan.kub-modern .plan-workspace #planBox{grid-area:2/1;height:100%!important;min-width:0;align-self:stretch;z-index:0}
 body.kub-focus #v-plan.kub-modern .plan-workspace>#kubPlanTools{display:none!important}
 body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-workspace>#kubPlanTools{grid-area:2/1;display:block!important;position:relative!important;inset:auto!important;align-self:start;justify-self:start;z-index:1;margin:4px;box-sizing:border-box;width:min(310px,calc(100% - 8px))!important;max-height:calc(100% - 8px)!important;overflow:auto!important;overscroll-behavior:contain;background:#172f41!important;box-shadow:0 6px 20px #142b3e4d;touch-action:pan-y!important}
 body.kub-focus #v-plan.kub-modern #kubPlanTools>:not(:first-child){margin-top:6px}
 body.kub-focus #v-plan.kub-modern #kubPlanTools .plan-title{display:block}
-@media(min-width:850px){body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-workspace{grid-template-columns:300px minmax(0,1fr)!important}body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-mapbar{grid-column:1/-1}body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-workspace #planBox{grid-column:2}body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-workspace>#kubPlanTools{width:calc(100% - 8px)!important}}
+@media(min-width:850px){body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-workspace{grid-template-columns:300px minmax(0,1fr)!important}body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-mapbar{grid-column:1/-1}body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-workspace #planBox{grid-column:2!important}body.kub-focus.kub-tools-open #v-plan.kub-modern .plan-workspace>#kubPlanTools{width:calc(100% - 8px)!important}}
 </style><style>#kmCommandStatus:not(:empty){margin:7px 0;border-inline-start:3px solid #56a8a2;padding:7px 9px;background:var(--panel);font-size:.9rem}#kmCommandStatus[data-error=true]{border-color:#e39c52}#v-apl.kgm-ges .kgm-quick-prepare{display:none}</style>
