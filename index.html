@@ -35389,7 +35389,8 @@ function ecAssertGeometry(){
   if(!EC.axis)throw Error('Eksen çizgisi seçilmedi. “Çizgi seç” veya “2 nokta”yı kullan.');
   if(!EC.axisTransient&&!ents.includes(EC.axis))throw Error('Seçilen eksen çizimden kaldırılmış; yeniden seç.');
   const P=EG.axisPoints(EC.axis.pts);
-  if(EC.mode==='area'&&(!EC.area||!ents.includes(EC.area)))throw Error('Alan modu için çizimde kapalı alan seç.');
+  if(EC.mode==='area'&&!EC.area&&ecInPlan()){const a=window.ACAD_KUB_PLAN.kubajArea();if(a){EC.area={t:'pline',closed:true,lay:'KUBAJ_ALANI',ad:a.ad,pts:a.pts.map(q=>[q[0],q[1],0]),transient:true};ecUpdateLabels();}}
+  if(EC.mode==='area'&&(!EC.area||(!EC.area.transient&&!ents.includes(EC.area))))throw Error(ecInPlan()?'Alan modu için kesit sınırı seç: “Alan seç”e bas, planda kapalı alanın içine tıkla (ya da “Kübaj alanı sınırı”).':'Alan modu için çizimde kapalı alan seç.');
   const left=EC.mode==='width'?ecNum('ecLeft',0,2000):null;
   const right=EC.mode==='width'?ecNum('ecRight',0,2000):null;
   if(EC.mode==='width'&&left+right<0.01)throw Error('Sol + sağ genişlik sıfır olamaz.');
@@ -35929,7 +35930,7 @@ function ecPlanAxis(quiet){
 }
 function ecPlanArea(){
   const a=window.ACAD_KUB_PLAN?.kubajArea();if(!a)return ecStatus('Kübaj alanı tanımlı değil. Planda “Sınır çiz” veya “Çizimden alan seç”.',true);
-  if(!ecSetArea({t:'pline',closed:true,lay:'KUBAJ_ALANI',ad:a.ad,pts:a.pts.map(q=>[q[0],q[1],0])}))return;
+  if(!ecSetArea({t:'pline',closed:true,lay:'KUBAJ_ALANI',ad:a.ad,pts:a.pts.map(q=>[q[0],q[1],0]),transient:true}))return;
   const r=document.querySelector('#acadEnkesitBox input[name="ecMode"][value="area"]');if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}
   ecStatus('Kesit sınırı: '+a.ad+'. Enkesitler alanın içinde kalan genişlikle çizilir.');
 }
@@ -35979,7 +35980,7 @@ function ecPlanPointer(e){
     if(!best)return ecStatus('Tıklanan yerde '+(['area','road','parcel'].includes(k.kind)?'kapalı alan':'çizgi')+' bulunamadı. Çizginin üstüne tıkla (yakınlaştırmak kolaylaştırır).',true);
     const pts3=best.pts.map(q=>[q[0],q[1],0]);ecPlanPickMode(false);
     if(k.kind==='road'||k.kind==='parcel'){ecSetOwnerRing(k.kind==='road'?0:1,{t:'pline',closed:true,lay:best.lay,ad:best.lay,pts:pts3});ecStatus((k.kind==='road'?'Yol':'Parsel')+' sınırı seçildi: '+best.lay+' · '+ecPolyArea(best.pts).toLocaleString('tr-TR',{maximumFractionDigits:1})+' m².');P.redraw();return;}
-    if(best.closed&&k.kind!=='axis'){ecSetArea({t:'pline',closed:true,lay:best.lay,pts:pts3});ecUseAreaMode();ecStatus('Kesit sınırı seçildi: '+best.lay+' · '+ecPolyArea(best.pts).toLocaleString('tr-TR',{maximumFractionDigits:1})+' m²'+(EC.axis?'. “Enkesitleri çiz”e bas.':'. Şimdi ekseni seç.'));P.redraw();return;}
+    if(best.closed&&k.kind!=='axis'){ecSetArea({t:'pline',closed:true,lay:best.lay,pts:pts3,transient:true});ecUseAreaMode();ecStatus('Kesit sınırı seçildi: '+best.lay+' · '+ecPolyArea(best.pts).toLocaleString('tr-TR',{maximumFractionDigits:1})+' m²'+(EC.axis?'. “Enkesitleri çiz”e bas.':'. Şimdi ekseni seç.'));P.redraw();return;}
     const pool=(k.lines||P.lines()).map(o=>({lay:o.lay,closed:o.closed,pts:o.pts.map(q=>[q[0],q[1],0]),src:o}));
     const startO=pool.find(o=>o.src===best);
     const e2=ecChainAxis({t:'pline',closed:false,lay:startO.lay,pts:startO.pts},pool.filter(o=>o!==startO));
