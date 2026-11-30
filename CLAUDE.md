@@ -59,6 +59,16 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   toplu geri al (`EC.editUndo` batch). Yol 2 TIN kesitlerinde tümüne uygulayınca hacim farkı < 2 m³ (t_tie.py, tie_unit.js).
 - Telefon: plandan seçim yaparken enkesit paneli `ec-picking` ile alta iner (yalnız durum + seçim çubuğu); CAD penceresi
   760 px altı / dokunmatikte tam ekran. Test: /tmp/acs/t_mob.py (390×844).
+- GROBETON (kullanıcı kuralı, 01.12.2026): bina temel dolgularında (temel çevre + temel içi) grobeton MİNHA EDİLİR; kazıdan düşülmez.
+  Temel Kazısı ve Dolgusu modülü (`kd-script-app.js`, `gb()`/`gbAuto()`): kalınlık `gbT` (vars. 0,10) ve taşma `gbO` (vars. 0,10).
+  Çevre = dolgu yapılan her kenar için kenar × taşma + taşma² (rezerv / dolgusuz kenar 0); temel içi = her tam dolgu boşluğu
+  a×b − (a−2·taşma)(b−2·taşma) (halka verisinde çevre×taşma − 4·taşma²). Minha = ROUND((çevre + iç alan) × kalınlık, 2);
+  Net dolgu = ROUND(brüt − minha, 2). Kartta alanlar elle düzeltilebilir (boş = otomatik). 261/1: B315-B316 5,72 + 13,98 → 1,97,
+  net 301,60; B319 3,61 + 6,992 → 1,06, net 161,44; toplam net 463,04 (onaylı Excel ile aynı). Simülasyon ve özetler net dolguyu yazar.
+  Çıktılar: Python üretici (`kd-asset-generator.txt`, build.py `grobeton()`): planda GROBETON_ALANI / GROBETON_DOLGUSUZ şeritleri,
+  1-1 ve 2-2 kesitte temel altı bandı, tabloda grobeton satırları + Net Dolgu; Excel'de "C) GROBETON MİNHASI" + NET DOLGU,
+  ÖZET'te Brüt | Grobeton minhası | Net. Gerçek proje çıktısı (`parcel-output`) aynı satırları ve kesitte GROBETON bandını yazar.
+  Örnek paket (`kd-asset-kesitler.zip`, `hakedis.xlsx`, data-key) yeni üreticiyle yenilendi. Test: /tmp/gb/t_kd.py, t_dl.py, t_po.py.
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
 ## NetCAD dosyaları
