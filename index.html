@@ -708,6 +708,18 @@ body.cadmasa #v-cad.acad-complete.acad-wide-canvas #cadBox{grid-column:2!importa
 #cadTools [data-c="ENKESIT"]:focus-visible{outline:2px solid #f6d67d;outline-offset:2px}
 #acadEnkesitBox{--ectxt:#e7eff7;--ecmuted:#acc0cf;--ecborder:#42576b;box-sizing:border-box;position:fixed;z-index:2147482600;bottom:14px;right:14px;width:min(790px,calc(100vw - 26px));max-height:min(85dvh,740px);color:var(--ectxt);background:#1e2c3b;border:1px solid var(--ecborder);border-radius:14px;box-shadow:0 17px 44px #050d18b0;overflow:hidden;font-family:inherit;font-size:14px;isolation:isolate}
 #acadEnkesitBox *{box-sizing:border-box}
+/*mob*/
+/* Telefon / dokunmatik: plandan seçim yaparken panel ekranı kapatmaz; yalnız durum satırı ve seçim çubuğu altta kalır */
+#acadEnkesitBox.ec-picking{top:auto!important;bottom:8px!important;left:6px!important;right:6px!important;width:auto!important;height:auto!important;max-height:46vh!important;min-height:0!important;overflow:auto}
+#acadEnkesitBox.ec-picking .ec-head small,#acadEnkesitBox.ec-picking .ec-grip{display:none}
+#acadEnkesitBox.ec-picking .ec-body>*:not(#ecStatus):not(#ecPickBar){display:none!important}
+#acadEnkesitBox.ec-picking #ecPickBar{position:static}
+#acadEnkesitBox.ec-picking #ecPickBar button{min-height:40px;padding:8px 12px;font-size:14px}
+@media (max-width:760px){
+  #acadEnkesitBox .ec-step-quick{margin-left:0;flex-wrap:wrap}
+  #acadEnkesitBox .ec-step-quick button{min-height:36px;padding:6px 12px}
+  #acadEnkesitBox .ec-pick-bar button{min-height:40px}
+}
 #acadEnkesitBox .ec-step-quick{display:inline-flex;gap:4px;align-items:center;margin-left:auto;font-size:12px}#acadEnkesitBox .ec-step-quick button{padding:3px 8px;min-height:0}#acadEnkesitBox .ec-step-quick button.on{background:#1f8f5a;color:#fff;border-color:#1f8f5a}
 #acadEnkesitBox .ec-pick-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:8px 10px;border-radius:10px;background:#123a2a;border:1px solid #2f9e6b;color:#d9ffe9;font-weight:600}#acadEnkesitBox .ec-pick-bar[hidden]{display:none}#acadEnkesitBox .ec-pick-bar span{flex:1 1 160px}#acadEnkesitBox .ec-pick-bar .ec-primary{background:#1f8f5a;color:#fff;border-color:#1f8f5a}
 #acadEnkesitBox .ec-plan-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #3f7a5e;border-radius:9px;background:#183a2d}
@@ -36112,7 +36124,7 @@ function ecWireFloat(b){
   try{if(localStorage.getItem('acad-ec-max')==='1')ecMaximize(true);}catch(_){}
 }
 // ---- Kübaj planından enkesit: aynı panel, plan ekseni / alanı / çizgileri, kesitler planda canlı ----
-function ecPlanSync(){const bar=ecEl('ecPlanBar'),P=window.ACAD_KUB_PLAN;if(bar)bar.hidden=!ecInPlan();const pb=ecEl('ecPickBar');if(pb){const kk=EC.planPick?.kind;pb.hidden=!EC.planPick||kk==='start';const inf=ecEl('ecPickInfo');if(inf)inf.textContent=kk==='axis-add'?'Eksen seçimi: devam eden parçaya tıkla':kk==='area-add'?'Alan seçimi: komşu alana tıkla':kk==='poly'||kk==='two'?'Eksen çizimi: noktalara tıkla':'Planda çizgiye / alana tıkla';}const k=bar?.querySelector('[data-ec="plan-pick"]');if(k)k.classList.toggle('ec-on',!!EC.planPick);}
+function ecPlanSync(){const bar=ecEl('ecPlanBar'),P=window.ACAD_KUB_PLAN;if(bar)bar.hidden=!ecInPlan();{const bx=ecEl('acadEnkesitBox'),narrow=Math.min(innerWidth,screen.width||innerWidth)<760||matchMedia('(pointer:coarse)').matches&&innerWidth<1000;if(bx)bx.classList.toggle('ec-picking',!!(EC.planPick&&narrow&&EC.planPick.kind!=='start'||EC.planPick?.kind==='start'&&narrow));}const pb=ecEl('ecPickBar');if(pb){const kk=EC.planPick?.kind;pb.hidden=!EC.planPick||kk==='start';const inf=ecEl('ecPickInfo');if(inf)inf.textContent=kk==='axis-add'?'Eksen seçimi: devam eden parçaya tıkla':kk==='area-add'?'Alan seçimi: komşu alana tıkla':kk==='poly'||kk==='two'?'Eksen çizimi: noktalara tıkla':'Planda çizgiye / alana tıkla';}const k=bar?.querySelector('[data-ec="plan-pick"]');if(k)k.classList.toggle('ec-on',!!EC.planPick);}
 function ecPlanAxis(quiet){
   const P=window.ACAD_KUB_PLAN,ax=P?.axis();
   if(!ax){if(!quiet)ecStatus('Kübaj projesinde eksen yok. “Plandan çizgi seç” ile hazır bir çizgiyi seç veya planda Eksen çiz.',true);return false;}
@@ -56172,19 +56184,25 @@ body:not(.cadmasa) #cadLayerPanel h2{position:sticky;top:-10px;background:inheri
   #acadCadFloatBar{display:none}
   body.acad-cadfloat #acadCadFloatBar{display:flex;position:sticky;top:0;z-index:2000;align-items:center;gap:8px;margin:0 -8px 6px;padding:7px 10px;background:#0f5f8f;color:#fff;font:600 13px var(--acad-ui-font,system-ui);cursor:move;border-radius:11px 11px 0 0;user-select:none}
   #acadCadFloatBar span{flex:1}
+  @media (max-width:760px),(pointer:coarse) and (max-width:1000px){
+    html body.acad-cadfloat section#v-cad#v-cad{left:0!important;right:0!important;top:0!important;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-width:0!important;min-height:0!important;resize:none!important;border-radius:0!important;padding:0 4px 4px!important}
+    body.acad-cadfloat #acadCadFloatBar{cursor:default;border-radius:0;margin:0 -4px 6px;padding:10px 12px}
+    body.acad-cadfloat #acadCadFloatBar button{min-height:38px;padding:6px 12px;font-size:13px}
+    #acadCadFloatBtn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:12px 16px;font-size:14px}
+  }
   #acadCadFloatBar button{cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:7px;padding:4px 10px;font:600 12px var(--acad-ui-font,system-ui)}`;
   document.head.appendChild(css);
   const btn=document.createElement('button');btn.id='acadCadFloatBtn';btn.type='button';btn.title='Çizim ekranını bu modülün üstünde pencere olarak aç (düzenleme, alan işlemleri, ölçü…)';btn.innerHTML='✏️ CAD araçları';
   const bar=document.createElement('div');bar.id='acadCadFloatBar';bar.innerHTML='<span>✏️ CAD çizim · modülün üstünde</span><button type="button" data-cf="full" title="Tam CAD ekranına geç">⤢ CAD ekranına geç</button><button type="button" data-cf="close" title="Pencereyi kapat (Esc değil; çizim korunur)">✕ Kapat</button>';
   function cadSec(){return $('v-cad');}
   function refresh(){try{window.cadShow?.();}catch(e){}try{window.dispatchEvent(new Event('resize'));}catch(e){}}
-  function open(){const v=cadSec();if(!v)return;if(!bar.isConnected)v.prepend(bar);on=true;document.body.classList.add('acad-cadfloat');v.hidden=false;v.style.display='flex';setTimeout(refresh,30);setTimeout(refresh,250);}
+  function open(){const v=cadSec();if(!v)return;if(window.ACAD_ENKESIT&&document.getElementById('acadEnkesitBox')&&!document.getElementById('acadEnkesitBox').hidden&&innerWidth<=760){try{document.getElementById('acadEnkesitBox').classList.add('ec-mini');}catch(e){}}if(!bar.isConnected)v.prepend(bar);on=true;document.body.classList.add('acad-cadfloat');v.hidden=false;v.style.display='flex';setTimeout(refresh,30);setTimeout(refresh,250);}
   function close(){const v=cadSec();on=false;document.body.classList.remove('acad-cadfloat');if(v&&cur!=='cad'){v.hidden=true;}syncBtn();}
   function syncBtn(){btn.hidden=cur==='cad'||!cur||!cadSec();}
   btn.addEventListener('click',open);
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cf==='close')close();if(b.dataset.cf==='full'){close();const t=document.querySelector('nav.tabs button[data-tab="cad"]');t?t.click():(location.hash='#cad');}});
   // sürükleme
-  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const v=cadSec(),r=v.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=760)return;const v=cadSec(),r=v.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);
     const mv=ev=>{const x=Math.max(0,Math.min(innerWidth-120,ev.clientX-dx)),y=Math.max(0,Math.min(innerHeight-60,ev.clientY-dy));v.style.setProperty('--cf-x',x+'px');v.style.setProperty('--cf-r','auto');v.style.setProperty('--cf-y',y+'px');};
     const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);};bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);});
   // pencere boyutu değişince çizim alanı yeniden ölçülür

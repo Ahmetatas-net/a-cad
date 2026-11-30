@@ -43,6 +43,8 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   251/9 17.644/2.828/627. NetCAD 5 m sıyırma Yol 491, 251/9 742 (mükerrerli).
 - Modüllerde CAD: sağ alttaki "✏️ CAD araçları" düğmesi `#v-cad` bölümünü modülün üstünde taşınır/boyutlanır pencere yapar
   (`<script id="acadCadFloat">`, `window.ACAD_CAD_FLOAT`); sekme değişince açık kalır, CAD sekmesine geçince normale döner.
+- Telefon: plandan seçim yaparken enkesit paneli `ec-picking` ile alta iner (yalnız durum + seçim çubuğu); CAD penceresi
+  760 px altı / dokunmatikte tam ekran. Test: /tmp/acs/t_mob.py (390×844).
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
 ## NetCAD dosyaları
