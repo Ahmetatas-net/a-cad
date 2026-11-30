@@ -41,6 +41,8 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   yüz tabakası → kaynak dosya; aynı dosyanın üçgen tabakaları "Tüm üçgenler · dosya". Yol 2 CAD testi plandakiyle aynı (t_cady2.py).
 - Yol 9 / 251-9 (/tmp/y9r): yüzey Yol K 3.954 D 2.040 S 491 · 251/9 K 17.651 D 2.833 S 629; A-CAD 1 m Yol 3.966/2.110/503,
   251/9 17.644/2.828/627. NetCAD 5 m sıyırma Yol 491, 251/9 742 (mükerrerli).
+- Modüllerde CAD: sağ alttaki "✏️ CAD araçları" düğmesi `#v-cad` bölümünü modülün üstünde taşınır/boyutlanır pencere yapar
+  (`<script id="acadCadFloat">`, `window.ACAD_CAD_FLOAT`); sekme değişince açık kalır, CAD sekmesine geçince normale döner.
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
 ## NetCAD dosyaları

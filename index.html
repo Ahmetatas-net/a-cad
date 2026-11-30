@@ -56158,6 +56158,43 @@ body:not(.cadmasa) #v-cad.acad57-side-open #cadLayerPanel:not([hidden]){
 body.cadkoyu:not(.cadmasa) #v-cad #cadLayerPanel{background:#27313d;color:#e6edf4}
 body:not(.cadmasa) #cadLayerPanel h2{position:sticky;top:-10px;background:inherit;z-index:1;padding:6px 0}
 </style>
+<script id="acadCadFloat">
+/* Modüllerdeyken CAD: çizim ekranı (bütün düzenleme, alan işlemleri, ölçü, seçim araçlarıyla) bulunduğunuz modülün üstünde
+   taşınır / boyutlanır bir pencere olarak açılır. Modül arkada çalışmaya devam eder; çizim aynı çizimdir. */
+(function(){
+  const $=id=>document.getElementById(id);
+  let on=false,cur=(location.hash||'').slice(1)||'';
+  const css=document.createElement('style');css.textContent=`
+  #acadCadFloatBtn{position:fixed;right:16px;bottom:16px;z-index:1200;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid #2f7fb5;background:#0f5f8f;color:#fff;font:600 13px var(--acad-ui-font,system-ui);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+  #acadCadFloatBtn:hover{background:#127ab7}
+  body.acad-cadfloat #acadCadFloatBtn{display:none}
+  html body.acad-cadfloat section#v-cad#v-cad{position:fixed!important;z-index:1100!important;left:var(--cf-x,auto)!important;top:var(--cf-y,84px)!important;right:var(--cf-r,14px)!important;bottom:auto!important;width:var(--cf-w,min(1180px,64vw))!important;max-width:calc(100vw - 8px)!important;height:var(--cf-h,80vh)!important;max-height:calc(100vh - 8px)!important;display:flex!important;margin:0!important;overflow:auto;resize:both;min-width:520px;min-height:360px;background:var(--bg,#0f1b28);border:1px solid #2f7fb5;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.5);padding:0 8px 8px}
+  #acadCadFloatBar{display:none}
+  body.acad-cadfloat #acadCadFloatBar{display:flex;position:sticky;top:0;z-index:2000;align-items:center;gap:8px;margin:0 -8px 6px;padding:7px 10px;background:#0f5f8f;color:#fff;font:600 13px var(--acad-ui-font,system-ui);cursor:move;border-radius:11px 11px 0 0;user-select:none}
+  #acadCadFloatBar span{flex:1}
+  #acadCadFloatBar button{cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:7px;padding:4px 10px;font:600 12px var(--acad-ui-font,system-ui)}`;
+  document.head.appendChild(css);
+  const btn=document.createElement('button');btn.id='acadCadFloatBtn';btn.type='button';btn.title='Çizim ekranını bu modülün üstünde pencere olarak aç (düzenleme, alan işlemleri, ölçü…)';btn.innerHTML='✏️ CAD araçları';
+  const bar=document.createElement('div');bar.id='acadCadFloatBar';bar.innerHTML='<span>✏️ CAD çizim · modülün üstünde</span><button type="button" data-cf="full" title="Tam CAD ekranına geç">⤢ CAD ekranına geç</button><button type="button" data-cf="close" title="Pencereyi kapat (Esc değil; çizim korunur)">✕ Kapat</button>';
+  function cadSec(){return $('v-cad');}
+  function refresh(){try{window.cadShow?.();}catch(e){}try{window.dispatchEvent(new Event('resize'));}catch(e){}}
+  function open(){const v=cadSec();if(!v)return;if(!bar.isConnected)v.prepend(bar);on=true;document.body.classList.add('acad-cadfloat');v.hidden=false;v.style.display='flex';setTimeout(refresh,30);setTimeout(refresh,250);}
+  function close(){const v=cadSec();on=false;document.body.classList.remove('acad-cadfloat');if(v&&cur!=='cad'){v.hidden=true;}syncBtn();}
+  function syncBtn(){btn.hidden=cur==='cad'||!cur||!cadSec();}
+  btn.addEventListener('click',open);
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cf==='close')close();if(b.dataset.cf==='full'){close();const t=document.querySelector('nav.tabs button[data-tab="cad"]');t?t.click():(location.hash='#cad');}});
+  // sürükleme
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const v=cadSec(),r=v.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);
+    const mv=ev=>{const x=Math.max(0,Math.min(innerWidth-120,ev.clientX-dx)),y=Math.max(0,Math.min(innerHeight-60,ev.clientY-dy));v.style.setProperty('--cf-x',x+'px');v.style.setProperty('--cf-r','auto');v.style.setProperty('--cf-y',y+'px');};
+    const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);};bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);});
+  // pencere boyutu değişince çizim alanı yeniden ölçülür
+  try{let tm=0;new ResizeObserver(()=>{if(!on)return;clearTimeout(tm);tm=setTimeout(refresh,60);}).observe(cadSec());}catch(e){}
+  window.addEventListener('acad:tab',e=>{cur=e.detail?.tab||'';if(cur==='cad'){if(on){on=false;document.body.classList.remove('acad-cadfloat');}}else if(on){const v=cadSec();if(v){v.hidden=false;v.style.display='flex';setTimeout(refresh,30);}}syncBtn();});
+  function init(){document.body.appendChild(btn);syncBtn();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  window.ACAD_CAD_FLOAT={open,close,isOpen:()=>on};
+})();
+</script>
 </body>
 </html>
 
