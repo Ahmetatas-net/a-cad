@@ -43,6 +43,11 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   251/9 17.644/2.828/627. NetCAD 5 m sıyırma Yol 491, 251/9 742 (mükerrerli).
 - Modüllerde CAD: sağ alttaki "✏️ CAD araçları" düğmesi `#v-cad` bölümünü modülün üstünde taşınır/boyutlanır pencere yapar
   (`<script id="acadCadFloat">`, `window.ACAD_CAD_FLOAT`); sekme değişince açık kalır, CAD sekmesine geçince normale döner.
+- Plan ↔ CAD: plandaki "✏️ CAD'de düzenle" (veya CAD penceresinde "📥 Planı CAD'e al") planı ayrı CAD sayfasına ("PLAN · …",
+  `sheet.planLink`) yükler: plan tabakaları aynı adla (aynı ad iki dosyada varsa "ad · dosya"), KUBAJ_EKSENI, KUBAJ_ALANI / PLAN_ALANLARI,
+  PLAN_YAZI, PLAN_SIYAH_MODEL / PLAN_KIRMIZI_MODEL (üçgenler FACES). "📤 Plana gönder" `ACAD_PLAN_CAD.importPlan` ile geri yazar
+  (önce `psnap`, planda Geri al çalışır); üçgen imzası değişmeyen model aynen kalır. Değişmeden gidiş-dönüş birebir aynı (t_plancad.py).
+  `psnap` tipli dizileri (Int32Array tri) düz diziye çevirir; önceden Geri al ek dosya üçgen modellerini bozuyordu.
 - Telefon: plandan seçim yaparken enkesit paneli `ec-picking` ile alta iner (yalnız durum + seçim çubuğu); CAD penceresi
   760 px altı / dokunmatikte tam ekran. Test: /tmp/acs/t_mob.py (390×844).
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).

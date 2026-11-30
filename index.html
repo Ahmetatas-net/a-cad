@@ -1980,7 +1980,7 @@ html body .cadstat.cadstat,html body .cadstat.cadstat button{font-size:12px!impo
 <input type="file" id="planDeviceFile" multiple accept=".json,.ncn,.ncz,.dwg,.dxf,.cks,.txt,.csv,.xls,.xlsx,.geojson,.kml,.kmz">
 <button type="button" id="planRecentFiles">Son dosyalar</button><button type="button" id="planSaveProject">Projeyi kaydet</button><button type="button" id="closeKubPlan">Projeyi kapat</button><button type="button" id="reopenKub" hidden>Kapatılan projeyi aç</button>
 <div id="planFileChoice" class="plan-context" hidden><strong id="planChosenName"></strong><button type="button" data-role="new" class="plan-new-field">Ölçülerle yeni proje aç</button><button type="button" data-role="S">Siyah araziye ekle</button><button type="button" data-role="K">Kırmızı yüzeye ekle</button><button type="button" data-role="drawing">Çizim olarak aç</button><button type="button">Vazgeç</button></div><div id="planModelChoice" class="plan-context" hidden><label>Mevcut arazi<select id="planFieldModel"></select></label><button type="button" id="planModelStart">Modeli aç</button><button type="button" id="planModelCancel">Vazgeç</button></div><div id="planFileStatus" role="status"></div></div>
-<div class="kub-plan-main"><h2 class="plan-title">Plan ve sınır</h2><button id="tFit" type="button">Tümünü göster</button><button id="tSorgu" type="button">Kot sorgula</button><button type="button" id="kubBoundary">Sınır çiz</button><button type="button" id="pickBoundary" aria-pressed="false">Çizimden alan seç</button><div id="boundaryChoicePanel" hidden><label for="boundaryChoice">Kapalı alan</label><select id="boundaryChoice"></select><output id="boundaryChoiceInfo" role="status"></output><div><button id="useBoundaryChoice" type="button" disabled>Kübaj alanı yap</button><button id="cancelBoundaryChoice" type="button">Kapat</button></div></div><button id="tAlan" type="button">Alan çiz</button><button id="tEksen" type="button">Eksen çiz</button><button id="tProf" type="button">Profil çiz</button><button type="button" id="kubAxisProfile">Eksen profili</button><button type="button" id="planSectionsOpen" aria-expanded="false" aria-controls="planSections">Enkesit</button><button type="button" id="quickContour" aria-pressed="false">Hızlı eğri</button><button type="button" id="kub3Open">3B Arazi</button></div><button type="button" id="autoPlanMesh">Otomatik üçgenle</button><label hidden id="autoLayerBox">Ölçü tabakası<select id="autoLayerPick"></select></label><details class="plan-model"><summary>Üçgen modeli</summary><div class="kub3-planbar"><label>Üçgen modeli<select id="kub3Target2D"><option value="auto">Otomatik</option><option value="S">Siyah</option><option value="R">Kırmızı</option></select></label><button type="button" id="kub3Fix2D">Otomatik düzelt</button><button id="tUcEk" type="button">△ Üçgen ekle</button><button id="tUcDon" type="button">⤾ Üçgen döndür</button><button id="tUcSil" type="button" class="danger">✕ Üçgen sil</button><span id="kub3PlanStatus" role="status"></span></div></details><details class="kub-plan-more"><summary>Diğer araçlar</summary><div class="kub-plan-extra"><label class="filebtn mini" style="margin:0"><span>Çizim ekle</span><input type="file" id="tOpen" multiple accept=".dwg,.dxf,.DXF,.ncz,.NCZ,.ncn,.NCN,.cks,.CKS,.txt,.csv,.xls,.xlsx,.XLS,.XLSX,.geojson,.json,.kml,.kmz"></label><button id="tKay" type="button" class="primary">Çizimi kaydet</button><button type="button" id="planPreviousProject" hidden>Önceki projeye dön</button><button type="button" data-ka-open>Proje kontrolü</button><button id="tEdit" type="button" class="primary">✏️ Düzenle (taşı, döndür, kes…)</button><button id="tEksDel" type="button" class="danger" hidden>Ekseni sil</button><button id="tOlc" type="button">📏 Mesafe</button><button id="tASorgu" type="button">▱ Alanı sorgula</button><button id="tNokta" type="button">Nokta ekle</button><button id="tYazi" type="button">A Yazı</button><button id="tSec" type="button">👆 Seç · Sil · Taşı</button><button id="tSil" type="button" class="danger">🗑 Sil</button><button id="tASil" type="button" class="danger">⬠ Alanla sil</button><button id="tUndoP" type="button" hidden>↶ Geri al</button><button id="tBg" type="button">🛰 Altlık</button><button id="tGps" type="button">📍 Konumum</button><button id="tFol" type="button" hidden>⦿ Takip</button></div></details></aside><div class="plan-map"><div class="plan-mapbar"><b>Plan görünümü</b><span class="plan-mouse-tip">Sol tık seçer · Sağ tık veya Enter bitirir · Esc iptal</span><span class="plan-touch-tip">Köşelere dokun · Bitir ile tamamla</span><div class="plan-view-actions"><button type="button" id="planToolsToggle" aria-expanded="false">Araçlar</button><button type="button" id="planFocus" aria-pressed="false">Planı büyüt</button></div></div><div id="planBox">
+<div class="kub-plan-main"><h2 class="plan-title">Plan ve sınır</h2><button id="tFit" type="button">Tümünü göster</button><button id="tSorgu" type="button">Kot sorgula</button><button type="button" id="kubBoundary">Sınır çiz</button><button type="button" id="pickBoundary" aria-pressed="false">Çizimden alan seç</button><div id="boundaryChoicePanel" hidden><label for="boundaryChoice">Kapalı alan</label><select id="boundaryChoice"></select><output id="boundaryChoiceInfo" role="status"></output><div><button id="useBoundaryChoice" type="button" disabled>Kübaj alanı yap</button><button id="cancelBoundaryChoice" type="button">Kapat</button></div></div><button id="tAlan" type="button">Alan çiz</button><button id="tEksen" type="button">Eksen çiz</button><button id="tProf" type="button">Profil çiz</button><button type="button" id="kubAxisProfile">Eksen profili</button><button type="button" id="planCadEdit" title="Plan çizimini CAD araçlarıyla düzenle (kes, uzat, taşı, alan işlemleri…); bitince “Plana gönder”">✏️ CAD'de düzenle</button><button type="button" id="planSectionsOpen" aria-expanded="false" aria-controls="planSections">Enkesit</button><button type="button" id="quickContour" aria-pressed="false">Hızlı eğri</button><button type="button" id="kub3Open">3B Arazi</button></div><button type="button" id="autoPlanMesh">Otomatik üçgenle</button><label hidden id="autoLayerBox">Ölçü tabakası<select id="autoLayerPick"></select></label><details class="plan-model"><summary>Üçgen modeli</summary><div class="kub3-planbar"><label>Üçgen modeli<select id="kub3Target2D"><option value="auto">Otomatik</option><option value="S">Siyah</option><option value="R">Kırmızı</option></select></label><button type="button" id="kub3Fix2D">Otomatik düzelt</button><button id="tUcEk" type="button">△ Üçgen ekle</button><button id="tUcDon" type="button">⤾ Üçgen döndür</button><button id="tUcSil" type="button" class="danger">✕ Üçgen sil</button><span id="kub3PlanStatus" role="status"></span></div></details><details class="kub-plan-more"><summary>Diğer araçlar</summary><div class="kub-plan-extra"><label class="filebtn mini" style="margin:0"><span>Çizim ekle</span><input type="file" id="tOpen" multiple accept=".dwg,.dxf,.DXF,.ncz,.NCZ,.ncn,.NCN,.cks,.CKS,.txt,.csv,.xls,.xlsx,.XLS,.XLSX,.geojson,.json,.kml,.kmz"></label><button id="tKay" type="button" class="primary">Çizimi kaydet</button><button type="button" id="planPreviousProject" hidden>Önceki projeye dön</button><button type="button" data-ka-open>Proje kontrolü</button><button id="tEdit" type="button" class="primary">✏️ Düzenle (taşı, döndür, kes…)</button><button id="tEksDel" type="button" class="danger" hidden>Ekseni sil</button><button id="tOlc" type="button">📏 Mesafe</button><button id="tASorgu" type="button">▱ Alanı sorgula</button><button id="tNokta" type="button">Nokta ekle</button><button id="tYazi" type="button">A Yazı</button><button id="tSec" type="button">👆 Seç · Sil · Taşı</button><button id="tSil" type="button" class="danger">🗑 Sil</button><button id="tASil" type="button" class="danger">⬠ Alanla sil</button><button id="tUndoP" type="button" hidden>↶ Geri al</button><button id="tBg" type="button">🛰 Altlık</button><button id="tGps" type="button">📍 Konumum</button><button id="tFol" type="button" hidden>⦿ Takip</button></div></details></aside><div class="plan-map"><div class="plan-mapbar"><b>Plan görünümü</b><span class="plan-mouse-tip">Sol tık seçer · Sağ tık veya Enter bitirir · Esc iptal</span><span class="plan-touch-tip">Köşelere dokun · Bitir ile tamamla</span><div class="plan-view-actions"><button type="button" id="planToolsToggle" aria-expanded="false">Araçlar</button><button type="button" id="planFocus" aria-pressed="false">Planı büyüt</button></div></div><div id="planBox">
       <canvas id="planCv" aria-label="Plan görünümü"></canvas>
       <div id="pKub" hidden style="position:absolute;left:8px;bottom:38px;z-index:5;background:rgba(255,255,255,.93);border:1px solid #ccc;border-radius:8px;padding:5px 9px;font:600 13px Arial;line-height:1.35;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.15)"></div>
       <div class="coord" id="coord"></div>
@@ -11389,6 +11389,106 @@ window.ACAD_KUB_PLAN = Object.freeze({
   redraw: () => draw(),
   oldSections: () => openPlanSections()
 });
+/* Plan ↔ CAD: plan çizimi (tabakalar, eksen, alanlar, yazılar, üçgen modeller) CAD'e ayrı bir sayfa olarak aktarılır;
+   CAD'in bütün araçlarıyla düzenlenir, "Plana gönder" ile geri alınır. Geri dönüş plan "Geri al" ile geri alınabilir. */
+window.ACAD_PLAN_CAD = (() => {
+  const SP = { axis: "KUBAJ_EKSENI", kub: "KUBAJ_ALANI", area: "PLAN_ALANLARI", text: "PLAN_YAZI", S: "PLAN_SIYAH_MODEL", R: "PLAN_KIRMIZI_MODEL" };
+  const reserved = new Set(Object.values(SP));
+  const z0 = q => [+q[0], +q[1], Number.isFinite(+q[2]) ? +q[2] : 0];
+  const faceSig = F => { let s = F.length, a = 0; for (const f of F) for (const p of f.p) a += p[0] * 1.3 + p[1] * 0.7 + p[2]; return s + ":" + a.toFixed(4); };
+  const modelFaces = (M, lay) => { const F = []; if (!M?.pts || !M?.tri) return F; const P = M.pts, T = M.tri; for (let i = 0; i + 2 < T.length; i += 3) { const a = P[T[i]], b = P[T[i + 1]], c = P[T[i + 2]]; if (a && b && c) F.push({ lay, p: [[a.e, a.y, +a.z || 0], [b.e, b.y, +b.z || 0], [c.e, c.y, +c.z || 0]] }); } return F; };
+  function exportPlan() {
+    if (!ST) throw Error("Açık kübaj projesi yok.");
+    const layers = [], ents = [], faces = [], map = {}, sig = {}, used = new Set(reserved);
+    const kat = ST.katmanlar || [];
+    const count = new Map(); kat.forEach(k => count.set(k.lay, (count.get(k.lay) || 0) + 1));
+    kat.forEach((k, i) => {
+      let name = String(k.lay || "0"); if (count.get(k.lay) > 1 || used.has(name)) name = name + " · " + String(k.file || k.which || i).replace(/^ref:/, "");
+      while (used.has(name)) name += "'"; used.add(name);
+      map[name] = { i, lay: k.lay, file: k.file || "", which: k.which || "" };
+      layers.push({ name, c: k.color || k.srcColor || "#9aa7b3", on: k.show !== false });
+      const lt = new Set(k.ltLines || []);
+      (k.lines || []).forEach((l, j) => { if (l.length >= 2) ents.push({ t: l.length === 2 ? "line" : "pline", lay: name, pts: l.map(z0), closed: false, ...(lt.has(j) ? { planLt: 1 } : {}) }); });
+      (k.polys || []).forEach(pp => { if (pp.p?.length >= 2) ents.push({ t: "pline", lay: name, pts: pp.p.map(z0), closed: !!pp.c, planPoly: 1, ...("name" in pp ? { planName: pp.name } : {}), ...(pp.lt ? { planLtName: pp.lt } : {}) }); });
+      (k.points || []).forEach(q => ents.push({ t: "point", lay: name, pts: [[+q[0], +q[1], q[3] != null ? +q[3] : 0]], n: q[2] || "", ...(q[3] == null ? { planNoZ: 1 } : {}) }));
+      (k.txt || []).forEach(t => ents.push({ t: "text", lay: name, pts: [[+t[0], +t[1], 0]], s: String(t[2]), h: +t[3] || 1, rot: +t[4] || 0 }));
+      if (k.tin?.tri?.length) { const F = modelFaces(k.tin, name); sig[name] = faceSig(F); for (const f of F) faces.push(f); }
+    });
+    if (Array.isArray(ST.eksen) && ST.eksen.length >= 2) ents.push({ t: "pline", lay: SP.axis, pts: ST.eksen.map(z0), closed: false, planRole: "axis" });
+    (ST.alanlar || []).forEach(a => { if (a.pts?.length >= 3) ents.push({ t: "pline", lay: a.kubaj ? SP.kub : SP.area, pts: a.pts.map(z0), closed: true, planRole: "area", planAd: a.ad || "", planKub: !!a.kubaj }); });
+    (ST.yazilar || []).forEach(y => { if (Number.isFinite(+y.e)) ents.push({ t: "text", lay: SP.text, pts: [[+y.e, +y.y, 0]], s: String(y.s || ""), h: +y.h || 1, rot: +y.rot || 0 }); });
+    for (const key of ["S", "R"]) { const M = ST[key]; if (M?.pts?.length && M?.tri?.length && !(key === "R" && M.mode === "sabit")) { const F = modelFaces(M, SP[key]); sig[SP[key]] = faceSig(F); for (const f of F) faces.push(f); } }
+    layers.push({ name: SP.axis, c: "#ff3b30", on: true }, { name: SP.kub, c: "#ffd800", on: true }, { name: SP.area, c: "#40e0e0", on: true }, { name: SP.text, c: "#ffffff", on: true },
+      { name: SP.S, c: "#8a8a8a", on: !!ST.S?.tri?.length }, { name: SP.R, c: "#e05050", on: !!ST.R?.tri?.length });
+    return { name: (ST.proj && (ST.proj.ad || ST.proj.name)) || ST.ad || "Kübaj planı", layers, ents, faces, map, sig, stamp: Date.now() };
+  }
+  function importPlan(d) {
+    if (!ST) throw Error("Açık kübaj projesi yok.");
+    if (!d || !Array.isArray(d.ents) || !d.lays) throw Error("CAD verisi okunamadı.");
+    const by = new Map(), fb = new Map(); for (const e of d.ents) { if (!by.has(e.lay)) by.set(e.lay, []); by.get(e.lay).push(e); }
+    for (const f of d.faces || []) { if (!fb.has(f.lay)) fb.set(f.lay, []); fb.get(f.lay).push(f); }
+    const map = d.map || {}, sig = d.sig || {}, rep = { tabaka: 0, yeni: 0, silinen: 0, cizgi: 0, yazi: 0, nokta: 0, alan: 0, eksen: false, model: [], atlanan: 0 };
+    psnap();
+    const kat = ST.katmanlar || [], keep = new Array(kat.length).fill(true), seen = new Set();
+    const fill = (k, name) => {
+      const L = by.get(name) || [], lines = [], polys = [], points = [], txt = [], lt = [];
+      for (const e of L) {
+        const P = Array.isArray(e.pts) ? e.pts.filter(q => q && Number.isFinite(+q[0]) && Number.isFinite(+q[1])) : [];
+        if (e.t === "text" || e.t === "mtext") { if (P[0]) txt.push([+P[0][0], +P[0][1], String(e.s ?? ""), +e.h || 1, +e.rot || 0]); }
+        else if (e.t === "point") { if (P[0]) points.push([+P[0][0], +P[0][1], e.n != null ? String(e.n) : "", e.planNoZ ? null : (Number.isFinite(+P[0][2]) ? +P[0][2] : null)]); }
+        else if (P.length >= 2 && (e.t === "line" || (e.t === "pline" && !e.closed && !e.planPoly))) { if (e.planLt) lt.push(lines.length); lines.push(P.map(q => [+q[0], +q[1]])); }
+        else if (P.length >= 2) polys.push({ c: !!e.closed, ...(e.planName !== undefined ? { name: e.planName } : {}), p: P.map(q => [+q[0], +q[1]]), ...(e.planLtName ? { lt: e.planLtName } : {}) });
+        else rep.atlanan++;
+      }
+      const put = (f, v) => { if (k[f] !== undefined || v.length) k[f] = v; }; put("lines", lines); put("polys", polys); put("points", points); put("txt", txt); if (lt.length) k.ltLines = lt; else delete k.ltLines;
+      k.ln = lines.length; k.cl = polys.filter(p => p.c).length; k.op = polys.length - k.cl; k.pt = points.length; k.tx = txt.length;
+      rep.cizgi += lines.length + polys.length; rep.yazi += txt.length; rep.nokta += points.length;
+      const F = fb.get(name) || [];
+      if (sig[name] != null && faceSig(F) === sig[name]) { /* üçgenler değişmedi: model aynen kalır */ }
+      else if (F.length) { const M = K.facesToModel(F.map(f => ({ p: f.p }))); k.tin = { pts: M.pts, tri: Array.from(M.tri) }; k.tri = F.length; rep.model.push(name); }
+      else if (k.tin && sig[name] != null) { delete k.tin; k.tri = 0; rep.model.push(name + " (silindi)"); }
+      if (d.lays[name]) k.show = d.lays[name].on !== false;
+    };
+    for (const [name, m] of Object.entries(map)) {
+      let i = m.i; if (!(kat[i] && kat[i].lay === m.lay && (kat[i].file || "") === m.file)) i = kat.findIndex(k => k.lay === m.lay && (k.file || "") === m.file);
+      if (i < 0) continue; seen.add(name);
+      if (!d.lays[name]) { keep[i] = false; rep.silinen++; continue; }
+      fill(kat[i], name); rep.tabaka++;
+    }
+    kat.forEach((x, i) => { if (keep[i] && x.which === "cad:plan" && !by.has(x.lay) && !fb.has(x.lay) && !d.lays[x.lay]) { keep[i] = false; rep.silinen++; } });
+    const added = [];
+    for (const name of new Set([...by.keys(), ...fb.keys()])) {
+      if (seen.has(name) || reserved.has(name)) continue;
+      const own = kat.findIndex((x, i) => keep[i] && x.lay === name && x.which === "cad:plan");
+      if (own >= 0) { fill(kat[own], name); rep.tabaka++; continue; }
+      const k = { lay: name, which: "cad:plan", ref: true, file: "CAD düzenleme", srcColor: d.lays[name]?.c || null, color: d.lays[name]?.c || "#c9d3dc", tri: 0, pt: 0, ln: 0, cl: 0, op: 0, tx: 0, lines: [], polys: [], points: [], txt: [], kmt: [], show: true };
+      fill(k, name); if (k.lines.length || k.polys.length || k.points.length || k.txt.length || k.tin) { added.push(k); rep.yeni++; }
+    }
+    ST.katmanlar = kat.filter((_, i) => keep[i]).concat(added);
+    { const A = (by.get(SP.axis) || []).filter(e => (e.t === "pline" || e.t === "line") && e.pts?.length >= 2);
+      const len = e => e.pts.reduce((s, q, i) => i ? s + Math.hypot(q[0] - e.pts[i - 1][0], q[1] - e.pts[i - 1][1]) : 0, 0);
+      const best = A.sort((a, b) => len(b) - len(a))[0]; const nx = best ? best.pts.map(q => [+q[0], +q[1]]) : null;
+      if (JSON.stringify(nx) !== JSON.stringify(Array.isArray(ST.eksen) && ST.eksen.length >= 2 ? ST.eksen.map(q => [+q[0], +q[1]]) : null)) { ST.eksen = nx || []; rep.eksen = true; } }
+    { const al = []; let n = 0;
+      for (const e of d.ents) { const lay = e.lay; if (lay !== SP.kub && lay !== SP.area) continue; if (!(e.t === "pline" && e.pts?.length >= 3)) continue; const pts = e.pts.map(q => [+q[0], +q[1]]); if (K.area(pts) < 1e-6) continue;
+        al.push({ ad: e.planAd || (lay === SP.kub ? "Kübaj sınırı" : "Alan " + (++n)), kubaj: lay === SP.kub, pts }); }
+      const old = JSON.stringify((ST.alanlar || []).map(a => [a.ad, !!a.kubaj, a.pts])); const nw = JSON.stringify(al.map(a => [a.ad, a.kubaj, a.pts]));
+      if (old !== nw) { const prev = ST.alanlar || []; al.forEach(a => { const p = prev.find(x => x.ad === a.ad && !!x.kubaj === a.kubaj); if (p) for (const k in p) if (!(k in a)) a[k] = p[k]; }); ST.alanlar = al; rep.alan = al.length; SECS = []; } }
+    { const T = (by.get(SP.text) || []).filter(e => e.t === "text" && e.pts?.[0]); ST.yazilar = T.map(e => ({ s: String(e.s ?? ""), e: +e.pts[0][0], y: +e.pts[0][1], h: +e.h || 1, ...(e.rot ? { rot: +e.rot } : {}) })); }
+    let surfChanged = null;
+    for (const key of ["S", "R"]) { const name = SP[key]; if (sig[name] == null) continue; const F = fb.get(name) || []; if (faceSig(F) === sig[name]) continue;
+      if (!F.length) continue; /* modeli tamamen silmek planda yapılır; CAD'den boş dönüş modeli silmez */
+      const M = K.facesToModel(F.map(f => ({ p: f.p }))), old = new Map((ST[key].pts || []).map(p => [p.e + "_" + p.y + "_" + p.z, p.n]));
+      M.pts.forEach(p => { const nm = old.get(p.e + "_" + p.y + "_" + p.z); if (nm) p.n = nm; });
+      ST[key].pts = M.pts; ST[key].tri = Array.from(M.tri); ST[key].triV = 2; ST[key].triElle = true; rep.model.push(key === "S" ? "Siyah model" : "Kırmızı model"); surfChanged = surfChanged ? "" : key; }
+    if (surfChanged !== null) { KUBSYNC = true; try { yuzeyDegisti(surfChanged || undefined); } finally { KUBSYNC = false; } }
+    else { SECS = []; save(); }
+    try { renderKat(); } catch (e) {} try { renderAlanlar(); } catch (e) {} try { recalcIfReady(); } catch (e) {}
+    draw(); try { window.dispatchEvent(new CustomEvent("acad:plan-changed", { detail: { from: "cad" } })); } catch (e) {}
+    return rep;
+  }
+  return { exportPlan, importPlan, layers: SP };
+})();
 const sx = e => (e - VIEW.cx) * VIEW.s * DPR + cv.width / 2, sy = n => (VIEW.cy - n) * VIEW.s * DPR + cv.height / 2;
 const wx = X => (X * DPR - cv.width / 2) / (VIEW.s * DPR) + VIEW.cx, wy = Y => VIEW.cy - (Y * DPR - cv.height / 2) / (VIEW.s * DPR);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -12078,7 +12178,7 @@ $("tSil").addEventListener("click", () => { closePop(); startMode(MODE === "sil"
 $("tUndoP").addEventListener("click", pUndo);
 $("tASil").addEventListener("click", () => { closePop(); startMode(MODE === "alansil" ? null : "alansil"); });
 /* geri al (plan silme işlemleri) */
-const psnap = () => { PUNDO.push(JSON.stringify({ scope:$("sdB_alan").checked, S: ST.S, R: ST.R, ek: ST.ekNoktalar, al: ST.alanlar, ek2: ST.eksen, yz: ST.yazilar, kt: ST.katmanlar })); if (PUNDO.length > 15) PUNDO.shift(); $("tUndoP").hidden = false; };
+const psnap = () => { PUNDO.push(JSON.stringify({ scope:$("sdB_alan").checked, S: ST.S, R: ST.R, ek: ST.ekNoktalar, al: ST.alanlar, ek2: ST.eksen, yz: ST.yazilar, kt: ST.katmanlar }, (k_, v_) => ArrayBuffer.isView(v_) ? Array.from(v_) : v_)); if (PUNDO.length > 15) PUNDO.shift(); $("tUndoP").hidden = false; };
 function pUndo() { const s_ = PUNDO.pop(); if (!s_) return; const o = JSON.parse(s_);
  if(o.boundary){ST.alanlar=o.al;$("sdB_alan").checked=o.scope;$("bzA").value=o.baseScope;
    SECS=[];renderAlanlar();recalcIfReady();save();draw();if(KUB3?.open)kub3Render();
@@ -12496,6 +12596,7 @@ function lineInfo(X, Y) { let best = null, bd = 12; const chk = (P, cl, meta) =>
     popShow(`<b>Kübaj · ${esc(best.ad)}</b>` + (r_ && r_.ortak > 0 ? stP([["Kazı", K.tr(r_.kazi) + " m³"], ["Dolgu", K.tr(r_.dolgu) + " m³"], ["Alan", K.tr(K.area(P)) + " m²"]]) + `<div class="note">Kesin hesap (üçgen kesişimleri)${r_.ortak < K.area(P) * 0.99 ? ` · alanın %${K.tr((1 - r_.ortak / K.area(P)) * 100, 1)}'i modellerin dışında` : ""}</div>` : `<div class="note">Bu alanda iki yüzey birlikte yok.</div>`)); };
   return true; }
 $("tEdit").addEventListener("click", () => window.planEdit && window.planEdit());
+$("planCadEdit").addEventListener("click", () => { if (!window.ACAD_CAD_FLOAT?.planIn) return; window.ACAD_CAD_FLOAT.planIn(); });
 $("tFit").addEventListener("click", fit);
 /* Plan'da hızlı dosya açma: DXF, NCZ, NCN, Excel, GeoJSON/KML — kontrol için tabaka olarak üste gelir, modeli değiştirmez */
 $("tOpen").addEventListener("change", e => {const fs=Array.from(e.target.files);e.target.value="";openPlanDrawings(fs);});
@@ -34957,6 +35058,26 @@ ALIAS.PD='PROJEDENETIM';
 window.CADX = { faces(l, P, T) { KUBNOSYNC = true; try { layer(l); FACES = FACES.filter(f => f.lay !== l); for (let i = 0; i + 2 < T.length; i += 3) { const a = P[T[i]], b = P[T[i + 1]], d = P[T[i + 2]]; FACES.push({ lay: l, p: [[a.e, a.y, a.z], [b.e, b.y, b.z], [d.e, d.y, d.z]] }); } FC = null; IDX = null; KUBSIG.set(l, kubSig(l)); persist(); try { if (!$("v-cad").hidden) draw(); } catch (e) {} } finally { KUBNOSYNC = false; } },
   bagla(l) { KUBSIG.set(l, kubSig(l)); }, egriYenile() { egriEsitle(true); }, repairTerrain: faces => repairTin(faces, tinProtectedEdges()), data: () => ({ ents, lays, faces: typeof FACES !== "undefined" ? FACES : [], doc: CDOC, version: FVER }), addEnts(list, lyc) { if (!list.length) return 0; snap0(); for (const e of list) { layer(e.lay, (lyc || {})[e.lay]); add(e); } IDX = null; persist(); renderLays && renderLays(); draw(); return list.length; } };
 
+/* Plan ↔ CAD köprüsü: kübaj planı ayrı bir CAD sayfasına ("PLAN · …") yüklenir; düzenlenen sayfa plana geri gönderilir. */
+CADX.planLoad=function(pkg){
+  if(!pkg||!Array.isArray(pkg.ents))throw Error('Plan verisi yok.');
+  let i=cadSheets.findIndex(sh=>sh.planLink);
+  if(i>=0){if(i!==cadSheetIndex)cadSheetSwitch(i);}else{cadSheetNew();}
+  const sh=cadSheets[cadSheetIndex];sh.planLink=true;sh.name='PLAN · '+String(pkg.name||'Kübaj').slice(0,40);sh.manualName=true;
+  lays={'0':{c:'#ffffff',on:true}};for(const L of pkg.layers||[])lays[L.name]={c:L.c||'#c9d3dc',on:L.on!==false};
+  ents=pkg.ents.map((e,j)=>({...e,id:j+1}));nid=ents.length+1;FACES=(pkg.faces||[]).slice();cur='0';
+  CDOC={name:sh.name,fmt:'',planLink:true,planMap:pkg.map||{},planSig:pkg.sig||{}};
+  sel.clear();U=[];RD=[];IDX=null;FC=null;DIRTY=false;FVER++;UVER++;sh.planBase={n:ents.length,f:FACES.length,u:UVER};
+  renderLays();cadTabsRender();try{docInfo();}catch(e){}zoomAll();try{persist();}catch(e){}
+  try{window.dispatchEvent(new CustomEvent('acad:cad-changed',{detail:{version:FVER,planLoad:true}}));}catch(e){}
+  return {ents:ents.length,faces:FACES.length};
+};
+CADX.planActive=()=>!!(cadSheets[cadSheetIndex]?.planLink&&CDOC?.planLink);
+CADX.planChanged=()=>{const sh=cadSheets[cadSheetIndex];if(!sh?.planLink)return false;const b=sh.planBase;return !!(!b||b.u!==UVER||b.n!==ents.length||b.f!==FACES.length);};
+CADX.planFit=()=>{try{zoomAll();}catch(e){}};
+CADX.planData=()=>{if(!CADX.planActive())return null;const L={};for(const k in lays)L[k]={c:lays[k].c,on:lays[k].on!==false};return{ents:ents.map(e=>({...e,pts:e.pts?e.pts.map(q=>q.slice()):e.pts})),lays:L,faces:FACES,map:CDOC.planMap||{},sig:CDOC.planSig||{}};};
+CADX.planSent=()=>{const sh=cadSheets[cadSheetIndex];if(sh?.planLink){sh.planBase={n:ents.length,f:FACES.length,u:UVER};}};
+CADX.planSheetOpen=()=>{const i=cadSheets.findIndex(sh=>sh.planLink);if(i<0)return false;if(i!==cadSheetIndex)cadSheetSwitch(i);return true;};
 CADX.openFoundationModel=async function(name,colors,records,groundContext){
   const palette={1:'#e06c55',2:'#f1ce69',3:'#62bd84',4:'#65b8dc',5:'#539fec',7:'#aebac5'};
   const entities=[],faces=[];
@@ -56186,31 +56307,45 @@ body:not(.cadmasa) #cadLayerPanel h2{position:sticky;top:-10px;background:inheri
   #acadCadFloatBar span{flex:1}
   @media (max-width:760px),(pointer:coarse) and (max-width:1000px){
     html body.acad-cadfloat section#v-cad#v-cad{left:0!important;right:0!important;top:0!important;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-width:0!important;min-height:0!important;resize:none!important;border-radius:0!important;padding:0 4px 4px!important}
-    body.acad-cadfloat #acadCadFloatBar{cursor:default;border-radius:0;margin:0 -4px 6px;padding:10px 12px}
+    body.acad-cadfloat #acadCadFloatBar{cursor:default;border-radius:0;margin:0 -4px 6px;padding:10px 12px;flex-wrap:wrap}
+    #acadCadFloatBar span{flex-basis:100%}
     body.acad-cadfloat #acadCadFloatBar button{min-height:38px;padding:6px 12px;font-size:13px}
     #acadCadFloatBtn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:12px 16px;font-size:14px}
   }
   #acadCadFloatBar button{cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:7px;padding:4px 10px;font:600 12px var(--acad-ui-font,system-ui)}`;
   document.head.appendChild(css);
   const btn=document.createElement('button');btn.id='acadCadFloatBtn';btn.type='button';btn.title='Çizim ekranını bu modülün üstünde pencere olarak aç (düzenleme, alan işlemleri, ölçü…)';btn.innerHTML='✏️ CAD araçları';
-  const bar=document.createElement('div');bar.id='acadCadFloatBar';bar.innerHTML='<span>✏️ CAD çizim · modülün üstünde</span><button type="button" data-cf="full" title="Tam CAD ekranına geç">⤢ CAD ekranına geç</button><button type="button" data-cf="close" title="Pencereyi kapat (Esc değil; çizim korunur)">✕ Kapat</button>';
+  const bar=document.createElement('div');bar.id='acadCadFloatBar';bar.innerHTML='<span>✏️ CAD çizim · modülün üstünde<small id="acadCfMsg" style="display:block;font-weight:500;font-size:11px;opacity:.9"></small></span><button type="button" data-cf="plan-in" hidden title="Kübaj planındaki çizimi (tabakalar, eksen, alanlar, yazılar, üçgen modeller) CAD\'de ayrı bir sayfaya al">📥 Planı CAD\'e al</button><button type="button" data-cf="plan-out" hidden title="Bu sayfadaki düzenlemeleri kübaj planına geri gönder (planda Geri al ile dönülebilir)">📤 Plana gönder</button><button type="button" data-cf="full" title="Tam CAD ekranına geç">⤢ CAD ekranına geç</button><button type="button" data-cf="close" title="Pencereyi kapat (Esc değil; çizim korunur)">✕ Kapat</button>';
   function cadSec(){return $('v-cad');}
   function refresh(){try{window.cadShow?.();}catch(e){}try{window.dispatchEvent(new Event('resize'));}catch(e){}}
-  function open(){const v=cadSec();if(!v)return;if(window.ACAD_ENKESIT&&document.getElementById('acadEnkesitBox')&&!document.getElementById('acadEnkesitBox').hidden&&innerWidth<=760){try{document.getElementById('acadEnkesitBox').classList.add('ec-mini');}catch(e){}}if(!bar.isConnected)v.prepend(bar);on=true;document.body.classList.add('acad-cadfloat');v.hidden=false;v.style.display='flex';setTimeout(refresh,30);setTimeout(refresh,250);}
+  function open(){const v=cadSec();if(!v)return;if(window.ACAD_ENKESIT&&document.getElementById('acadEnkesitBox')&&!document.getElementById('acadEnkesitBox').hidden&&innerWidth<=760){try{document.getElementById('acadEnkesitBox').classList.add('ec-mini');}catch(e){}}if(!bar.isConnected)v.prepend(bar);planBtns();on=true;document.body.classList.add('acad-cadfloat');v.hidden=false;v.style.display='flex';setTimeout(refresh,30);setTimeout(refresh,250);}
   function close(){const v=cadSec();on=false;document.body.classList.remove('acad-cadfloat');if(v&&cur!=='cad'){v.hidden=true;}syncBtn();}
   function syncBtn(){btn.hidden=cur==='cad'||!cur||!cadSec();}
   btn.addEventListener('click',open);
-  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cf==='close')close();if(b.dataset.cf==='full'){close();const t=document.querySelector('nav.tabs button[data-tab="cad"]');t?t.click():(location.hash='#cad');}});
+  const msg=(t,bad)=>{const m=$('acadCfMsg');if(m){m.textContent=t||'';m.style.color=bad?'#ffd0c8':'';}};
+  const planHere=()=>{try{return !!window.ACAD_KUB_PLAN?.visible?.()&&!!window.ACAD_PLAN_CAD;}catch(e){return false;}};
+  function planBtns(){const i=bar.querySelector('[data-cf="plan-in"]'),o=bar.querySelector('[data-cf="plan-out"]');if(!i)return;const ph=planHere();i.hidden=!ph;
+    const linked=ph&&!!window.CADX?.planActive?.();o.hidden=!linked;const ch=linked&&window.CADX.planChanged();o.style.background=ch?'#e0a020':'';o.style.color=ch?'#111':'';o.textContent=ch?'📤 Plana gönder •':'📤 Plana gönder';}
+  function planIn(){try{if(window.CADX?.planActive?.()&&window.CADX.planChanged()&&!confirm('CAD\'deki plan sayfasında plana gönderilmemiş değişiklik var. Plan yeniden yüklenirse bu değişiklikler kaybolur. Devam edilsin mi?'))return;
+      if(!on)open();const pkg=window.ACAD_PLAN_CAD.exportPlan();const r=window.CADX.planLoad(pkg);setTimeout(refresh,40);setTimeout(()=>{window.CADX.planFit?.();planBtns();},350);
+      msg('Plan CAD\'e alındı: '+r.ents.toLocaleString('tr-TR')+' nesne'+(r.faces?' · '+r.faces.toLocaleString('tr-TR')+' üçgen':'')+'. Düzenleyip “Plana gönder”e bas.');}
+    catch(e){msg('Plan CAD\'e alınamadı: '+(e.message||e),true);}planBtns();}
+  function planOut(){try{if(!window.CADX?.planActive?.()&&!window.CADX?.planSheetOpen?.())return msg('Önce “Planı CAD\'e al”.',true);
+      const r=window.ACAD_PLAN_CAD.importPlan(window.CADX.planData());window.CADX.planSent();
+      msg('Plana gönderildi: '+r.tabaka+' tabaka'+(r.yeni?' · '+r.yeni+' yeni tabaka':'')+(r.silinen?' · '+r.silinen+' tabaka silindi':'')+(r.eksen?' · eksen güncellendi':'')+(r.alan?' · '+r.alan+' alan':'')+(r.model.length?' · model: '+r.model.join(', '):'')+(r.atlanan?' · '+r.atlanan+' nesne aktarılamadı':'')+'. Planda “Geri al” ile dönülebilir.');}
+    catch(e){msg('Plana gönderilemedi: '+(e.message||e),true);}planBtns();}
+  window.addEventListener('acad:cad-changed',()=>{if(on)planBtns();});
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cf==='plan-in')return planIn();if(b.dataset.cf==='plan-out')return planOut();if(b.dataset.cf==='close'){if(planHere()&&window.CADX?.planActive?.()&&window.CADX.planChanged()&&confirm('Plan sayfasındaki değişiklikler plana gönderilsin mi?'))planOut();}if(b.dataset.cf==='close')close();if(b.dataset.cf==='full'){close();const t=document.querySelector('nav.tabs button[data-tab="cad"]');t?t.click():(location.hash='#cad');}});
   // sürükleme
   bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=760)return;const v=cadSec(),r=v.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);
     const mv=ev=>{const x=Math.max(0,Math.min(innerWidth-120,ev.clientX-dx)),y=Math.max(0,Math.min(innerHeight-60,ev.clientY-dy));v.style.setProperty('--cf-x',x+'px');v.style.setProperty('--cf-r','auto');v.style.setProperty('--cf-y',y+'px');};
     const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);};bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);});
   // pencere boyutu değişince çizim alanı yeniden ölçülür
   try{let tm=0;new ResizeObserver(()=>{if(!on)return;clearTimeout(tm);tm=setTimeout(refresh,60);}).observe(cadSec());}catch(e){}
-  window.addEventListener('acad:tab',e=>{cur=e.detail?.tab||'';if(cur==='cad'){if(on){on=false;document.body.classList.remove('acad-cadfloat');}}else if(on){const v=cadSec();if(v){v.hidden=false;v.style.display='flex';setTimeout(refresh,30);}}syncBtn();});
+  window.addEventListener('acad:tab',e=>{cur=e.detail?.tab||'';setTimeout(planBtns,60);if(cur==='cad'){if(on){on=false;document.body.classList.remove('acad-cadfloat');}}else if(on){const v=cadSec();if(v){v.hidden=false;v.style.display='flex';setTimeout(refresh,30);}}syncBtn();});
   function init(){document.body.appendChild(btn);syncBtn();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-  window.ACAD_CAD_FLOAT={open,close,isOpen:()=>on};
+  window.ACAD_CAD_FLOAT={open,close,isOpen:()=>on,planIn,planOut};
 })();
 </script>
 </body>
