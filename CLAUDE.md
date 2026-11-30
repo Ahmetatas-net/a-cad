@@ -53,6 +53,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   (satır km'lerine köşe eklenir, doğrusal geçiş). `kmStripPts` hem Şerit oluştur hem kmCalculateRaw'da; canlı yenileme `kmLiveSoon`
   yalnız şerit sınırını (axisWidths) günceller, elle seçilen sınıra dokunmaz. KGM KAP/KML/KTB, plan ve evrak üretimi değişmedi
   (KTB tasarımdan `A.ktbYaz` ile). Test: /tmp/acs/t_kam1.py, t_kam2.py (Gerede NCZ, /tmp/kamt).
+- Enkesit "⟂ Araziye bağla" (`ecTieGround`/`ecTieProfile`, NetPro Tip Kesit şev mantığı): etkin yüzey (zemin seçiliyse proje rolü)
+  ucu bir zeminde (yol ya da parsel siyahı, 1 cm) bitmiyorsa: araziyi kesip sarkan kuyruk (≤3 nokta, araziden açılan) kesişimde kesilir,
+  yoksa uçtan dolgu (vars. 1,5/1) / yarma (1/1) şeviyle araziye uzatılır. Uzun proje parçası kesilmez. Bu kesit / tüm kesitler,
+  toplu geri al (`EC.editUndo` batch). Yol 2 TIN kesitlerinde tümüne uygulayınca hacim farkı < 2 m³ (t_tie.py, tie_unit.js).
 - Telefon: plandan seçim yaparken enkesit paneli `ec-picking` ile alta iner (yalnız durum + seçim çubuğu); CAD penceresi
   760 px altı / dokunmatikte tam ekran. Test: /tmp/acs/t_mob.py (390×844).
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
