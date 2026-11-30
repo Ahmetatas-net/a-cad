@@ -48,6 +48,11 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   PLAN_YAZI, PLAN_SIYAH_MODEL / PLAN_KIRMIZI_MODEL (üçgenler FACES). "📤 Plana gönder" `ACAD_PLAN_CAD.importPlan` ile geri yazar
   (önce `psnap`, planda Geri al çalışır); üçgen imzası değişmeyen model aynen kalır. Değişmeden gidiş-dönüş birebir aynı (t_plancad.py).
   `psnap` tipli dizileri (Int32Array tri) düz diziye çevirir; önceden Geri al ek dosya üçgen modellerini bozuyordu.
+- Kamulaştırma (KGM · CAD ve paftalar kipi, "Yol ekseni + genişlik"): güzergâh tasarımı `k.pi` = [Y,X,R,ad] (haritada köşe /
+  TXT "Ad Y X [R]" / tablo), `A.piAlign` ile eksen, kurp tablosu Δ(grad) T L TD–TF; km'ye göre genişlik `k.wtab` → `A.seritVar`
+  (satır km'lerine köşe eklenir, doğrusal geçiş). `kmStripPts` hem Şerit oluştur hem kmCalculateRaw'da; canlı yenileme `kmLiveSoon`
+  yalnız şerit sınırını (axisWidths) günceller, elle seçilen sınıra dokunmaz. KGM KAP/KML/KTB, plan ve evrak üretimi değişmedi
+  (KTB tasarımdan `A.ktbYaz` ile). Test: /tmp/acs/t_kam1.py, t_kam2.py (Gerede NCZ, /tmp/kamt).
 - Telefon: plandan seçim yaparken enkesit paneli `ec-picking` ile alta iner (yalnız durum + seçim çubuğu); CAD penceresi
   760 px altı / dokunmatikte tam ekran. Test: /tmp/acs/t_mob.py (390×844).
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).

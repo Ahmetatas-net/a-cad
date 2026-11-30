@@ -5606,7 +5606,18 @@ window.__DY=window.__DY||function(n){var v=Math.round(n*100)/100;return &#x27;1D
         <p class="note" style="margin:4px 0 0">Eksen dosyada EKSEN tabakasındaysa kendiliğinden bulunur. Eksen varsa parseller kilometreye göre sıralanır, KGM sıra no verilir, girmeyen kısım sağda/solda ayrılır.</p></div>
       <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" id="kmPick">👆 Sınır çizgisine dokun</button><button type="button" id="kmOto">🔎 Dosyada KAMULAŞTIRMA alanını bul</button><button type="button" id="kmNativeBorder" title="NCZ’deki adlandırılmış B/B1 parçaları ile yol ve dere poligonlarının birleşimi">Kaynak parçalardan sınır oluştur</button><button id="kmPreviewBorder" type="button" hidden>Farkları işaretleyerek kontrol planı aç</button><label class="filebtn mini" style="display:inline-block"><input type="file" id="kmSF" accept=".kml,.KML,.kmz,.ncz,.NCZ,.dxf,.DXF,.ncn,.NCN,.txt,.csv,.geojson,.json"><span>📂 Sınır dosyası (KML, NCZ, DXF, NCN)</span></label></div>
       <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Koordinat yapıştır (her satır: Ad Y X)</summary><textarea id="kmST" rows="5" style="width:100%;margin-top:6px;font:13px monospace;padding:8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="KS1 436140.51 4504422.06&#10;KS2 436191.14 4504439.22&#10;…"></textarea><button type="button" id="kmSTb" style="margin-top:6px">Sınırı oluştur</button></details>
-      <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Yol ekseni + genişlik (yol kamulaştırması)</summary><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap;align-items:flex-end"><button type="button" id="kmAxPick">👆 Eksen çizgisine dokun</button><label>Sol (m)<input id="kmSol" inputmode="decimal" placeholder="7.50" style="width:6em"></label><label>Sağ (m)<input id="kmSag" inputmode="decimal" placeholder="7.50" style="width:6em"></label><button type="button" id="kmSerit">Şerit oluştur</button></div><p class="note" style="margin:4px 0 0">Sol/sağ, eksenin çizim yönüne göredir. Şerit sınır olarak alınır.</p></details>
+      <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Yol ekseni + genişlik (yol kamulaştırması)</summary><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap;align-items:flex-end"><button type="button" id="kmAxPick">👆 Eksen çizgisine dokun</button><label>Sol (m)<input id="kmSol" inputmode="decimal" placeholder="7.50" style="width:6em"></label><label>Sağ (m)<input id="kmSag" inputmode="decimal" placeholder="7.50" style="width:6em"></label><button type="button" id="kmSerit">Şerit oluştur</button></div><p class="note" style="margin:4px 0 0">Sol/sağ, eksenin çizim yönüne göredir. Şerit sınır olarak alınır.</p><div class="km-design" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:6px">
+<b style="font-size:.9rem">Güzergâh tasarımı · köşe + kurp</b>
+<div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><button type="button" id="kmPiMap" aria-pressed="false">📍 Haritada köşe koy</button><label class="filebtn mini" style="margin:0"><span>📂 TXT'den köşe yükle</span><input type="file" id="kmPiFile" accept=".txt,.csv,.ncn,.TXT,.CSV,.NCN"></label><button type="button" id="kmPiRev">⇄ Yönü çevir</button><button type="button" id="kmPiClr" class="danger">Tasarımı sil</button></div>
+<p class="note" style="margin:4px 0">TXT satırı: <b>Ad Y X [R]</b>. Köşeye yarıçap (R) yazınca kurp hemen kurulur. Haritada her tık bir köşe; sağ tık / Enter bitirir.</p>
+<div style="overflow:auto;max-height:240px"><table class="tbl" id="kmPiTbl" style="width:100%;font-size:12px"><thead><tr><th>Köşe</th><th>Y</th><th>X</th><th>R (m)</th><th></th></tr></thead><tbody></tbody></table></div>
+<div id="kmPiInfo" class="note" style="margin-top:4px"></div>
+<b style="font-size:.9rem;display:block;margin-top:8px">Km'ye göre genişlik</b>
+<p class="note" style="margin:2px 0 4px">Boş bırakılırsa yukarıdaki sabit Sol/Sağ kullanılır. Satırlar arası genişlik doğrusal değişir; ilk satırdan önce ve sondan sonra sabit kalır.</p>
+<div style="overflow:auto;max-height:220px"><table class="tbl" id="kmWTbl" style="width:100%;font-size:12px"><thead><tr><th>Km</th><th>Sol (m)</th><th>Sağ (m)</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><button type="button" id="kmWAdd">+ Km satırı ekle</button><button type="button" id="kmWClr">Tabloyu temizle</button><span style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="kmLive" checked style="width:auto;margin:0"><label for="kmLive" style="margin:0;display:inline">Değişince sınırı ve hesabı kendiliğinden yenile</label></span></div>
+<div id="kmLiveInfo" class="note" role="status" style="margin-top:4px;font-weight:600"></div>
+</div></details>
       <details style="margin-top:8px"><summary>Eksenden irtifak bandı</summary><div class="row"><label>Sol genişlik (m)<input id="kmBandLeft" inputmode="decimal"></label><label>Sağ genişlik (m)<input id="kmBandRight" inputmode="decimal"></label><button type="button" id="kmBandRun">Bandı hesapla</button><button type="button" id="kmBandExport" disabled>İrtifak cetveli Excel</button></div><div class="note" id="kmBandSummary" role="status"></div></details>
       <div class="note" id="kmSInfo" style="margin-top:8px"></div>
       <div data-kgm class="row"><label>Dışa paralel mesafe (m)<input id="kmOutDistance" type="text" inputmode="decimal" placeholder="Mesafe" style="width:6em"></label><button id="kmOutward" type="button">Seçili sınırdan üret</button></div>
@@ -9877,6 +9888,18 @@ A.serit = (ax, sol, sag) => { const P = ax.filter((p, i) => !i || Math.hypot(p[0
       const mx = n1[0] + n2[0], my = n1[1] + n2[1], ml = Math.hypot(mx, my); if (ml < 1e-9) { out.push([b[0] + n1[0] * d, b[1] + n1[1] * d]); continue; } const cs = (mx * n1[0] + my * n1[1]) / ml, k = Math.min(4, 1 / Math.max(cs, 0.25));
       out.push([b[0] + mx / ml * d * k, b[1] + my / ml * d * k]); } return out; };
   const L = off(+sol || 0), R = off(-(+sag || 0)); return [...L, ...R.reverse()]; };
+/* km'ye göre değişken genişlikli şerit: rows=[[km,sol,sağ]...] (km artan). Satır kilometrelerine köşe eklenir, arada doğrusal geçiş. */
+A.seritVar = (ax, km0, rows) => { let P = ax.filter((p, i) => !i || Math.hypot(p[0] - ax[i - 1][0], p[1] - ax[i - 1][1]) > 1e-6); if (P.length < 2 || !rows.length) return null;
+  const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = S.at(-1);
+  const add = rows.map(r => r[0] - (+km0 || 0)).filter(s => s > 1e-6 && s < L - 1e-6); const Q = [], QS = [];
+  for (let i = 0; i < P.length; i++) { if (i) for (const s of add) if (s > S[i - 1] + 1e-6 && s < S[i] - 1e-6) { const t = (s - S[i - 1]) / (S[i] - S[i - 1]); Q.push([P[i - 1][0] + t * (P[i][0] - P[i - 1][0]), P[i - 1][1] + t * (P[i][1] - P[i - 1][1])]); QS.push(s); } Q.push(P[i]); QS.push(S[i]); }
+  const ord = Q.map((q, i) => i).sort((a, b) => QS[a] - QS[b]); P = ord.map(i => Q[i]); const SS = ord.map(i => QS[i]);
+  const w = (s, j) => { const k = s + (+km0 || 0); if (k <= rows[0][0]) return rows[0][j]; if (k >= rows.at(-1)[0]) return rows.at(-1)[j]; for (let i = 1; i < rows.length; i++) if (k <= rows[i][0]) { const a = rows[i - 1], b = rows[i], t = (k - a[0]) / ((b[0] - a[0]) || 1); return a[j] + t * (b[j] - a[j]); } return rows.at(-1)[j]; };
+  const off = (sign, j) => P.map((b, i) => { const d = sign * w(SS[i], j), a = P[Math.max(0, i - 1)], c = P[Math.min(P.length - 1, i + 1)];
+      const n1 = i > 0 ? (() => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; })() : null, n2 = i < P.length - 1 ? (() => { const l = Math.hypot(c[0] - b[0], c[1] - b[1]); return [-(c[1] - b[1]) / l, (c[0] - b[0]) / l]; })() : null;
+      if (!n1) return [b[0] + n2[0] * d, b[1] + n2[1] * d]; if (!n2) return [b[0] + n1[0] * d, b[1] + n1[1] * d];
+      const mx = n1[0] + n2[0], my = n1[1] + n2[1], ml = Math.hypot(mx, my); if (ml < 1e-9) return [b[0] + n1[0] * d, b[1] + n1[1] * d]; const cs = (mx * n1[0] + my * n1[1]) / ml, k = Math.min(4, 1 / Math.max(cs, 0.25)); return [b[0] + mx / ml * d * k, b[1] + my / ml * d * k]; });
+  const Lf = off(1, 1), Rt = off(-1, 2); return [...Lf, ...Rt.reverse()]; };
 /* kamulaştırma planı paftası. D: { sinir:{pts}, parseller:[{ada,no,alan,cins,malik,parts:[{ad,pts,in}]}], cevre:[[p,q]...], komsuNo:[{p,s}], yazilar:[{p,s}], noktalar:[{n,p}], harici, olcek }, P: antet */
 A.kamPlan = (D, P) => { const SR = D.sinir.rings || [D.sinir.pts]; const all = [...SR.flat(), ...D.parseller.flatMap(r => r.pts)]; const bb = A.bbox(all); const ex = Math.max(bb[2] - bb[0], bb[3] - bb[1]) * 0.04; const B = [bb[0] - ex, bb[1] - ex, bb[2] + ex, bb[3] + ex];
   const OL = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 25000]; const tabW = 250, sag = 80, kenar = 10; /* sağda cetvel ve antet sütunu */
@@ -21124,10 +21147,8 @@ function kmParselAday(S_, parents) { const sb = A.bbox(S_);
   return L.filter((o, i) => !L.some((q, j) => j !== i && q.a > o.a * 1.02 && A.inPoly(q.pts, lab[i][0], lab[i][1]))); } /* başka parselin içinde kalan: bina vb. */
 function kmCalculateRaw() { const k = KM(); if (!FD) return kmMsg("Önce köy/ada parsel dosyasını yükle (yukarıdaki Parsel bölümü).", true); if (!k.sinir) return kmMsg("Önce kamulaştırma sınırını belirle.", true);
   if(k.sinir.axisWidths){
-    const ax=kmAxis(),left=K.num(k.sol),right=K.num(k.sag);
-    if(!ax||![left,right].every(v=>Number.isFinite(v)&&v>=0)||left+right<=0)throw Error("Geçerli eksen ve şerit genişlikleri gerekli.");
-    const pts=A.serit(ax.pts,left,right);if(!pts)throw Error("Güncel eksenden şerit oluşturulamadı.");
-    k.sinir={pts,rings:null,names:pts.map(p=>nameOf(p,.02)||""),src:"eksen şeridi: sol "+left+" m, sağ "+right+" m",axisWidths:true};
+    const st=kmStripPts(),pts=A.clean(st.pts,0.002,true);
+    k.sinir={pts,rings:null,names:pts.map(p=>nameOf(p,.02)||""),src:st.src,axisWidths:true};
   }
   const t0 = performance.now(); const RS = kmR(k), SN = RS.length > 1 ? RS : k.sinir.pts; const parents = kmNativeParcels(); const C = []; { const seen = new Set(); for (const r of RS) for (const o of kmParselAday(r, parents)) if (!seen.has(o.v)) { seen.add(o.v); C.push(o); } }
   if(parents){
@@ -21432,7 +21453,7 @@ $('kmAcceptGeometry').onclick=()=>{
   const k=KM();if(!k.sinir)return;
   k.approvedBoundary=kmBoundaryStamp(k);save();kmRender();
 };
-function kmRender() { kmRevRender();if(kmBandResult&&!kmBandCurrent())kmBandClear();kmCksRender(); const k = KM(); const box = $("kmTab"); if (!box) return; $("kmChecks").replaceChildren();const kgm = kmKgm(); document.querySelectorAll("[data-kgm]").forEach(el => el.hidden = !kgm); document.querySelectorAll("[data-kgm0]").forEach(el => el.hidden = kgm); if ($("kmFmt")) $("kmFmt").value = kgm ? "kgm" : "genel";
+function kmRender() { try { kmDesignRender(); } catch (e) {} kmRevRender();if(kmBandResult&&!kmBandCurrent())kmBandClear();kmCksRender(); const k = KM(); const box = $("kmTab"); if (!box) return; $("kmChecks").replaceChildren();const kgm = kmKgm(); document.querySelectorAll("[data-kgm]").forEach(el => el.hidden = !kgm); document.querySelectorAll("[data-kgm0]").forEach(el => el.hidden = kgm); if ($("kmFmt")) $("kmFmt").value = kgm ? "kgm" : "genel";
   $("kmSInfo").innerHTML = k.sinir ? `<span class="pill ok">Sınır</span> ${kmR(k).length > 1 ? kmR(k).length + " parça · " : ""}${kmR(k).reduce((t, r) => t + r.length, 0)} köşe · <b>${tra(kmSA(k))} m²</b>${k.sinir.src ? " · " + esc(k.sinir.src) : ""}` : `<span class="pill">Sınır yok</span> Haritada sınır çizgisine dokun, sınır dosyası seç ya da koordinat yapıştır.`;
   if(kgm){
     kmAnnexRender(k);
@@ -21464,9 +21485,9 @@ function kmDraw(D) { if(kmBandCurrent()){cx.save();path(kmBandResult.band,true);
       cx.textAlign = "center"; for (const r of k.list) { for (const q of r.parts) { if (r.parts.length < 2) continue; const c = A.label(q.pts); if (Math.sqrt(A.area(q.pts)) * V.s < 18) continue; cx.fillStyle = "#222"; cx.font = `700 ${11 * D}px Arial`; cx.fillText(q.ad, X(c[0]), Y(c[1]) + 13 * D); } if (kmKgm() && r.sira && V.s > 0.25) { const gi = r.parts.filter(q => q.in).sort((x, y) => A.area(y.pts) - A.area(x.pts))[0]; if (gi) { const c = A.label(gi.pts); cx.fillStyle = "#b0007a"; cx.font = `700 ${10 * D}px Arial`; cx.fillText("(" + r.sira + ")", X(c[0]), Y(c[1]) - 4 * D); } } }
       if (LBL && V.s > 0.4) { cx.font = `${10 * D}px Arial`; cx.fillStyle = "#0a3d91"; cx.textAlign = "left"; for (const q of k.yeni || []) { cx.beginPath(); cx.arc(X(q.p[0]), Y(q.p[1]), 3 * D, 0, 7); cx.fill(); cx.fillText(q.n, X(q.p[0]) + 4 * D, Y(q.p[1]) - 4 * D); } } }
     for (const sr of kmR(k)) { path(sr, true); cx.strokeStyle = "#000"; cx.lineWidth = 3 * D; cx.stroke(); cx.strokeStyle = "#ff00aa"; cx.lineWidth = 1.2 * D; cx.setLineDash([8 * D, 5 * D]); cx.stroke(); cx.setLineDash([]); } }
-  const ax_ = kmKgm() ? kmAxis() : (k.ax && k.ax.length > 1 ? { pts: k.ax } : null); if (ax_) { path(ax_.pts); cx.strokeStyle = "#e07000"; cx.lineWidth = 2.5 * D; cx.setLineDash([12 * D, 4 * D, 2 * D, 4 * D]); cx.stroke(); cx.setLineDash([]); } }
+  const ax_ = kmKgm() ? kmAxis() : (k.ax && k.ax.length > 1 ? { pts: k.ax } : null); if (ax_) { path(ax_.pts); cx.strokeStyle = "#e07000"; cx.lineWidth = 2.5 * D; cx.setLineDash([12 * D, 4 * D, 2 * D, 4 * D]); cx.stroke(); cx.setLineDash([]); } kmPiDraw(D); }
 /* haritada dokunma: sınır çizgisine (kapalı alan) ya da eksen çizgisine */
-function kmTap(e) { if (!KMODE || !FD) return false; const sx = e.offsetX, sy = e.offsetY;
+function kmTap(e) { if (KMODE === "pi") return kmPiTap(e); if (!KMODE || !FD) return false; const sx = e.offsetX, sy = e.offsetY;
   if(KMODE==='sinir'){
    const hits=[];
    for(const o of [...FD.polys,...FD.lines]){const pts=o.pts;let best=Infinity;
@@ -21549,18 +21570,95 @@ $("kmSF").addEventListener("change", async e => { const f = e.target.files[0]; i
     if (!best) { /* açık çizgiler (KGM KAMU_SINIR): sağ/sol çizgiler birleştirilip kapatılır */ const L_ = [...(R.lines || []), ...(R.polys || []).filter(p => !p.closed)]; const kl = L_.filter(o => /KAMU|KAMULA|[İI]ST[İI]MLAK|SINIR/i.test(o.lay || "")); const RR = A.rings((kl.length ? kl : L_).map(o => o.pts)); if (RR.length) { kmSetSinir(RR[0], f.name + " (açık çizgiler birleştirildi)", RR); e.target.value = ""; return; } }
     if (!best && (R.points || []).length >= 3) best = { pts: R.points.map(q => [q.e, q.y]) }; if (!best) throw new Error("dosyada kapalı alan yok"); kmSetSinir(best.pts, f.name); } catch (er) { kmMsg("Sınır dosyası okunamadı: " + er.message, true); } e.target.value = ""; });
 $("kmSTb").addEventListener("click", () => { const P = K.parsePoints($("kmST").value).pts; if (P.length < 3) return kmMsg("En az 3 nokta yaz: her satır Ad Y X (ya da Y X).", true); kmSetSinir(P.map(q => [q.e, q.y]), "yapıştırılan koordinatlar"); });
-$("kmSerit").addEventListener("click", () => { const k = KM(); k.sol = $("kmSol").value; k.sag = $("kmSag").value; if (!k.ax) return kmMsg("Önce eksen çizgisine dokunarak ekseni seç.", true); const sl = parseFloat(String(k.sol).replace(",", ".")), sg = parseFloat(String(k.sag).replace(",", ".")); if (!(sl >= 0) || !(sg >= 0) || sl + sg <= 0) return kmMsg("Sol ve sağ genişliği metre olarak yaz (örn. 7,5 ve 7,5).", true);
-  const P = A.serit(k.ax, sl, sg); if (!P) return kmMsg("Eksen en az iki noktalı olmalı.", true); if(kmSetSinir(P, `eksen şeridi: sol ${sl} m, sağ ${sg} m`,null,null,null,[],true)!==false&&!k.revision&&FD){kmHesapla();kmPrev();} });
+$("kmSerit").addEventListener("click", () => { const k = KM(); k.sol = $("kmSol").value; k.sag = $("kmSag").value; if (!k.ax) return kmMsg("Önce eksen çizgisine dokunarak ekseni seç.", true);
+  if (kmWRows(k).length) { let st; try { st = kmStripPts(); } catch (e) { return kmMsg(e.message, true); } if (kmSetSinir(st.pts, st.src, null, null, null, [], true) !== false && !k.revision && FD) { kmHesapla(); kmPrev(); } kmLiveSummary(); return; } const sl = parseFloat(String(k.sol).replace(",", ".")), sg = parseFloat(String(k.sag).replace(",", ".")); if (!(sl >= 0) || !(sg >= 0) || sl + sg <= 0) return kmMsg("Sol ve sağ genişliği metre olarak yaz (örn. 7,5 ve 7,5).", true);
+  const P = A.serit(k.ax, sl, sg); if (!P) return kmMsg("Eksen en az iki noktalı olmalı.", true); if(kmSetSinir(P, `eksen şeridi: sol ${sl} m, sağ ${sg} m`,null,null,null,[],true)!==false&&!k.revision&&FD){kmHesapla();kmPrev();} kmLiveSummary(); });
+/* ===== Güzergâh tasarımı (köşe + kurp), km'ye göre genişlik ve canlı yenileme =====
+   Yalnız girişi değiştirir: eksen (k.ax, k.pi) ve şerit sınırı (k.sinir, axisWidths). Hesap, KGM dosyaları, plan ve evrak
+   mevcut fonksiyonlarla (kmHesapla, kmPrev, kmKgmFiles…) aynen üretilir. */
+function kmKmParse(v){const t=String(v??"").trim().replace(/\s/g,"");if(!t)return NaN;const m=/^(-?\d+)\+(\d+(?:[.,]\d+)?)$/.exec(t);if(m)return (+m[1])*1000+Math.sign(+m[1]||1)*parseFloat(m[2].replace(",","."));return parseFloat(t.replace(",","."));}
+function kmWRows(k){return (k.wtab||[]).map(r=>[kmKmParse(r[0]),K.num(r[1]),K.num(r[2])]).filter(r=>r.every(Number.isFinite)&&r[1]>=0&&r[2]>=0).sort((a,b)=>a[0]-b[0]);}
+function kmStripPts(){const k=KM(),ax=kmAxis();if(!ax)throw Error("Önce yol eksenini seçin veya tasarlayın.");
+  const rows=kmWRows(k);
+  if(rows.length){const pts=A.seritVar(ax.pts,ax.km0,rows);if(!pts)throw Error("Değişken genişlikli şerit oluşturulamadı.");
+    return {pts,src:"eksen şeridi: km'ye göre genişlik ("+rows.length+" satır)"};}
+  const left=K.num(k.sol),right=K.num(k.sag);
+  if(![left,right].every(v=>Number.isFinite(v)&&v>=0)||left+right<=0)throw Error("Sol ve sağ genişliği metre olarak yazın veya km tablosunu doldurun.");
+  const pts=A.serit(ax.pts,left,right);if(!pts)throw Error("Güncel eksenden şerit oluşturulamadı.");return {pts,src:"eksen şeridi: sol "+left+" m, sağ "+right+" m"};}
+function kmPiCurves(pi,km0){const out=[];let s=+km0||0,prevT=0;const errs=[];
+  for(let i=0;i<pi.length;i++){const b=pi[i];if(i===0){out.push({i,s0:s});continue;}
+    const a=pi[i-1],lab=Math.hypot(b[0]-a[0],b[1]-a[1]);let T=0,L=0,dl=0,R=+b[2]||0;
+    if(i+1<pi.length&&R>0){const c=pi[i+1],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]];dl=Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]);T=R*Math.tan(Math.abs(dl)/2);L=R*Math.abs(dl);
+      if(prevT+T>lab+.025)errs.push((b[3]||"S"+i)+": teğet boyu ("+tru(T)+" m) önceki köşeye sığmıyor; yarıçapı küçültün.");
+      if(T>Math.hypot(...v)+.025)errs.push((b[3]||"S"+i)+": teğet boyu sonraki köşeye sığmıyor; yarıçapı küçültün.");}
+    else if(i+1<pi.length){const c=pi[i+1],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]];dl=Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]);}
+    const td=s+lab-prevT-T;out.push({i,R,dl,T,L,td,tf:td+L});s=td+L;prevT=T;}
+  return {rows:out,end:s,errs};}
+function kmPiName(k){const used=new Set((k.pi||[]).map(p=>p[3]));let n=1;while(used.has("S"+n))n++;return "S"+n;}
+function kmPiNames(k){const n=k.pi.length;k.pi.forEach((p,i)=>{if(!p[3]||/^(PB|PS|S\d+)$/.test(p[3]))p[3]=i===0?"PB":i===n-1?"PS":"S"+i;});}
+function kmPiApply(quiet){const k=KM();kmPiNames(k);
+  if(!k.pi||k.pi.length<2){kmDesignRender();if(!quiet)kmMsg("Güzergâh için en az iki köşe gerekli.");return false;}
+  const c=kmPiCurves(k.pi,kmKmParse(k.km0)||0);
+  if(c.errs.length){kmDesignRender(c);kmMsg(c.errs[0],true);return false;}
+  const ax=A.piAlign(k.pi);if(!ax){kmMsg("Güzergâh oluşturulamadı.",true);return false;}
+  if(!String(k.km0??"").trim())k.km0="0";
+  k.ax=ax;k.ktbText=null;k.axSrc="Tasarım · "+k.pi.length+" köşe";KAXC=null;save();kmDesignRender(c);drawA();
+  try{kmRender();}catch(e){}
+  kmLiveSoon();return true;}
+let kmLiveT=0;
+function kmLiveSoon(ms=250){clearTimeout(kmLiveT);kmLiveT=setTimeout(kmLiveRun,ms);}
+function kmLiveRun(){const k=KM(),info=$("kmLiveInfo");if(!$("kmLive")?.checked)return;
+  if(k.sinir&&!k.sinir.axisWidths){if(info)info.textContent="Sınır elle/dosyadan seçilmiş; şerit kendiliğinden değiştirilmedi. Şeritle çalışmak için “Şerit oluştur”a basın.";return;}
+  if(!kmAxis()){if(info)info.textContent="";return;}
+  let st;try{st=kmStripPts();}catch(e){if(info)info.textContent=e.message;return;}
+  const t0=performance.now();
+  if(kmSetSinir(st.pts,st.src,null,null,null,[],true)===false)return;
+  if(FD&&!k.list.length){try{kmHesapla();kmPrev();}catch(e){kmMsg("Hesap yapılamadı: "+e.message,true);}}
+  kmLiveSummary(performance.now()-t0);}
+function kmLiveSummary(ms){const k=KM(),info=$("kmLiveInfo");if(!info)return;
+  if(!k.list.length){info.textContent=k.sinir?("Sınır "+tra(kmSA(k))+" m²"+(FD?"":" · parsel dosyası yüklenince hesap yapılır")):"";return;}
+  let a=0;for(const r of k.list)for(const q of r.parts)if(q.in)a+=A.area(q.pts);
+  info.textContent=k.list.length+" parsel · kamulaştırma "+tra(a)+" m²"+(ms!=null?" · "+Math.round(ms)+" ms":"")+" · plan, cetvel ve parsel evrakı bu sonuçla üretilir";}
+function kmDesignRender(c){const k=KM(),tb=$("kmPiTbl")?.tBodies[0];if(!tb)return;const pi=k.pi||[];
+  tb.innerHTML=pi.map((p,i)=>`<tr><td><input data-pi="${i}" data-f="3" value="${esc(p[3]||"")}" style="width:4.5em"></td><td><input data-pi="${i}" data-f="0" value="${p[0].toFixed(3)}" inputmode="decimal" style="width:8.5em"></td><td><input data-pi="${i}" data-f="1" value="${p[1].toFixed(3)}" inputmode="decimal" style="width:8.5em"></td><td>${i&&i<pi.length-1?`<input data-pi="${i}" data-f="2" value="${+p[2]?p[2]:""}" inputmode="decimal" placeholder="0" style="width:5em">`:"—"}</td><td><button type="button" data-pidel="${i}" title="Köşeyi sil">✕</button></td></tr>`).join("");
+  tb.querySelectorAll("input[data-pi]").forEach(el=>el.addEventListener("change",()=>{const i=+el.dataset.pi,f=+el.dataset.f;if(f===3)k.pi[i][3]=el.value.trim();else{const v=K.num(el.value);if(!Number.isFinite(v)||(f===2&&v<0)){kmMsg("Geçerli bir sayı yazın.",true);el.value=f===2?(k.pi[i][2]||""):k.pi[i][f].toFixed(3);return;}k.pi[i][f]=v;}kmPiApply();}));
+  tb.querySelectorAll("[data-pidel]").forEach(el=>el.onclick=()=>{k.pi.splice(+el.dataset.pidel,1);kmPiApply();});
+  const inf=$("kmPiInfo");if(inf){c=c||(pi.length>=2?kmPiCurves(pi,kmKmParse(k.km0)||0):null);
+    if(!c)inf.innerHTML="";else{const g=r=>(Math.abs(r)*200/Math.PI).toFixed(4);
+      inf.innerHTML=(c.errs.length?`<div class="pill bad">${esc(c.errs[0])}</div>`:"")+'<table class="tbl" style="width:100%;font-size:11.5px;margin-top:4px"><thead><tr><th>Köşe</th><th>Δ (grad)</th><th>R</th><th>T</th><th>L</th><th>Km TD – TF</th></tr></thead><tbody>'+
+      c.rows.filter(r=>r.i>0&&r.i<pi.length-1).map(r=>`<tr><td>${esc(pi[r.i][3]||"")}</td><td>${r.dl>0?"↺":"↻"} ${g(r.dl)}</td><td>${r.R?tru(r.R):"—"}</td><td>${r.R?tru(r.T):"—"}</td><td>${r.R?tru(r.L):"—"}</td><td>${A.kmTxt(r.td)}${r.R?" – "+A.kmTxt(r.tf):""}</td></tr>`).join("")+
+      `</tbody></table><div style="margin-top:3px">Eksen boyu <b>${tru(c.end-(kmKmParse(k.km0)||0))} m</b> · km ${A.kmTxt(kmKmParse(k.km0)||0)} – ${A.kmTxt(c.end)}</div>`;}}
+  const wb=$("kmWTbl")?.tBodies[0];if(wb){const W=k.wtab||[];wb.innerHTML=W.map((r,i)=>`<tr><td><input data-w="${i}" data-f="0" value="${esc(String(r[0]??""))}" placeholder="0+000" style="width:7em"></td><td><input data-w="${i}" data-f="1" value="${esc(String(r[1]??""))}" inputmode="decimal" style="width:5em"></td><td><input data-w="${i}" data-f="2" value="${esc(String(r[2]??""))}" inputmode="decimal" style="width:5em"></td><td><button type="button" data-wdel="${i}">✕</button></td></tr>`).join("");
+    wb.querySelectorAll("input[data-w]").forEach(el=>el.addEventListener("change",()=>{const i=+el.dataset.w,f=+el.dataset.f,v=el.value.trim();if(f===0?!Number.isFinite(kmKmParse(v)):!(K.num(v)>=0)){kmMsg(f===0?"Km'yi 0+226 ya da 226 gibi yazın.":"Genişlik 0 veya daha büyük olmalı.",true);return;}k.wtab[i][f]=v;save();kmLiveSoon();}));
+    wb.querySelectorAll("[data-wdel]").forEach(el=>el.onclick=()=>{k.wtab.splice(+el.dataset.wdel,1);save();kmDesignRender();kmLiveSoon();});}
+  const mp=$("kmPiMap");if(mp){const on=KMODE==="pi";mp.classList.toggle("on",on);mp.setAttribute("aria-pressed",String(on));mp.textContent=on?"✓ Köşe koymayı bitir":"📍 Haritada köşe koy";}
+  kmLiveSummary();}
+$("kmPiMap").addEventListener("click",()=>{const k=KM();if(KMODE==="pi"){KMODE=null;kmDesignRender();kmPiApply(true);return;}KMODE="pi";k.pi=k.pi||[];kmDesignRender();kmMsg("Haritada güzergâh köşelerine sırayla tıklayın (başlangıç → bitiş). Bitirince düğmeye tekrar basın veya Enter.");});
+$("kmPiFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const t=new TextDecoder(/\.ncn$/i.test(f.name)?"windows-1254":"utf-8").decode(await f.arrayBuffer());const pi=[];
+  for(const raw of t.split(/\r?\n/)){const l=raw.trim();if(!l||/^[#;$]/.test(l))continue;const w=l.split(/[\s;,\t]+/).filter(Boolean);let i=0,name="";if(!Number.isFinite(K.num(w[0]))||w.length>=4&&w.length<=5&&!/[.,]/.test(w[0])){name=w[0];i=1;}const y=K.num(w[i]),x=K.num(w[i+1]),r=K.num(w[i+2]);if(Number.isFinite(y)&&Number.isFinite(x))pi.push([y,x,Number.isFinite(r)&&r>0&&r<1e5?r:0,name]);}
+  if(pi.length<2)throw Error("En az iki köşe satırı bulunamadı (Ad Y X [R]).");
+  const k=KM();k.pi=pi;if(kmPiApply()){kmFit(k.ax);kmMsg(f.name+": "+pi.length+" köşe alındı, eksen kuruldu.");}}catch(er){kmMsg("Köşe dosyası okunamadı: "+er.message,true);}});
+$("kmPiRev").addEventListener("click",()=>{const k=KM();if(k.pi?.length>=2){k.pi.reverse();k.pi.forEach(p=>{if(/^(PB|PS|S\d+)$/.test(p[3]||""))p[3]="";});kmPiApply();}else if(k.ax?.length>=2){k.ax=k.ax.slice().reverse();KAXC=null;save();drawA();kmRender();kmLiveSoon();}else kmMsg("Çevrilecek eksen yok.",true);});
+$("kmPiClr").addEventListener("click",()=>{const k=KM();if(!k.pi?.length)return;k.pi=null;if(/^Tasarım/.test(k.axSrc||"")){k.ax=null;k.axSrc="";KAXC=null;}save();if(KMODE==="pi")KMODE=null;kmDesignRender();drawA();kmRender();kmMsg("Güzergâh tasarımı silindi.");});
+$("kmWAdd").addEventListener("click",()=>{const k=KM(),ax=kmAxis();k.wtab=k.wtab||[];const last=k.wtab.at(-1),s=last?kmKmParse(last[0])+20:(ax?ax.km0:0);k.wtab.push([A.kmTxt(s),last?last[1]:(k.sol||"10"),last?last[2]:(k.sag||"10")]);save();kmDesignRender();kmLiveSoon();});
+$("kmWClr").addEventListener("click",()=>{const k=KM();k.wtab=[];save();kmDesignRender();kmLiveSoon();});
+$("kmLive").addEventListener("change",()=>{if($("kmLive").checked)kmLiveSoon(0);});
+function kmPiTap(e){const k=KM();k.pi=k.pi||[];const p=[WX(e.offsetX),WY(e.offsetY),0,""];
+  const last=k.pi.at(-1);if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])<0.01)return true;k.pi.push(p);kmPiNames(k);
+  if(k.pi.length>=2)kmPiApply(true);else{kmDesignRender();drawA();}kmMsg(k.pi.length+". köşe kondu"+(k.pi.length>=2?" · eksen "+tru(A.ekLen(k.ax||[]))+" m":"")+". Devam edin; bitince Enter veya düğme.");return true;}
+addEventListener("keydown",e=>{if(KMODE==="pi"&&(e.key==="Enter"||e.key==="Escape")&&MOD==="kam"){e.preventDefault();$("kmPiMap").click();}});
+function kmPiDraw(D){const k=KM();if(!k.pi?.length)return;cx.save();cx.setLineDash([4*D,4*D]);cx.strokeStyle="#7a3db8";cx.lineWidth=1*D;path(k.pi.map(p=>[p[0],p[1]]));cx.stroke();cx.setLineDash([]);
+  cx.font=`700 ${11*D}px Arial`;cx.textAlign="left";for(const p of k.pi){cx.beginPath();cx.arc(X(p[0]),Y(p[1]),4*D,0,7);cx.fillStyle="#fff";cx.fill();cx.strokeStyle="#7a3db8";cx.lineWidth=2*D;cx.stroke();cx.fillStyle="#5a1f9a";cx.fillText((p[3]||"")+(+p[2]?" R"+p[2]:""),X(p[0])+6*D,Y(p[1])-6*D);}cx.restore();}
 $("kmGo").addEventListener("click", () => { kmMsg("Hesaplanıyor…"); setTimeout(() => { try { kmHesapla(); kmPrev(); } catch (e) { if(kmKgm()&&kamLoadedFile&&KM().sinir&&/birden fazla ana geometri|Mükerrer parsel/.test(e.message)){document.dispatchEvent(new CustomEvent('kam:calculate',{detail:{file:kamLoadedFile,rings:kmR(KM())}}));}else kmMsg("Hesap yapılamadı: " + e.message, true); } }, 10); });
 $("kmClr").addEventListener("click", () => { const k = KM(); k.sinir = null;k.revision=null;k.revisionHistory=[];k.ax=null;k.ktbText=null;k.pi=null;k.axSrc="";k.list=[]; k.yeni = []; k.harici = 0; k.hariciP = []; save(); kmRender(); kmPrev(); drawA(); kmMsg("Sınır ve sonuç temizlendi."); });
 $("kmFmt").addEventListener("change", () => { KM().fmt = $("kmFmt").value; save(); kmRender(); if (KM().list.length) { try{kmHesapla();kmPrev();}catch(e){kmMsg(e.message,true);} } });
-[["kmS0", "s0"], ["kmMinK", "minK"], ["kmKm0", "km0"]].forEach(([id, f]) => $(id).addEventListener("change", () => { KM()[f] = $(id).value.trim(); save(); kmRender(); if (KM().list.length) { kmHesapla(); kmPrev(); } }));
+[["kmS0", "s0"], ["kmMinK", "minK"], ["kmKm0", "km0"]].forEach(([id, f]) => $(id).addEventListener("change", () => { KM()[f] = $(id).value.trim(); save(); if (f === "km0") { KAXC = null; if (KM().wtab?.length && KM().sinir?.axisWidths) kmLiveSoon(); } kmRender(); if (KM().list.length) { kmHesapla(); kmPrev(); } }));
 $("kmAxPick2").addEventListener("click", () => $("kmAxPick").click());
 $("kmAxClr").addEventListener("click", () => { const k = KM(); k.ax = null;k.axSrc="";k.pi=null;k.ktbText=null;if(k.sinir?.axisWidths){k.sinir=null;k.list=[];k.yeni=[];k.harici=0;k.hariciL=[];k.hariciP=[];} save();kmRender();drawA();if(k.list.length)kmHesapla();kmPrev(); });
 $("kmAxF").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; const k = KM(); try { if (/\.ktb$/i.test(f.name) || /\.txt$/i.test(f.name)) { const t = new TextDecoder("windows-1254").decode(await f.arrayBuffer()); const o = A.ktbParse(t); const axis=A.ktbAxis(o); k.ax=axis.pts;k.pi=o.pi.length?o.pi:null;k.axSrc=f.name+" ("+axis.description+")";k.ktbText=t;k.km0=String(axis.km0); }
     else { const R = await readAny(f); let best = null, bl = 0; const L_ = [...(R.polys || []), ...(R.lines || [])]; const ex = L_.filter(o => /EKSEN|AKS|AXIS|CNTR|CENTER|ALIGN/i.test(o.lay || "")); for (const o of (ex.length ? ex : L_)) { const P = o.pts.map(p => [p[0], p[1]]), l = A.ekLen(P); if (l > bl) { bl = l; best = { P, lay: o.lay }; } } if (!best) throw new Error("dosyada çizgi yok"); k.ax = best.P; k.pi = null;k.ktbText=null; k.axSrc = f.name + (best.lay ? " · " + best.lay : ""); }
     save(); kmRender(); drawA(); kmMsg(`Eksen alındı: ${k.axSrc}.`); if (k.list.length) { kmHesapla(); kmPrev(); } } catch (er) { kmMsg("Eksen dosyası okunamadı: " + er.message, true); } e.target.value = ""; });
-[["kmOn", "on"], ["kmN0", "n0"], ["kmSol", "sol"], ["kmSag", "sag"], ["kmAmac", "amac"]].forEach(([id, f]) => $(id).addEventListener("change", () => { KM()[f] = $(id).value.trim(); save();if((f==="sol"||f==="sag")&&KM().sinir?.axisWidths){try{kmHesapla();kmPrev();}catch(e){kmMsg(e.message,true);}} }));
+[["kmOn", "on"], ["kmN0", "n0"], ["kmSol", "sol"], ["kmSag", "sag"], ["kmAmac", "amac"]].forEach(([id, f]) => $(id).addEventListener("change", () => { KM()[f] = $(id).value.trim(); save();if((f==="sol"||f==="sag")&&KM().sinir?.axisWidths){try{kmHesapla();kmPrev();kmLiveSummary();}catch(e){kmMsg(e.message,true);}} }));
 [["kmKag", "kagit"], ["kmOl", "olcek"]].forEach(([id, f]) => $(id).addEventListener("change", () => { KM()[f] = $(id).value; save(); kmPrev(); })); $("kmDur").addEventListener("change", () => { KM().durum = $("kmDur").checked; save(); });
 $("kmPlanRoute").onclick=()=>{if(kmKgm())document.dispatchEvent(new Event('kam:original-plan'));else $('kmPdf').click();};
 $("kmPdf").addEventListener("click", async () => { if (!kmNeed()) return; kmMsg("Kamulaştırma planı hazırlanıyor…"); await new Promise(r => setTimeout(r, 0)); try { const pl = kmPlanSheet(); await saveFile(kfn("PLANI.pdf"), await O.pdf([kmPaint(pl.G, pl.W, pl.H)]), $("kmMsg")); } catch (e) { kmMsg("PDF oluşturulamadı: " + e.message, true); } });
