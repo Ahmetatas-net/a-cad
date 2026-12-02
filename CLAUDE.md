@@ -53,10 +53,17 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   (satır km'lerine köşe eklenir, doğrusal geçiş). `kmStripPts` hem Şerit oluştur hem kmCalculateRaw'da; canlı yenileme `kmLiveSoon`
   yalnız şerit sınırını (axisWidths) günceller, elle seçilen sınıra dokunmaz. KGM KAP/KML/KTB, plan ve evrak üretimi değişmedi
   (KTB tasarımdan `A.ktbYaz` ile). Test: /tmp/acs/t_kam1.py, t_kam2.py (Gerede NCZ, /tmp/kamt).
-- Enkesit "⟂ Araziye bağla" (`ecTieGround`/`ecTieProfile`, NetPro Tip Kesit şev mantığı): etkin yüzey (zemin seçiliyse proje rolü)
-  ucu bir zeminde (yol ya da parsel siyahı, 1 cm) bitmiyorsa: araziyi kesip sarkan kuyruk (≤3 nokta, araziden açılan) kesişimde kesilir,
-  yoksa uçtan dolgu (vars. 1,5/1) / yarma (1/1) şeviyle araziye uzatılır. Uzun proje parçası kesilmez. Bu kesit / tüm kesitler,
-  toplu geri al (`EC.editUndo` batch). Yol 2 TIN kesitlerinde tümüne uygulayınca hacim farkı < 2 m³ (t_tie.py, tie_unit.js).
+- Enkesit "⟂ Araziye bağla" (`ecTieGround`/`ecTieProfile`, 02.12.2026 kullanıcı krokisine göre): proje imalatın gövdesinden
+  (yolda eksen, parselde kendi genişliğinin ortası) dışa izlenir; araziyle İLK ŞEVLE BULUŞTUĞU yerde (yaklaşan proje eğimi ≥ 1/4;
+  platform geçişleri kesilmez) kesilir, kuyruk uzunluğu ne olursa olsun atılır. Komşu imalat seçiliyse (yolda parsel kırmızısı,
+  parselde yol kırmızısı) kuyruk yalnız komşunun bulunduğu yerde atılır: komşu kuyruğun ucunu kapsıyorsa kesişimde, içeriden başlıyorsa
+  komşunun başladığı yerde; komşu çizilmemişse (ör. yol kırmızısı çizilmemiş kesitlerde parsel kırmızısı yolun dolgusunu taşır) kesilmez.
+  Şev buluşması yoksa eski kural (en dıştaki kesişimden sonra ≤3 noktalı açılan sarkan uç). Kesişim yoksa ve uç zeminde değilse dolgu
+  (vars. 1,5/1) / yarma (1/1) şeviyle araziye uzatılır. Kapsam: bu kesit / tüm kesitler; proje: etkin / "Yol + parsel kırmızısı"
+  (önce parsel, sonra yol; yol kırmızısı yol siyahına, parsel kırmızısı parsel siyahına bağlanır), tek Geri al.
+  Gerçek test (Yol 2 / 267-1 NetCAD NCZ, roller YOL_2_SYH / YOL_2_KRM / 267_1__1_ (parsel siyah) / 267_1_PAR (parsel kırmızı)):
+  tümüne uygulanınca hacim farkı < 0,5 m³, boşluk / örtüşme yok; Yol 9 / 251-9'da parsel kazısı −79 m³ (sarkan uçlar).
+  Test: /tmp/tie/unit.js (A–G kroki durumları), t_real.py, t_areas.py; `ACAD_ENKESIT._t()` test kancası (EC ve fonksiyonlar).
 - Telefon: plandan seçim yaparken enkesit paneli `ec-picking` ile alta iner (yalnız durum + seçim çubuğu); CAD penceresi
   760 px altı / dokunmatikte tam ekran. Test: /tmp/acs/t_mob.py (390×844).
 - GROBETON (kullanıcı kuralı, 01.12.2026): bina temel dolgularında (temel çevre + temel içi) grobeton MİNHA EDİLİR; kazıdan düşülmez.
