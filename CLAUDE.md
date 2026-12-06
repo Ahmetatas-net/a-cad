@@ -78,6 +78,28 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   Örnek paket (`kd-asset-kesitler.zip`, `hakedis.xlsx`, data-key) yeni üreticiyle yenilendi. Test: /tmp/gb/t_kd.py, t_dl.py, t_po.py.
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
+## Hakediş teslim formatı (4. hakediş, 04.12.2026, "163-Toprak İşleri" — esas şablon)
+- Bina adı: B319 / B304 DENMEZ. Blok numarasıyla yazılır: KT1-304, KT2-307/308, KT2-311/312, KT2-315/316, KT2-317/318, KT2-319
+  (sayfa adında "/" yerine "-": KT2-307-308). Özet satırı: "261/1 ( KT1-KT2  BLOK ) 315-316 TEMEL KAZISI".
+- Klasör: 163-Toprak İşleri / 164-Yol Toprak İşleri / YOL-1, YOL-2+267-1, YOL-8+261-1, YOL-9+251-9 (her birinde ENKESITLER .NCZ + .dxf + .pdf);
+  165-Bina Toprak İşleri / 162-Bina Kazı İşleri (her bina Kazi_Kesiti .DWG + .pdf), 163-Bina Dolgu İşleri (Dolgu_Kesiti .DWG + .NCZ + .pdf,
+  267_1_ENKESITLER), 164-Bina Toprak İşleri İcmali.xlsx; kökte 166-Toprak İşleri İcmali 4.Hakediş.xlsx. Dosya adı sonunda tarih (_04.12.2026 / _04-12-2026).
+- Enkesit PDF: A3 yatay, sayfa başı "ENKESİT" antedi (İŞİN ADI, İŞVEREN, MÜTEAHHİT, HAKEDİŞ TARİHİ, HAKEDİŞ NO 04, YOL NO 02, POZ NO 2200/Ö - KGM2206),
+  1/150 kesit, satırlar: YOL n PROJE KOTU / KIRMIZI KOT / SIYIRMA / SİYAH KOT, altta "(1) 0 + 342.68", imza bloğu (Müteahhit Erhan CERİT,
+  Harita Müh. Kerim KUYUCAKLIOĞLU, Kontrol Müh. Ferdi KARGILI; ADI SOYADI / TARİH / İMZA). Kazı/dolgu kesiti PDF: A4 dikey, "KAZI KESİTİ" antedi,
+  sağda KÜBAJ HESABI (Ortalama Alan Yöntemi) tablosu, altta imza bloğu.
+- 166 icmal sayfaları: 01-YOL1-Kazı-Dolgu, 02-YOL1_Sıyırma Kazısı, 03/04 YOL1 İyileştirme kazı/dolgu, 05/06 YOL2, 07/08 YOL8, 09/10 YOL9,
+  11-261-1-KT1-KT2 BLOK, 11A…11G bina sayfaları (11A özet gizli), 12/13 251-9 KP BLOK, 14/15 267-1 GB BLOK, 16-YOL KBJ ÖZETİ, 17-BİNA KBJ ÖZETİ (yatay).
+- Kübaj cetveli ("YOL İŞLERİ / BİNA İŞLERİ KÜBAJ CETVELİ"): antet B3–B10 (YOL NO ya da PARSEL/BLOK NO, POZ NO / AÇKL, KM: başlangıç–bitiş ARASI),
+  I8 GENEL TOPLAM, I9 = kazı toplamı, I10 = dolgu toplamı; sütunlar Kilometre | Ara Uzaklık | ALAN YARMA/DOLGU | HACİM YARMA/DOLGU | KÜMÜLATİF.
+  KM satırı ile ara satırı dönüşümlü (ara uzaklık ve hacim iki KM'nin arasındaki satırda). Tarih/hakediş no diğer sayfalarda '01-YOL1-Kazı-Dolgu'!C6/C7'ye bağlı.
+  Ara hacim formülü (yarma/dolgu geçişinde piramit): =IF(AND(D1>0,D2=0,E2>0),ROUND(L/2*D1^2/(D1+E2),2),IF(AND(D2>0,D1=0,E1>0),ROUND(L/2*D2^2/(D2+E1),2),ROUND((D1+D2)/2*L,2)))
+  (dolgu için D↔E). Sıyırma sayfalarında düz ROUND((D1+D2)/2*L,2). Kümülatif =önceki+ara.
+- Pozlar: 2200/Ö yarma kazısı, 2500/Ö reglaj, KGM/2206 dolgu sulama-sıkıştırma, KGM/15.005 zayıf zemin (iyileştirme), PAÇAL K temel kazısı, DOLGU 1.
+  Özetlerde Bu Hakediş = Toplam − Önceki Hakediş; yol kazısı toplamı = Kazı-Dolgu I9 + Sıyırma I9.
+- 164 Bina icmali: ÖZET (1) KAZI – PAÇAL K, 2) DOLGU 1: Brüt | Grobeton minhası | Net) + her bina sayfası (KÜBAJ HESABI tablosu, dolgulu binalarda
+  TEMEL İÇİ VE TEMEL ÇEVRE DOLGUSU, BRÜT, Grobeton minhası, NET DOLGU), A4 dikey, imza bloğu.
+
 ## NetCAD dosyaları
 - Kesit dosyası **KSE** (UTF-8, CRLF): `2 @…` ayar, ` 1 sıra KM MODEL|PS` kesit başı, ` 0 ofset kot [SOL|SAĞ|SRn]` nokta.
   Aynı KM tekrar yazılırsa ayrı parça (arası ölçüsüz). Ofset eksenden gerçek mesafe (sol −, sağ +). `._KSE` = NetCAD yedeği.
