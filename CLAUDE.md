@@ -79,8 +79,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
 ## Hakediş teslim formatı (4. hakediş, 04.12.2026, "163-Toprak İşleri" — esas şablon)
-- Bina adı (5. hakedişten itibaren; 4. hakediş teslim edildiği gibi kalır, içindeki "B 304" yazıları düzeltilmez): B319 / B304 DENMEZ, "B" yazılmaz. Blok numarasıyla yazılır: KT1-304, KT2-307/308, KT2-311/312, KT2-315/316, KT2-317/318, KT2-319
+- Bina adı (5. hakedişten itibaren; 4. hakediş "B 304" yazılarıyla basılıp imzalanarak teslim edildi, olduğu gibi kalır — idare düzeltme isterse 4. hakediş de aynı kurala göre düzeltilir): B319 / B304 DENMEZ, "B" yazılmaz. Blok numarasıyla yazılır: KT1-304, KT2-307/308, KT2-311/312, KT2-315/316, KT2-317/318, KT2-319
   (sayfa adında "/" yerine "-": KT2-307-308). Özet satırı: "261/1 ( KT1-KT2  BLOK ) 315-316 TEMEL KAZISI".
+- Çıktı dosyaları (NCZ, PDF, DWG, DXF) üretilirken ya da düzeltilirken orijinalin yazı karakterleri (Türkçe harfler dahil), yazı fontu / stili,
+  yazı yüksekliği, renkleri, tabakaları ve çizgi tipleri BOZULMADAN korunur; yalnız istenen değer değişir. Teslimden önce orijinalle yan yana kontrol edilir.
 - Klasör: 163-Toprak İşleri / 164-Yol Toprak İşleri / YOL-1, YOL-2+267-1, YOL-8+261-1, YOL-9+251-9 (her birinde ENKESITLER .NCZ + .dxf + .pdf);
   165-Bina Toprak İşleri / 162-Bina Kazı İşleri (her bina Kazi_Kesiti .DWG + .pdf), 163-Bina Dolgu İşleri (Dolgu_Kesiti .DWG + .NCZ + .pdf,
   267_1_ENKESITLER), 164-Bina Toprak İşleri İcmali.xlsx; kökte 166-Toprak İşleri İcmali 4.Hakediş.xlsx. Dosya adı sonunda tarih (_04.12.2026 / _04-12-2026).
