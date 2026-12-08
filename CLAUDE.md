@@ -102,6 +102,16 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - 164 Bina icmali: ÖZET (1) KAZI – PAÇAL K, 2) DOLGU 1: Brüt | Grobeton minhası | Net) + her bina sayfası (KÜBAJ HESABI tablosu, dolgulu binalarda
   TEMEL İÇİ VE TEMEL ÇEVRE DOLGUSU, BRÜT, Grobeton minhası, NET DOLGU), A4 dikey, imza bloğu.
 
+## Bina temel kazısı / dolgusu R1 (kontrol mühendisi revizyonu, 09.12.2026) — BUNDAN SONRA ESAS FORMAT
+- Esas dosyalar ve kurallar: `ornekler/261-1_Bina_R1_04.12.2026/` (HESAP.md, kazı/dolgu NCZ+PDF, 164 ve 166 R1 Excel, şekiller).
+- Kazı: temel köşesinden 0,60 pay + 1/1 şev; Kübaj = h × (Üst + Alt) ÷ 2; h NetCAD hacminden geri hesap.
+  Komşu önce kazıldıysa komşunun ödenen sınırı (0,60 + 1/1) yeni kazıyı bitirir → ters şev (mükerrer/eksik yok);
+  komşu yüksekse komşu temel yüzünde dik + basamak. Krokide taban kotları yazılır. Toplam 1.980,30 m³.
+- Dolgu: kazı alanı = R1 üst alanı; çevre dikdörtgen şeritler (genişlik 0,60 + h); kesit yamuk (0,60 + 0,60+H)/2 × H;
+  ortalama yükseklik = hacim ÷ şerit alanı; hedef kot komşuya göre (komşu tabanı / komşu temel altı / subasman −0,20 / yok).
+  Net dolgu 292,109 + 141,700 = 433,809 m³.
+- Adlandırma: "BLOK NO : KT2-319"; "B"/"BİNA" yazılmaz.
+
 ## NetCAD dosyaları
 - Kesit dosyası **KSE** (UTF-8, CRLF): `2 @…` ayar, ` 1 sıra KM MODEL|PS` kesit başı, ` 0 ofset kot [SOL|SAĞ|SRn]` nokta.
   Aynı KM tekrar yazılırsa ayrı parça (arası ölçüsüz). Ofset eksenden gerçek mesafe (sol −, sağ +). `._KSE` = NetCAD yedeği.
