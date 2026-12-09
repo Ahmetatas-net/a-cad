@@ -81,3 +81,31 @@ Net dolgu toplamı **433,809 m³**.
 - 164: kazı sayfalarında alanlar ROUND(,3), kübaj ROUND(,2); dolgu sayfasında yükseklik hücresi tam değer (görünüm 3 basamak) ki
   alan × yükseklik PDF hacmini birebir versin; ÖZET formülleri sayfa adlarına bağlı.
 - 166: 11B–11G = 164 sayfaları; 17-BİNA KBJ ÖZETİ'nde önceki hakediş R1 değerleri, Bu Hakediş = ROUND(Toplam − Önceki, 2).
+
+## Sıradaki bina hesabı (ileride kazılacak binalar) — kayıtlı yöntem
+Kullanıcı istediğinde aynı mantıkla yapılır: ölçüler, şev kesimleri, kırmızı çizgiler (plan) ve 1-1 / 2-2 kesit uçları.
+
+1. **Komşuları belirle** (261/1 temel planı, temeller arası boşluk 0,10 m). Her taraf için: komşu var mı, önce mi kazıldı, temel alt kotu.
+   Önce kazılmamış komşu, rezerv ve doğal arazi tarafı normaldir (0,60 pay + 1/1 şev).
+2. **Her tarafın şev altı / şev üstü** (temel yüzünden, + dışarı, − içeri):
+   - normal: şev altı +0,60, şev üstü +0,60 + h
+   - önce kazılan **alçak** komşu (kot farkı d = taban − komşu tabanı): şev altı = boşluk − 0,60 − d, şev üstü = şev altı − h (ters şev)
+   - önce kazılan **yüksek** komşu (e = komşu tabanı − taban): şev altı = boşluk (komşu temel yüzünde dik), şev üstü = boşluk − 0,60 − (h − e);
+     kesitte basamak: e kadar dik, komşu tabanında 0,60 yatay, komşunun 1/1 şevi
+3. **Hacim ve h:** mükerrersiz kazı hacmi V (kesin: NetCAD; ön hesap: `araclar/tin_kazi.py`), h = V ÷ ((Üst + Alt) ÷ 2);
+   ölçüler h'ye bağlı olduğu için birlikte çözülür (`araclar/r1_hesap.js`, A-CAD'in `KC.r1Kazi` çekirdeği).
+4. **Çizim:** planda KÜBAJ_ALANI kapalı çerçeveler (temel / şev altı / şev üstü), komşu tarafında ters şev ya da basamak;
+   kesit uçları kırmızı çizgilerle karşılıklı; krokiye taban kotları ("KT2-307/308 TABAN KOTU 913.75" gibi).
+5. **Dolgu** (bina doldurulacaksa): şerit = 0,60 + h, kesit yamuk, hedef kot komşuya göre (`KC.r1Dolgu`).
+
+**261/1 temel alt kotları:** alt sıra (KT2) 305/306 914,45 · 307/308 913,75 · 309/310 912,95 · 311/312 912,45 · 313/314 911,95 ·
+315/316 911,25 · 317/318 910,65 · 319 910,05; üst sıra (KT1) 290/291 916,35 · 292/293 915,55 · 294/295 914,75 · 296/297 913,95 ·
+298/299 913,05 · 300/301 912,25 · 302/303 911,35 · 304 910,55; rezerv R531 909,55, R520 909,95. Subasman = temel alt + 1,45.
+Kazılanlar (sıra): 319, 315/316, 311/312, 307/308, 317/318, 304. Yerel eksen (tin_kazi.py): alt sıra u 0…14,10;
+307/308 v −118,2…−96,8 · 309/310 −96,7…−75,3 · 311/312 −75,2…−53,8 · 313/314 −53,7…−32,3 · 315/316 −32,2…−10,8 · 317/318 −10,7…10,7 · 319 10,8…21,65.
+
+**Örnek — KT2-309/310 sıradaki kazı (ön hesap, 09.12.2026):** komşular KT2-307/308 (913,75, 0,80 yüksek, kazılmış) ve KT2-311/312
+(912,45, 0,50 alçak, kazılmış), diğer taraflar KT1-294/295 (yapılmadı) ve doğal arazi.
+307 tarafı şev altı +0,10 / şev üstü −0,84 (dik + basamak); 311 tarafı −1,00 / −2,14 (ters şev); diğerleri +0,60 / +1,74.
+Uzun kenar şev üstü 18,42 · kısa 17,58 · uzun şev altı 20,50 · kısa 15,30 · h 1,138 → 1,138 × (323,824 + 313,650) ÷ 2 = **362,72 m³**
+(arazi modelinden; tek başına 429,54). Kesin değer için V NetCAD'den alınıp h yeniden hesaplanır.

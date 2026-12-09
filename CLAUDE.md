@@ -117,6 +117,8 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   tarafına, ±u tarafı dolgusuzsa ona, rezerv tarafında 0,60 bandı ±v'de). Arayüzde `r1Context` (dört yandaki komşu, boşluk,
   temel alt kotu, kazı sırası) ve `r1Fill`. 261/1 ile birim testi (/tmp/kd/t_r1.js): 319, 315/316, 317/318 kazı R1 ile birebir;
   315/316 dolgu birebir, 319 dolgu ±2 dm³; KT1-304 simetrik h ile 13,70/14,56 (kullanıcı ölçüsü 13,66/14,49).
+- Sıradaki bina (ör. KT2-309/310) istendiğinde: HESAP.md "Sıradaki bina hesabı" adımları; araçlar `ornekler/261-1_Bina_R1_04.12.2026/araclar/`
+  (`tin_kazi.py "AD" u0 u1 v0 v1 taban` mükerrersiz TIN hacmi, `r1_hesap.js bina.json` R1 ölçüleri). 309/310 ön hesap 362,72 m³.
 
 ## NetCAD dosyaları
 - Kesit dosyası **KSE** (UTF-8, CRLF): `2 @…` ayar, ` 1 sıra KM MODEL|PS` kesit başı, ` 0 ofset kot [SOL|SAĞ|SRn]` nokta.
