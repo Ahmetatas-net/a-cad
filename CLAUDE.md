@@ -111,6 +111,12 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   ortalama yükseklik = hacim ÷ şerit alanı; hedef kot komşuya göre (komşu tabanı / komşu temel altı / subasman −0,20 / yok).
   Net dolgu 292,109 + 141,700 = 433,809 m³.
 - Adlandırma: "BLOK NO : KT2-319"; "B"/"BİNA" yazılmaz.
+- Kod (Temel Kazısı ve Dolgusu, `kd-script-app.js`): `KC.r1Off/r1Dims/r1Kazi` (komşu önce kazıldıysa alçak komşu:
+  alt = boşluk − 0,60 − kot farkı, üst = alt − h; yüksek komşu: alt = boşluk (dik), üst = boşluk − 0,60 − (h − kot farkı);
+  h ve ölçüler V = h·(Ü+A)/2 ile birlikte çözülür), `KC.r1Dolgu` (şerit kesiti yamuk + köşe kapalı formül; köşe ±v (arka-ön)
+  tarafına, ±u tarafı dolgusuzsa ona, rezerv tarafında 0,60 bandı ±v'de). Arayüzde `r1Context` (dört yandaki komşu, boşluk,
+  temel alt kotu, kazı sırası) ve `r1Fill`. 261/1 ile birim testi (/tmp/kd/t_r1.js): 319, 315/316, 317/318 kazı R1 ile birebir;
+  315/316 dolgu birebir, 319 dolgu ±2 dm³; KT1-304 simetrik h ile 13,70/14,56 (kullanıcı ölçüsü 13,66/14,49).
 
 ## NetCAD dosyaları
 - Kesit dosyası **KSE** (UTF-8, CRLF): `2 @…` ayar, ` 1 sıra KM MODEL|PS` kesit başı, ` 0 ofset kot [SOL|SAĞ|SRn]` nokta.

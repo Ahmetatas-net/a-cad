@@ -44020,9 +44020,58 @@ const KC = (() => {
     }
     return { U, V, Z, step };
   }
+  // ---------- R1 kuralı (09.12.2026, kontrol mühendisi revizyonu) ----------
+  // Kazı: temel yüzünden 0,60 çalışma payı + 1/1 şev. Komşu önce kazıldıysa onun ödenen sınırı (0,60 + 1/1)
+  // bu kazıyı o tarafta bitirir (ters şev); komşu yüksekse komşu temel yüzünde dik kesim. Mükerrer / eksik yok.
+  // side = { gap, earlier, ta } (komşu yoksa null). Ofsetler temel yüzünden dışa (+), içe (−).
+  const R1PAY = 0.60;
+  function r1Off(s, TA, h) {
+    if (!s || !s.earlier || !Number.isFinite(s.ta)) return { alt: R1PAY, ust: R1PAY + h, tur: 'dogal' };
+    const d = TA - s.ta;                                  // > 0: komşu daha alçak
+    if (d >= 0) { const alt = s.gap - R1PAY - d; return { alt, ust: alt - h, tur: 'alcak' }; }
+    return { alt: s.gap, ust: s.gap - R1PAY - (h + d), tur: 'yuksek' };   // komşu tabanı yüksek: dik kesim + basamak
+  }
+  function r1Dims(c, h) {
+    const o = {}; for (const k of ['-u', '+u', '-v', '+v']) o[k] = r1Off(c.sides[k], c.TA, h);
+    const Au = c.Lu + o['-u'].alt + o['+u'].alt, Av = c.Lv + o['-v'].alt + o['+v'].alt;
+    const Uu = c.Lu + o['-u'].ust + o['+u'].ust, Uv = c.Lv + o['-v'].ust + o['+v'].ust;
+    return { o, Au, Av, Uu, Uv };
+  }
+  // V (mükerrersiz kazı hacmi) verilir; h = V ÷ ((Üst + Alt) ÷ 2) ile ölçüler birlikte çözülür.
+  function r1Kazi(c, V) {
+    let h = V / ((c.Lu + 1.2) * (c.Lv + 1.2));
+    for (let i = 0; i < 60; i++) { const g = r1Dims(c, h), m = (g.Uu * g.Uv + g.Au * g.Av) / 2; if (!(m > 0)) break; const n = V / m; if (Math.abs(n - h) < 1e-9) { h = n; break; } h = n; }
+    const g = r1Dims(c, h), r2 = v => Math.round(v * 100) / 100, longU = c.Lu >= c.Lv;
+    const k = longU ? { UL: r2(g.Uu), UK: r2(g.Uv), AL: r2(g.Au), AK: r2(g.Av) } : { UL: r2(g.Uv), UK: r2(g.Uu), AL: r2(g.Av), AK: r2(g.Au) };
+    return { k, h, off: g.o };
+  }
+  // Dolgu: temel ile kazı sınırı arasındaki şerit; kesit 0,60 düz pay + 1/1 şev (yamuk), hedef kota kadar.
+  // c = { Lu, Lv, TA, h, off (r1Kazi), sides: { '-u': {H, ad, tur, kot}, ... } }. Köşeler ±v (arka-ön) tarafına,
+  // bitişik ±u tarafında dolgu yoksa (H = 0) o tarafa yazılır. Ortalama yükseklik = hacim ÷ şerit alanı.
+  function r1Dolgu(c) {
+    const a = R1PAY, h = c.h;
+    // şerit kesiti (m²): 0,60 düz pay + 1/1 şev üzerinde hedef kota kadar dolgu (yamuk; hedef zemini aşarsa üstte ince katman)
+    const strip = (W, H) => { if (!(W > 0) || !(H > 0)) return 0; let v = H * Math.min(a, W); const x1 = Math.min(W, a + Math.min(H, h)); if (x1 > a) v += H * (x1 - a) - (x1 - a) ** 2 / 2; if (H > h && W > a + h) v += (H - h) * (W - a - h); return v; };
+    // köşe karesi (W × W): iki şev birleşir, dolgu iki yönden incelir
+    const corner = (W, H) => { if (!(W > 0) || !(H > 0)) return 0; const P = t => H * t * t; let v = P(Math.min(a, W)); const x1 = Math.min(W, a + Math.min(H, h)); if (x1 > a) { const F = t => (H + a) * t * t - 2 * t ** 3 / 3; v += F(x1) - F(a); } if (H > h && W > a + h) v += (H - h) * (W * W - (a + h) ** 2); return v; };
+    const W = {}; for (const k of ['-u', '+u', '-v', '+v']) W[k] = Math.max(0, c.off[k].ust);
+    const L = { '-u': c.Lv, '+u': c.Lv, '-v': c.Lu, '+v': c.Lu };
+    const rows = {}; for (const k of ['-u', '+u', '-v', '+v']) rows[k] = { side: k, ...c.sides[k], A: L[k] * W[k], V: L[k] * strip(W[k], c.sides[k].H) };
+    // köşe: ±v (arka-ön) tarafına; ±u tarafında dolgu yoksa köşe o tarafa — rezerv tarafında yalnız 0,60 pay bandı ±v'de kalır
+    for (const cu of ['-u', '+u']) for (const cv of ['-v', '+v']) {
+      const area = W[cu] * W[cv]; if (!(area > 0)) continue;
+      if (c.sides[cu].H > 0) { rows[cv].A += area; rows[cv].V += corner(Math.min(W[cu], W[cv]), c.sides[cv].H); }
+      else if (c.sides[cu].tur === 'rezerv') { const b = Math.min(a, W[cu]); rows[cv].A += b * W[cv]; rows[cv].V += b * strip(W[cv], c.sides[cv].H); rows[cu].A += (W[cu] - b) * W[cv]; }
+      else rows[cu].A += area;
+    }
+    const r3 = v => Math.round(v * 1000) / 1000;
+    const out = Object.values(rows).map(r => ({ ...r, A: r3(r.A), V: r3(r.V) })).map(r => ({ ...r, h: r.A ? r.V / r.A : 0 }));
+    const BA = r3(c.Lu * c.Lv), KA = r3(BA + out.reduce((p, r) => p + r.A, 0));
+    return { rows: out, KA, BA, total: r3(out.reduce((p, r) => p + r.V, 0)) };
+  }
   function hback(V, A) { if (!V) return 0; for (const d of [3, 4, 5, 6, 7, 8, 9, 10]) { const h = Math.round(V / A * 10 ** d) / 10 ** d; if (Math.round(h * A * 100) / 100 === V) return h; } return Math.round(V / A * 1e5) / 1e5; }
   const fmt = (v, d = 2) => v == null || isNaN(v) ? '–' : v.toFixed(d).replace('.', ',');
-  return { contains, unitFor, projectLayers, projectBuildings, projectModel, readLevel, domains, decode, parseDXF, fromCad, merge, columnRings, area, centroid, inPoly, bbox, cells, TIN, buildings, kazi, oav, hcalc, dolgu, surface, fmt };
+  return { r1Off, r1Dims, r1Kazi, r1Dolgu, contains, unitFor, projectLayers, projectBuildings, projectModel, readLevel, domains, decode, parseDXF, fromCad, merge, columnRings, area, centroid, inPoly, bbox, cells, TIN, buildings, kazi, oav, hcalc, dolgu, surface, fmt };
 })();
 
 
@@ -44245,6 +44294,43 @@ function mount(host) {
   }
   $('new').onclick=blank;
   function unitFor(it){return KC.unitFor(B,it);}
+  // R1: binanın temeli ve dört yanındaki komşu (temel yüzleri arası boşluk, temel alt kotu, kazı sırası)
+  const ubox4 = u => [Math.min(...u.rooms.map(r => r.b[0])), Math.min(...u.rooms.map(r => r.b[1])), Math.max(...u.rooms.map(r => r.b[2])), Math.max(...u.rooms.map(r => r.b[3]))];
+  function r1Context(it) {
+    const me = unitFor(it); if (!me || !Number.isFinite(me.kot) || !me.rooms?.length) return null;
+    const b = ubox4(me), Lu = b[2] - b[0], Lv = b[3] - b[1], sides = {}, near = {};
+    const over = (a0, a1, c0, c1) => Math.min(a1, c1) - Math.max(a0, c0);
+    for (const n of B.units) {
+      if (n === me || !n.rooms?.length) continue;
+      const q = ubox4(n), cand = [];
+      if (over(b[1], b[3], q[1], q[3]) > 1) { if (q[2] <= b[0] + 0.05) cand.push(['-u', b[0] - q[2]]); if (q[0] >= b[2] - 0.05) cand.push(['+u', q[0] - b[2]]); }
+      if (over(b[0], b[2], q[0], q[2]) > 1) { if (q[3] <= b[1] + 0.05) cand.push(['-v', b[1] - q[3]]); if (q[1] >= b[3] - 0.05) cand.push(['+v', q[1] - b[3]]); }
+      for (const [k, gap] of cand) if (gap < 3 && (!near[k] || gap < near[k].gap)) near[k] = { n, gap: Math.max(0, gap) };
+    }
+    for (const k of ['-u', '+u', '-v', '+v']) {
+      const x = near[k]; if (!x) { sides[k] = null; continue; }
+      const other = items.find(row => row !== it && unitFor(row) === x.n);
+      sides[k] = { n: x.n, gap: x.gap, ta: x.n.kot, earlier: !!other && !x.n.rez && other.sira < it.sira };
+    }
+    return { me, Lu, Lv, TA: me.kot, sides };
+  }
+  function r1Fill(r, d) {
+    const c = r.r1c, h = r.T.h, off = KC.r1Dims(c, h).o, top0 = opt().subasman(c.me) - 0.20, sides = {};
+    for (const k of ['-u', '+u', '-v', '+v']) {
+      const x = c.sides[k], n = x?.n;
+      if (n && n.rez && ($('rez').value || 'yok') === 'yok') sides[k] = { H: 0, tur: 'rezerv', ad: n.name + ' rezerv tarafı', kot: n.kot, not: 'Dolgu yapılmadı' };
+      else if (n && Number.isFinite(n.kot)) sides[k] = { H: Math.max(0, n.kot - c.TA), tur: n.kot > c.TA ? 'bina' : 'kazi', ad: n.name + ' tarafı', kot: n.kot, not: n.kot > c.TA ? fmt(n.kot) + ' (' + n.name + ' temel alt kotu)' : n.name + ' tabanı ' + fmt(n.kot) + ' – dolgu yok' };
+      else sides[k] = { H: Math.max(0, top0 - c.TA), tur: 'yok', ad: 'Doğal arazi tarafı', kot: top0, not: 'Subasman −0,20 = ' + fmt(top0) };
+    }
+    const R = KC.r1Dolgu({ ...c, h, off, sides });
+    if (d.modelTotal == null) d.modelTotal = d.toplam;
+    const model = d.modelParts || (d.modelParts = d.parts);
+    d.KA = R.KA; d.BA = R.BA; d.toplam = R.total;
+    d.parts = R.rows.filter(row => row.A > 0).map(row => {
+      const m = model.filter(p => p.side === row.side || p.ad === row.ad);
+      return { ...(m[0] || {}), ad: row.ad, A: row.A, h: row.h, V: row.V, tur: row.tur, kot: row.kot, not: row.not, side: row.side, pts: m.flatMap(p => p.pts || []) };
+    }).sort((a, b) => (a.tur === 'yok') - (b.tur === 'yok') || b.V - a.V);
+  }
   function defaults(saved={}) {
     const base={adim:'0.05',rez:'yok',sf:'',htNew:'',huNew:'',baseH:'',wallH:'',gbT:'0,10',gbO:'0,10'};
     for(const k of settings)$(k).value=saved[k]??base[k];
@@ -44507,13 +44593,19 @@ function mount(host) {
     if (items.some(i => i.elle.trim() && (!Number.isFinite(num(i.elle)) || num(i.elle) < 0))) throw Error('Ödenen hacim sıfır veya pozitif bir değer olmalı.');
     KR = KC.kazi(D, items, $('zemin').value, +$('adim').value, B);
     if(!sample)for(const r of KR){if(!r.X.length || r.miss>0)throw Error(r.it.ad+' sınırında eksik TIN kapsamı ('+fmt(r.miss,3)+' m²). Zemin, model ve çizim koordinatlarını kontrol edin.');}
-    for (const r of KR) { const k = K.get(r.it.ad) || KC.oav(r, B); r.T = KC.hcalc(k, r.it.elle ? num(r.it.elle) : r.V); }
+    // R1: ölçüler temelden 0,60 pay + 1/1 şev ve komşu kazısına göre; h = mükerrersiz kazı hacminden geri hesap
+    for (const r of KR) {
+      const V = r.it.elle ? num(r.it.elle) : r.V; let k = K.get(r.it.ad);
+      if (!sample) { const c = r1Context(r.it); if (c) { r.r1c = c; if (!k) k = KC.r1Kazi(c, V).k; } }
+      r.T = KC.hcalc(k || KC.oav(r, B), V);
+    }
     DR = new Map();
     for (const r of KR.filter(r => r.it.dolgu)) { DR.set(r.it.ad, KC.dolgu(D, KR, r.it, B, opt())); if (!ICI.has(r.it.ad)) {
       const preset = sample && ['KT2-319','KT2-315/316'].includes(r.it.ad) ? PRE[r.it.tip] : null;
       ICI.set(r.it.ad, { tam: preset?.tam.join(' + ') || (!sample?zoneRings(r.it,'full').map(p=>+KC.area(p).toFixed(6)).join(' + '):''), tml: preset?.tml.join(' + ') || (!sample?zoneRings(r.it,'upper').map(p=>+KC.area(p).toFixed(6)).join(' + '):''), ht:sample?1.25:KC.readLevel($('htNew').value)||0, hu:sample ? .40 :KC.readLevel($('huNew').value)||0 });
     } }
     if (sample && referenceMode) applyR1();
+    if (!sample) for (const r of KR) if (r.it.dolgu && r.r1c && DR.has(r.it.ad)) r1Fill(r, DR.get(r.it.ad));
     for (const r of KR) { delete r.X; delete r.Y; delete r.zs; }
     finishResults();
   }
@@ -45954,7 +46046,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else mountCurrent();
 })();
 </script>
-
 <script id="kd-script-three.min.js" type="text/plain">/**
  * @license
  * Copyright 2010-2021 Three.js Authors
