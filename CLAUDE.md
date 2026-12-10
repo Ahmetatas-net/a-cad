@@ -147,6 +147,8 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   parsel sıyırması yol sıyırmasının olduğu yerde parsel siyahı. Farklı eksen: parsel ekseninde ŞEV DİBİ (parsel siyahının araziden
   ayrıldığı nokta; --zemin ile otomatik ya da --sevdibi "KM;ofset" elle) — şev dibinden yol tarafında parsel sıyırması parsel siyahını izler.
   Nokta silinmez, değişmeyen satır bayt bayt aynı. Yol 9 testi: yol kazı 4.888 → 3.913 (yüzey 3.954).
+  NOT: elimizdeki HKDS_4 Yol 9 / 251-9 KSE'leri (30.11.2026) kullanıcının ~01.12'de elle düzeltmesinden ÖNCEKİ hal (yol kırmızısı
+  şev bandında parsel kırmızısıyla aynı çizgi). Teslim edilen PDF düzeltilmiş halden; son KSE'ler bize gelmedi.
 - KSE dosyaları AYRI AYRI gelir (her yüzey kendi dosyası: yol siyah, yol kırmızı, parsel siyah, parsel kırmızı …); kesitler aynı
   KM'lerde birleştirilerek değerlendirilir. 1 KSE = 1 proje (yüzey), bütün KM'ler aynı dosyada; tüm KSE'lerde başlangıç ve
   bitiş KM'si (kesit KM'leri) aynıdır. A-CAD'de "Proje / KSE / NCZ aç" ile hepsi birlikte açılır (KTB ile). Claude imalatları ayırır: parsel imalatı parselde, yol imalatı yolda
