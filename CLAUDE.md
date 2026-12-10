@@ -143,6 +143,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - SIYIRMA MÜKERRERİ (kullanıcı, 10.12.2026): düşeyde yol ve parsel sıyırması üst üste gelirse sıyırma bir kez sayılır.
   Mükerrer olacak yerde (sonra yapılan imalatın, yani parselin) sıyırma çizgisi siyaha çıkar ve siyahı takip eder; orada sıyırma 0,
   sıyırma ile kırmızı arası doğrudan dolguyu verir. Sıyırma önce yapılan imalatta (yol) kalır.
+- ARAÇ: `ornekler/kse_ayirma/kse_ayir.py` (BENIOKU.md). Aynı eksen: yol kırmızısı bantta clamp(parsel siyahı, yol siyahı, yol kırmızısı),
+  parsel sıyırması yol sıyırmasının olduğu yerde parsel siyahı. Farklı eksen: parsel ekseninde ŞEV DİBİ (parsel siyahının araziden
+  ayrıldığı nokta; --zemin ile otomatik ya da --sevdibi "KM;ofset" elle) — şev dibinden yol tarafında parsel sıyırması parsel siyahını izler.
+  Nokta silinmez, değişmeyen satır bayt bayt aynı. Yol 9 testi: yol kazı 4.888 → 3.913 (yüzey 3.954).
 - KSE dosyaları AYRI AYRI gelir (her yüzey kendi dosyası: yol siyah, yol kırmızı, parsel siyah, parsel kırmızı …); kesitler aynı
   KM'lerde birleştirilerek değerlendirilir. 1 KSE = 1 proje (yüzey), bütün KM'ler aynı dosyada; tüm KSE'lerde başlangıç ve
   bitiş KM'si (kesit KM'leri) aynıdır. A-CAD'de "Proje / KSE / NCZ aç" ile hepsi birlikte açılır (KTB ile). Claude imalatları ayırır: parsel imalatı parselde, yol imalatı yolda
