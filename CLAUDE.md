@@ -143,6 +143,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   yalnız ayrım için gereken noktalar değişir/eklenir; her dosya kendi adıyla ayrı geri verilir. Geri verilen KSE NetCAD'de açılmalı; teslimden önce orijinalle satır satır karşılaştırılır.
 - Hesap iki yoldan: Claude hacmi hesaplar (ortalama alan, alanlar 2 hane, hakediş Excel'i formatında), kullanıcı NetCAD ile teyit eder;
   fark kesit kesit raporlanır.
+- Parsel kendi ekseninde olabilir (ör. 267/1 GB Blok, Yol 2 ile aynı eksende değil; ayrı KTB, ayrı KM'ler, ayrı enkesit seti).
+  O zaman da bölen aynı şevdir: Yol projesinden gelen proje kotu (yol kırmızısı + şevi) parselin SİYAHI olur. Yol: siyah → yol proje;
+  parsel: yol proje (= parsel siyah) → parsel kırmızı. Yol 2 A3 paftasındaki mavi "YOL 2 PROJE KOTU" bu çizgidir.
+  Farklı eksenli işte ayrım KM eşleşmesiyle değil plan koordinatıyla yapılır: iki güzergâhın KTB'si gerekir.
 - Görsel referans: Yol 9 / 251-9 enkesit PDF'i (antette ADA PARSEL; SİYAH/KIRMIZI/SIYIRMA (PARSEL) satırları parsel genişliğinde,
   (YOL n) satırları yol genişliğinde). Yazım: "SIYIRMA" ("SYIRMA" değil).
 
