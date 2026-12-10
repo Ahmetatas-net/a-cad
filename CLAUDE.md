@@ -135,6 +135,11 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - Test düzeni: `/tmp/acs/acadtest.py` (giriş için localStorage `acad_ses` init script), ENKESIT komutu ile panel açılır.
 
 ## Yol / parsel KSE ayrımı iş akışı (kullanıcı kuralı, 10.12.2026) — BUNDAN SONRAKİ İŞLERDE ESAS
+- ANA MANTIK (kullanıcı, 10.12.2026; "yap" / "yardım et" dendiğinde hep bununla): bu projede ÖNCE YOL, SONRA PARSEL.
+  Parsel siyahı, yolun BİTMİŞ projesine (yol proje kotu + şevi) bağlanır; bölme, bu çizginin araziyi kestiği yerden yapılır.
+  Yol: arazi → yol kırmızısı, bitmiş proje çizgisinin yol tarafında; parsel: parsel siyahı (= bitmiş yol projesi / arazi) → parsel kırmızısı.
+  Aynı eksende (Yol 9 / 251-9) yol proje kotu ayrıca gösterilmez, parsel siyahının şev kısmıdır. Elle yapılmış eski kesitlerde
+  kaçak olabilir (ör. yol kırmızısı şevi izlemeyip dik kesilmiş): kesit kesit mükerrer / ödenmemiş alan raporu verilir.
 - KSE dosyaları AYRI AYRI gelir (her yüzey kendi dosyası: yol siyah, yol kırmızı, parsel siyah, parsel kırmızı …); kesitler aynı
   KM'lerde birleştirilerek değerlendirilir. 1 KSE = 1 proje (yüzey), bütün KM'ler aynı dosyada; tüm KSE'lerde başlangıç ve
   bitiş KM'si (kesit KM'leri) aynıdır. A-CAD'de "Proje / KSE / NCZ aç" ile hepsi birlikte açılır (KTB ile). Claude imalatları ayırır: parsel imalatı parselde, yol imalatı yolda
