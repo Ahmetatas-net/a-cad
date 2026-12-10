@@ -149,6 +149,9 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   Yol henüz proje kotuna ulaşmadıysa (yol kırmızısı = bugünkü durum, proje kotunun altında) pafta üç çizgiyi gösterir:
   SİYAH, KIRMIZI (bugünkü) ve YOL n PROJE KOTU (nihai). Bölen her zaman NİHAİ yol proje kotudur (araziyi o böler), bugünkü kırmızı değil:
   yol imalatı = siyah → bugünkü kırmızı, yalnız yol proje çizgisinin yol tarafında; proje kotuna kadar kalan kısım sonraki hakedişe kalır.
+  Kullanıcı NetCAD'de bunu elle yapıyor: kazı da dolgu da olsa kırmızıyı, şeve saplandığı noktadan sonra şevin (yol proje çizgisinin)
+  üstünden çiziyor ki imalat öbür tarafa taşmasın. Araç bunu otomatik yapacak: kırmızı, bölen şevle kesiştiği yerden sonra şevi izler,
+  alan bölen çizgide kapanır (kazıda ve dolguda aynı).
   Farklı eksenli işte ayrım KM eşleşmesiyle değil plan koordinatıyla yapılır: iki güzergâhın KTB'si gerekir.
 - Görsel referans: Yol 9 / 251-9 enkesit PDF'i (antette ADA PARSEL; SİYAH/KIRMIZI/SIYIRMA (PARSEL) satırları parsel genişliğinde,
   (YOL n) satırları yol genişliğinde). Yazım: "SIYIRMA" ("SYIRMA" değil).
