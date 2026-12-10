@@ -135,10 +135,11 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - Test düzeni: `/tmp/acs/acadtest.py` (giriş için localStorage `acad_ses` init script), ENKESIT komutu ile panel açılır.
 
 ## Yol / parsel KSE ayrımı iş akışı (kullanıcı kuralı, 10.12.2026) — BUNDAN SONRAKİ İŞLERDE ESAS
-- Kullanıcı birleşik KSE verir (yol + parsel aynı kesitte). Claude imalatları ayırır: parsel imalatı parselde, yol imalatı yolda
+- KSE dosyaları AYRI AYRI gelir (her yüzey kendi dosyası: yol siyah, yol kırmızı, parsel siyah, parsel kırmızı …); kesitler aynı
+  KM'lerde birleştirilerek değerlendirilir. Claude imalatları ayırır: parsel imalatı parselde, yol imalatı yolda
   (bölen çizgi = şevdeki parsel siyahı / yol proje çizgisi, mükerrer ve eksik yok; kural yukarıdaki `ecDividerSections`).
 - Dosya BOZULMAZ: ayar satırları, kodlama (UTF-8), CRLF, kesit başı düzeni, sıra/KM, MODEL|PS adları, SOL/SAĞ/SRn etiketleri aynen kalır;
-  yalnız ayrım için gereken noktalar değişir/eklenir. Geri verilen KSE NetCAD'de açılmalı; teslimden önce orijinalle satır satır karşılaştırılır.
+  yalnız ayrım için gereken noktalar değişir/eklenir; her dosya kendi adıyla ayrı geri verilir. Geri verilen KSE NetCAD'de açılmalı; teslimden önce orijinalle satır satır karşılaştırılır.
 - Hesap iki yoldan: Claude hacmi hesaplar (ortalama alan, alanlar 2 hane, hakediş Excel'i formatında), kullanıcı NetCAD ile teyit eder;
   fark kesit kesit raporlanır.
 - Görsel referans: Yol 9 / 251-9 enkesit PDF'i (antette ADA PARSEL; SİYAH/KIRMIZI/SIYIRMA (PARSEL) satırları parsel genişliğinde,
