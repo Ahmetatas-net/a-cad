@@ -136,7 +136,8 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 
 ## Yol / parsel KSE ayrımı iş akışı (kullanıcı kuralı, 10.12.2026) — BUNDAN SONRAKİ İŞLERDE ESAS
 - KSE dosyaları AYRI AYRI gelir (her yüzey kendi dosyası: yol siyah, yol kırmızı, parsel siyah, parsel kırmızı …); kesitler aynı
-  KM'lerde birleştirilerek değerlendirilir. Claude imalatları ayırır: parsel imalatı parselde, yol imalatı yolda
+  KM'lerde birleştirilerek değerlendirilir. 1 KSE = 1 proje (yüzey), bütün KM'ler aynı dosyada; tüm KSE'lerde başlangıç ve
+  bitiş KM'si (kesit KM'leri) aynıdır. A-CAD'de "Proje / KSE / NCZ aç" ile hepsi birlikte açılır (KTB ile). Claude imalatları ayırır: parsel imalatı parselde, yol imalatı yolda
   (bölen çizgi = şevdeki parsel siyahı / yol proje çizgisi, mükerrer ve eksik yok; kural yukarıdaki `ecDividerSections`).
 - Dosya BOZULMAZ: ayar satırları, kodlama (UTF-8), CRLF, kesit başı düzeni, sıra/KM, MODEL|PS adları, SOL/SAĞ/SRn etiketleri aynen kalır;
   yalnız ayrım için gereken noktalar değişir/eklenir; her dosya kendi adıyla ayrı geri verilir. Geri verilen KSE NetCAD'de açılmalı; teslimden önce orijinalle satır satır karşılaştırılır.
