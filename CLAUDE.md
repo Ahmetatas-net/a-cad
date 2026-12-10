@@ -171,5 +171,8 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   (YOL n) satırları yol genişliğinde). Yazım: "SIYIRMA" ("SYIRMA" değil).
 
 ## Açık işler
+- 5. HAKEDİŞTE: Yol 9 şev üstü üçgenleri (4. hakedişte kırmızı −21 civarında dik kesildi, KM 200–270 arası kesit başına 1–9 m²,
+  ≈200–250 m³) bölen şev kuralıyla doğru hesaplanacak. 4. hakediş Yol 9 (166 R1): yarma 3.582,62 · dolgu 1.970,21 · sıyırma 480,87;
+  imzalı PDF ölçümüyle doğrulandı (3.604 / 1.995 / 480, ±%1). Kullanıcının son KSE'leri istenecek.
 - Planda NetCAD çizgi tipi desenleri (şimdilik tek tip kesikli).
 - KSE'de SRn etiketleri yeniden üretilmiyor (SOL/SAĞ yazılır; kotlar aynı).
