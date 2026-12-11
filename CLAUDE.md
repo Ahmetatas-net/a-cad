@@ -92,6 +92,13 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   Çiz / seç / 3B / PDF tıklanınca CAD penceresi açılır; telefonda panel görünsün diye pencere kapatılır. CAD'den KAZIPLAN açılınca panel geri döner.
 - Kübaj sadeleştirme (`<style id="acadKubSade">`): Akıllı proje kontrolü yalnız Veri + Plan; enkesit antet/imza editörleri
   (kubKesitAntet, kubCiktiAntet) gizli — aynı alanlar Raporlar'daki "Antet ve imza bilgileri"nde. Öğeler silinmedi, CSS ile gizli.
+- Geri dolgu (kazı planı panelinde «⤓ Geri dolgu», 11.12.2026; `geriDolgu(opt)`, `gdCiz(r)`, ayarlar GDP / localStorage "acad-geridolgu"):
+  yalnız kazılan hücrelerde (arazi > kazı yüzeyi) dolgu = hedef üst − max(kazı yüzeyi, yapı üstü). Hedef: doğal arazi (− «araziden aşağı» payı)
+  ya da sabit kot (canlı kaydırıcı). Yapı: kazı alanının kendisi (KZSON.src, çalışma payı içi; hatta «hat genişliği» şeridi) / çizimden seçilen
+  kapalı alanlar / yok; yapı üst kotu boşsa yapı dolgu üstüne kadar. Çıktı: sıkışık hacim, yapı hacmi, alan, ort. yükseklik, arazi üstüne taşan,
+  gevşek ihtiyaç (kabarma), kazıdan çıkan → artan / eksik, katman tablosu (katman kalınlığı). Çizim: GERI_DOLGU (sabit kotta üst sınır, kapalı
+  pline), GERI_DOLGU_YUZEY (kazı yüzeyi z=kot düzlemiyle kesilip düzlenir), GERI_DOLGU_YAZI. Kazı yeniden üretilince `GD_SONRA` yeniler.
+  Birim testi /tmp/gd/test.js (10×10 taban, 1/1 şev, 3 m: 516 / yapılı 324+192 / yapı üstü 98: 452 / kot 99: 162,7 — analitikle birebir).
 - Nokta ağı (CAD → Arazi grubu «⁙ Nokta ağı», NA / NAG; `CMDS.NOKTAAGI`, tracer.3d «Nokta Oluştur» örnek alındı): kapalı alan içinde
   kare ya da şaşırtmalı ızgara, aralık, içe sınır ofseti, isteğe bağlı sınır boyunca nokta; kot aktif arazi modelinden (kotModel) ya da
   kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
