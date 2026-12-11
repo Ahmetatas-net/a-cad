@@ -79,6 +79,8 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - Kazı planı (KAZIPLAN, `kaziUret(e,o,opt)`): "↕ Taban kotu · canlı" kaydırıcısı (Opus'taki Kübaj ve Kazı / Hacim paneli örnek alındı, veri alınmaz).
   Kaydırırken `opt.live` (30.000 hücreli hızlı ızgara, persist/outShow/3B yok, rAF ile kısılır), bırakınca kesin hesap (400.000 hücre);
   kaydırma oturumu tek `snap0` (tek Geri al). Çıktı: Kazı, Dolgu, Net = dolgu − kazı (eksi: malzeme artar), Ort. Δ = Net / alan, sıfır hattı içi alan.
+  Alan yoksa panelden çizilir: «▭ Alan çiz ve üret» (kapalı) / «╱ Hat çiz» (duvar, kanal, boru; açık hat, çalışma payı sağa ve sola,
+  uçlar yuvarlak) — KAZI_SINIR tabakası, Enter/sağ tık bitirir, G geri; taban kotu boşsa çizilen yerin arazi ortalaması.
   "⚖ Dengeli kot": kaydırıcı aralığında ikiye bölme (net = 0). `KZ_SONRA` kesin üretimden sonra aralığı araziden kurar (sıfır hattı kutusu ± 3 m).
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
