@@ -82,6 +82,9 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   Alan yoksa panelden çizilir: «▭ Alan çiz ve üret» (kapalı) / «╱ Hat çiz» (duvar, kanal, boru; açık hat, çalışma payı sağa ve sola,
   uçlar yuvarlak) — KAZI_SINIR tabakası, Enter/sağ tık bitirir, G geri; taban kotu boşsa çizilen yerin arazi ortalaması.
   "⚖ Dengeli kot": kaydırıcı aralığında ikiye bölme (net = 0). `KZ_SONRA` kesin üretimden sonra aralığı araziden kurar (sıfır hattı kutusu ± 3 m).
+- Kazı planı çıktısı (panelde «📤 Çıktı»): Pafta PDF (`pvOpen`), DXF / NCZ / DWG (`saveAs`, çizimin tamamı, şevli plan) ve
+  «🛰 GNSS yüzeyi (LandXML)»: yalnız KAZI_YUZEY üçgenleri + kotlu KAZI_TABAN / SEV_UST / SEV_ALT / SIFIR (diğer tabakalar `landXml()`
+  süresince geçici kapatılır, hemen geri açılır); dosya `<ad>_KAZI_GNSS[_taban_kot].xml`.
 - Nokta ağı (CAD → Arazi grubu «⁙ Nokta ağı», NA / NAG; `CMDS.NOKTAAGI`, tracer.3d «Nokta Oluştur» örnek alındı): kapalı alan içinde
   kare ya da şaşırtmalı ızgara, aralık, içe sınır ofseti, isteğe bağlı sınır boyunca nokta; kot aktif arazi modelinden (kotModel) ya da
   kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
