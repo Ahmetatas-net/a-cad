@@ -82,6 +82,11 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   Alan yoksa panelden çizilir: «▭ Alan çiz ve üret» (kapalı) / «╱ Hat çiz» (duvar, kanal, boru; açık hat, çalışma payı sağa ve sola,
   uçlar yuvarlak) — KAZI_SINIR tabakası, Enter/sağ tık bitirir, G geri; taban kotu boşsa çizilen yerin arazi ortalaması.
   "⚖ Dengeli kot": kaydırıcı aralığında ikiye bölme (net = 0). `KZ_SONRA` kesin üretimden sonra aralığı araziden kurar (sıfır hattı kutusu ± 3 m).
+- Nokta ağı (CAD → Arazi grubu «⁙ Nokta ağı», NA / NAG; `CMDS.NOKTAAGI`, tracer.3d «Nokta Oluştur» örnek alındı): kapalı alan içinde
+  kare ya da şaşırtmalı ızgara, aralık, içe sınır ofseti, isteğe bağlı sınır boyunca nokta; kot aktif arazi modelinden (kotModel) ya da
+  kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
+  + kazı planı şev bandı KAZI_SIFIR − KAZI_TABAN). Noktalar ve kot yazısı NKOT tabakasında (yazı = mm × ölçek/1000), `naId` = alan id;
+  aynı alanda yeniden üretince eskisi silinir. Ölçülmüş nokta değildir; KOTYAZ NKOT'u zaten almaz. GRID kısayolu KARELAJ'a ait, kullanılmadı.
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
 ## Hakediş teslim formatı (4. hakediş, 04.12.2026, "163-Toprak İşleri" — esas şablon)
