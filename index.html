@@ -2112,7 +2112,7 @@ html body .cadstat.cadstat,html body .cadstat.cadstat button{font-size:12px!impo
   <section id="v-kesit" class="view kub-modern" hidden style="flex-direction:column;gap:14px">
     <div class="ka-launchbar"><button type="button" data-ka-open class="ka-launch">Akıllı proje kontrolü</button></div><div class="kub-methods" aria-label="Kübaj hesap yöntemleri">
       <button type="button" data-kub-jump="sdCard"><span>01 · İki yüzey</span><small>İlk ve son kotun farkı</small></button>
-      <button type="button" data-kub-jump="bazCard"><span>02 · Sabit kot</span><small>Tek model + proje kotu</small></button>
+      <button type="button" data-kub-jump="bazCard"><span>02 · Sabit kot / Kazı planı</span><small>Tek model + proje kotu, şevli kazı</small></button>
       <button type="button" data-kub-jump="kAyar"><span>03 · En kesit</span><small>Aralık, eksen ve kesit ayarları</small></button>
     </div>
     <details class="card" id="krCard" open><summary><b>Rapor bilgileri</b> <span class="note">(PDF ve Excel raporun başına yazılır)</span></summary>
@@ -2139,7 +2139,7 @@ html body .cadstat.cadstat,html body .cadstat.cadstat button{font-size:12px!impo
         <select id="h3E" style="width:auto" title="Düşey abartı"><option value="1">Düşey 1×</option><option value="2">Düşey 2×</option><option value="3" selected>Düşey 3×</option><option value="5">Düşey 5×</option><option value="10">Düşey 10×</option></select><button type="button" id="h3R">Görünümü sıfırla</button></span></div><canvas id="h3d" style="width:100%;height:min(70vh,560px);display:block;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:grab"></canvas>
         <p class="note" id="h3Note" style="margin-top:4px">Tek parmak / sol tuş: döndür · iki parmak / sağ tuş: kaydır · kıstır / tekerlek: yakınlaş · çift tık: sıfırla. Kırmızı tonlar kazı, mavi tonlar dolgu, toprak rengi değişmeyen yer; yeşil çizgi kübaj alanı, siyah çizgi eksen.</p></div>
     </div>
-    <details class="card" id="bazCard" style="border-left:5px solid #1f5fbf"><summary><b>Tek yüzey + sabit proje kotu</b></summary>
+    <details class="card" id="bazCard" style="border-left:5px solid #1f5fbf"><summary><b>Tek yüzey + sabit proje kotu · Kazı planı</b></summary>
       <p class="note" style="margin:2px 0 8px">Siyah ya da kırmızıdan yalnız biri yeterli: seçilen yüzey ile verdiğin baz kotu (düz proje kotu) arasındaki kazı ve dolgu hesaplanır. Yüzey baz kotunun üstündeyse kazı, altındaysa dolgu.</p>
       <div class="grid"><label>Baz kotu (m)<input id="bzK" inputmode="decimal" placeholder="örn. 915.50"></label>
         <label>Yüzey<select id="bzM"><option value="auto">Otomatik (yüklü olan)</option><option value="S">Siyah (ilk hâl)</option><option value="R">Kırmızı (son hâl)</option></select></label>
@@ -2150,6 +2150,7 @@ html body .cadstat.cadstat,html body .cadstat.cadstat button{font-size:12px!impo
       <div class="kub-boundary-command"><button type="button" id="bzDrawBoundary">Sınır çiz</button><span class="note" id="bzBoundaryScope"></span></div>
       <div class="stat" id="bzRes" style="margin-top:8px"></div><p class="note" id="bzNote"></p>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" id="bzPdf">📄 PDF rapor (plan + hesap)</button><button type="button" id="bzDxf">📐 Çizim kaydet (rapor + plan)</button><button type="button" id="bzXls">📊 Excel rapor</button></div><p class="msg" id="bzMsg"></p>
+      <div id="kzKubWrap" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b>⛏ Kazı planı</b><span class="note" style="flex:1;min-width:180px">Çalışma payı, şev, palye, canlı taban kotu ve dengeli kot</span><button type="button" id="kzKubAc" class="primary">⛏ Kazı planını aç</button></div><p class="msg" id="kzKubMsg"></p><div id="kzKubHost"></div></div>
     </details>
 
     <details class="card" id="kAyar"><summary><b>Kesit ayarları</b> <span class="note" id="kAyarOz"></span></summary>
@@ -31628,7 +31629,7 @@ CMDS.DIKDONDURSAG = () => cadQuarterTurn(-1);
 Object.assign(ALIAS, {MIM:"MIMARIEKLE","2N":"IKINOKTA",IKN:"IKINOKTA",DC:"DIKCIZ",DD:"DIKDONDUR",DIKOFSET:"OTELE"});
 
 /* ===== Kazı planı (palyeli / kademeli): taban + çalışma payı + şev + palye, araziyle kesişim (sıfır hattı), 3B yüzey, hacim ===== */
-let KZSON = null, V3K = null, KZ_SONRA = null;
+let KZSON = null, V3K = null, KZ_SONRA = null, KZHOST = null;
 function kazi3B() { if (!KZSON || !window.V3Dmake) return; let w = $("kaz3B"); if (!w) { w = document.createElement("div"); w.id = "kaz3B"; w.style.cssText = "position:fixed;inset:6vh 6vw;z-index:60;background:#f6f7f9;border:1px solid #889;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.45);display:flex;flex-direction:column";
     w.innerHTML = `<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #ccd;color:#223"><b>🧊 Kazı planı · 3B</b><span class="note" style="flex:1;color:#556">Sürükle: döndür · sağ tuş/Shift: kaydır · tekerlek: yakınlaş · çift tık: sıfırla · <span style="color:#c9732e">turuncu: kazı/dolgu yüzeyi</span>, gri: arazi</span><label style="font-size:.8rem;color:#223">Düşey abartı <select id="k3ex"><option>1</option><option>2</option><option>3</option><option>5</option></select></label><label style="font-size:.8rem;color:#223"><input type="checkbox" id="k3ar" checked> arazi</label><button type="button" id="k3kap">✕ Kapat</button></div><canvas id="k3cv" style="flex:1;width:100%;min-height:0;touch-action:none"></canvas>`;
     document.body.appendChild(w); $("k3kap").onclick = () => { w.hidden = true; }; $("k3ex").onchange = () => kazi3B(); $("k3ar").onchange = () => kazi3B(); }
@@ -31690,7 +31691,8 @@ function kaziUret(e, o, opt) { opt = opt || {}; const TM = kotModel(); if (!TM) 
   if (!opt.live) outShow("Kazı planı", ["Bilgi", "Değer"], [["Taban kotu", H.sabit ? H.z0.toFixed(3) : `${H.z0.toFixed(3)} … ${H.z1.toFixed(3)} (çizginin kendi kotları)`], ["Taban", H.acik ? "açık çizgi (iki yana şev)" : "kapalı alan"], ["Çalışma payı", fmt(H.pay) + " m"], ["Kazı şevi (dikey:yatay)", `${o.mD && o.mY ? o.mD + "D : " + o.mY + "Y" : "1D : " + (+H.m.toFixed(3)) + "Y"} (1 m yükseklikte ${(+H.m).toFixed(2)} m yatay)`], ["Palye", H.h > 0 ? `her ${fmt(H.h)} m yükseklikte ${fmt(H.b)} m genişlik` : "yok"], ["Dolgu şevi (dikey:yatay)", `${o.mdD && o.mdY ? o.mdD + "D : " + o.mdY + "Y" : "1D : " + (+H.md.toFixed(3)) + "Y"} (1 m yükseklikte ${(+H.md).toFixed(2)} m yatay)`], ["Taban alanı (pay dahil)", tr2_(At) + " m²"], ["Sıfır hattı içi alan", tr2_(As) + " m²"], ["En derin kazı (sıfır hattında)", fmt(kmax) + " m"], ["En yüksek dolgu", fmt(dmax) + " m"], ["KAZI hacmi", tr2_(kz) + " m³"], ["DOLGU hacmi", tr2_(dl) + " m³"], ["Yüzey üçgeni", String(F.length)], ["Hesap süresi", Math.round(performance.now() - t0) + " ms"]]);
   KZSON = { kmax, F, TM, kid, sif: R.map(r => r.K[r.K.length - 1]), taban: R.map(r => r.K.find(q => q[3] >= H.pay - 1e-9) || r.K[r.K.length - 1]), H, kz, dl, As }; if (!opt.live) try { kazi3B(); } catch (er) { console.warn(er); }
   if (!opt.live) { say(`Kazı planı üretildi: kazı ${tr2_(kz)} m³ · dolgu ${tr2_(dl)} m³ · ${F.length} yüzey üçgeni${H.disari ? ` · ⚠ ${H.disari} doğrultuda arazi modeli bitti, sıfır hattı orada model sınırında` : ""} — Geri al: U`, !!H.disari); if (typeof KZ_SONRA === "function") KZ_SONRA(); } return { kz, dl, H, As }; }
-CMDS.KAZIPLAN = () => { const box = $("cadOut"); let d = $("kazBox"); if (!d) { d = document.createElement("div"); d.id = "kazBox"; d.className = "card"; box.parentNode.insertBefore(d, box); }
+CMDS.KAZIPLAN = () => { const box = $("cadOut"); let d = $("kazBox"); if (!d) { d = document.createElement("div"); d.id = "kazBox"; d.className = "card"; }
+  /* Kübaj hesabından açılınca panel oraya taşınır (KZHOST); CAD'den açılınca CAD çıktısının üstüne döner */ if (KZHOST) { if (d.parentNode !== KZHOST) KZHOST.appendChild(d); } else if (d.parentNode !== box.parentNode || d.nextSibling !== box) box.parentNode.insertBefore(d, box);
   const f = (k, t, w, ph) => `<label style="font-size:.78rem">${t}<input data-kz="${k}" value="${esc_(KZP[k])}" inputmode="decimal" style="width:${w || 70}px" placeholder="${ph || ""}"></label>`;
   /* şev eğimi Dikey : Yatay (1D:2Y = 1 m yükselmede 2 m yatay); hesapta yatay/dikey oranı kullanılır */
   const dy = k => { const D = +KZP[k + "D"] > 0 ? +KZP[k + "D"] : 1, Y = +KZP[k + "Y"] > 0 ? +KZP[k + "Y"] : (+KZP[k] || (k === "m" ? 1 : 1.5)) * D; return [D, Y]; };
@@ -35281,6 +35283,7 @@ window.CADX = { faces(l, P, T) { KUBNOSYNC = true; try { layer(l); FACES = FACES
   bagla(l) { KUBSIG.set(l, kubSig(l)); }, egriYenile() { egriEsitle(true); }, repairTerrain: faces => repairTin(faces, tinProtectedEdges()), data: () => ({ ents, lays, faces: typeof FACES !== "undefined" ? FACES : [], doc: CDOC, version: FVER }), addEnts(list, lyc) { if (!list.length) return 0; snap0(); for (const e of list) { layer(e.lay, (lyc || {})[e.lay]); add(e); } IDX = null; persist(); renderLays && renderLays(); draw(); return list.length; } };
 
 /* Plan ↔ CAD köprüsü: kübaj planı ayrı bir CAD sayfasına ("PLAN · …") yüklenir; düzenlenen sayfa plana geri gönderilir. */
+CADX.kaziPanel = host => { KZHOST = host || null; try { CMDS.KAZIPLAN(); } finally { KZHOST = null; } return !!$("kazBox"); };
 CADX.planLoad=function(pkg){
   if(!pkg||!Array.isArray(pkg.ents))throw Error('Plan verisi yok.');
   let i=cadSheets.findIndex(sh=>sh.planLink);
@@ -56976,6 +56979,24 @@ body:not(.cadmasa) .wrap>nav.tabs{margin-top:0!important;min-height:34px!importa
 }
 @media(prefers-reduced-motion:reduce){.kub-modern *{scroll-behavior:auto!important}}
 </style>
+<style id="acadKubSade">
+/* Arazi / Kübaj sadeleştirme (11.12.2026): aynı işi yapan tekrarlar gizlendi, öğeler ve veri bağları yerinde duruyor.
+   Akıllı proje kontrolü yalnız Veri ve Plan'da; pafta antet / imza alanları yalnız Raporlar'daki "Antet ve imza bilgileri"nde
+   (kubKesitAntet / kubCiktiAntet aynı ST.proj alanlarını yazıyordu). */
+#v-kesit>.ka-launchbar,#v-cikti>.ka-launchbar,details.kesit-sablon:has(#kubKesitAntet),details.kesit-sablon:has(#kubCiktiAntet){display:none!important}
+</style>
+<script id="acad-kubaj-kazi-plani">
+/* Kübaj hesabı · 02 içinde Kazı planı: plan CAD sayfasına alınır (siyah model + kübaj alanı), CAD'deki KAZIPLAN paneli burada açılır.
+   Çizim / seçim / pafta için CAD penceresi gerektiğinde açılır. Hesap kodu tek: CMDS.KAZIPLAN. */
+(()=>{const b=document.getElementById('kzKubAc'),host=document.getElementById('kzKubHost'),m=document.getElementById('kzKubMsg');if(!b||!host)return;
+ const msg=(t,e)=>{if(m){m.textContent=t||'';m.style.color=e?'#c0392b':'';}};
+ b.addEventListener('click',()=>{const F=window.ACAD_CAD_FLOAT,X=window.CADX;if(!F||!X||!X.kaziPanel)return msg('CAD araçları henüz yüklenmedi; sayfayı yenile.',true);
+  try{if(X.planActive&&X.planActive())F.open();else F.planIn();}catch(e){return msg('Plan CAD\'e alınamadı: '+(e.message||e),true);}
+  setTimeout(()=>{try{X.kaziPanel(host);msg('');/* telefonda CAD tam ekran: paneli göstermek için kapat; çizimde yeniden açılır */if(innerWidth<=760&&F.isOpen())F.close();host.scrollIntoView({block:'nearest'});}catch(e){msg('Kazı planı açılamadı: '+(e.message||e),true);}},450);});
+ /* çizim, seçim, 3B ve PDF CAD ekranını kullanır */
+ host.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;if(/^(kzAlan|kzHat|kzGo|kz3B|kzPdf)$/.test(t.id)){const F=window.ACAD_CAD_FLOAT;try{if(F&&!F.isOpen())F.open();}catch(e){}}},true);
+})();
+</script>
 <script id="acad-kubaj-method-navigation">
 (()=>{const root=document.getElementById('v-kesit');if(!root)return;
 root.querySelectorAll('[data-kub-jump]').forEach(b=>b.addEventListener('click',()=>{

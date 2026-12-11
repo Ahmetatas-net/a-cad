@@ -86,6 +86,12 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   📐 DWG, 🧊 Yüzey DXF (`gnssDxf`: sade R12, yalnız KAZI_YUZEY 3DFACE + kotlu kazı çizgileri), • Nokta NCN (kazı köşeleri TB/SU/SA/SF + NKOT,
   "Ad Y X Z", BOM yok). Kullanıcının saha cihazı STEC SDI: yüzey DXF, altlık DWG, nokta TXT/NCN açıyor. Farklı kaydet'te «DXF · yalın yüzey»
   (açık tabakalar). İLERDE yol projesi yüzeyleri de aynı `gnssDxf` ile istenecek. Arayüze yeni düğme / açıklama eklerken sade tut.
+- Kübaj hesabı · 02 «Sabit kot / Kazı planı» (11.12.2026, kullanıcı: "kazı planını kübaj hesabının içine koy"): kartın altında
+  «⛏ Kazı planını aç» (`<script id="acad-kubaj-kazi-plani">`): plan CAD sayfasına alınır (`ACAD_CAD_FLOAT.planIn`, siyah = PLAN_SIYAH_MODEL,
+  kırmızı PRJ ile hariç), `CADX.kaziPanel(host)` CAD'deki KAZIPLAN panelini (#kazBox, `KZHOST`) buraya taşır; tek hesap kodu.
+  Çiz / seç / 3B / PDF tıklanınca CAD penceresi açılır; telefonda panel görünsün diye pencere kapatılır. CAD'den KAZIPLAN açılınca panel geri döner.
+- Kübaj sadeleştirme (`<style id="acadKubSade">`): Akıllı proje kontrolü yalnız Veri + Plan; enkesit antet/imza editörleri
+  (kubKesitAntet, kubCiktiAntet) gizli — aynı alanlar Raporlar'daki "Antet ve imza bilgileri"nde. Öğeler silinmedi, CSS ile gizli.
 - Nokta ağı (CAD → Arazi grubu «⁙ Nokta ağı», NA / NAG; `CMDS.NOKTAAGI`, tracer.3d «Nokta Oluştur» örnek alındı): kapalı alan içinde
   kare ya da şaşırtmalı ızgara, aralık, içe sınır ofseti, isteğe bağlı sınır boyunca nokta; kot aktif arazi modelinden (kotModel) ya da
   kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
