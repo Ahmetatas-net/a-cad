@@ -109,6 +109,11 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
   + kazı planı şev bandı KAZI_SIFIR − KAZI_TABAN). Noktalar ve kot yazısı NKOT tabakasında (yazı = mm × ölçek/1000), `naId` = alan id;
   aynı alanda yeniden üretince eskisi silinir. Ölçülmüş nokta değildir; KOTYAZ NKOT'u zaten almaz. GRID kısayolu KARELAJ'a ait, kullanılmadı.
+- 12.12 kolaylıklar (kullanıcı tracer.3d «Devam Et» / «Nokta Oluştur» gösterdi, "işimizi kolaylaştıracak yeniliklere açığım"):
+  imleç satırı (#cadXY, `cadImlecKot`) arazi modeli varsa dokunmadan Z + eğim % (1/n) + iniş yönü oku; «↪ Devam et» (DV, `CMDS.DEVAMET`):
+  açık çizgiyi seç, yakın uçtan devam (kotlu çizgide yeni köşe kotu yakalanan nokta / kotAt), tek Geri al; Şev çiz (HZ_SEV) ve Şev tarama
+  (HZ_SEVTARA) Arazi grubuna da kondu: `hzZ` ARZ yoksa çizim arazisinden (kotModel) kot alır, ölçülmüş nokta yoksa şev çizgileri
+  `drape(e,2)` ile araziyi izler; iki çizgi önceden seçiliyse Şev tarama hemen tarar.
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
 ## Hakediş teslim formatı (4. hakediş, 04.12.2026, "163-Toprak İşleri" — esas şablon)
