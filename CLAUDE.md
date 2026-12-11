@@ -85,6 +85,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
 - Kazı planı çıktısı (panelde «📤 Çıktı»): Pafta PDF (`pvOpen`), DXF / NCZ / DWG (`saveAs`, çizimin tamamı, şevli plan) ve
   «🛰 GNSS yüzeyi (LandXML)»: yalnız KAZI_YUZEY üçgenleri + kotlu KAZI_TABAN / SEV_UST / SEV_ALT / SIFIR (diğer tabakalar `landXml()`
   süresince geçici kapatılır, hemen geri açılır); dosya `<ad>_KAZI_GNSS[_taban_kot].xml`.
+- GNSS: kullanıcı sahada DXF yüklüyor, cihaz STEC SDI. `gnssDxf(sec)`: sade ASCII DXF R12 (AC1009, zip yok) — yüzey 3DFACE,
+  kotlu çizgi 3B POLYLINE (70=8), nokta POINT; tabaka adları ASCII (Türkçe harf sadeleşir). Kazı panelinde «🛰 GNSS DXF» (yalnız KAZI_YUZEY +
+  kotlu kazı çizgileri), Farklı kaydet'te «DXF · GNSS» (açık tabakalar). İLERDE: yol projesindeki yüzeyler de GNSS için istenecek
+  (yol kırmızısı / parsel kırmızısı / şev yüzeyleri → aynı `gnssDxf` ile, gerekli tabakalar açık bırakılarak).
 - Nokta ağı (CAD → Arazi grubu «⁙ Nokta ağı», NA / NAG; `CMDS.NOKTAAGI`, tracer.3d «Nokta Oluştur» örnek alındı): kapalı alan içinde
   kare ya da şaşırtmalı ızgara, aralık, içe sınır ofseti, isteğe bağlı sınır boyunca nokta; kot aktif arazi modelinden (kotModel) ya da
   kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
