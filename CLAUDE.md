@@ -76,6 +76,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   1-1 ve 2-2 kesitte temel altı bandı, tabloda grobeton satırları + Net Dolgu; Excel'de "C) GROBETON MİNHASI" + NET DOLGU,
   ÖZET'te Brüt | Grobeton minhası | Net. Gerçek proje çıktısı (`parcel-output`) aynı satırları ve kesitte GROBETON bandını yazar.
   Örnek paket (`kd-asset-kesitler.zip`, `hakedis.xlsx`, data-key) yeni üreticiyle yenilendi. Test: /tmp/gb/t_kd.py, t_dl.py, t_po.py.
+- Kazı planı (KAZIPLAN, `kaziUret(e,o,opt)`): "↕ Taban kotu · canlı" kaydırıcısı (Opus'taki Kübaj ve Kazı / Hacim paneli örnek alındı, veri alınmaz).
+  Kaydırırken `opt.live` (30.000 hücreli hızlı ızgara, persist/outShow/3B yok, rAF ile kısılır), bırakınca kesin hesap (400.000 hücre);
+  kaydırma oturumu tek `snap0` (tek Geri al). Çıktı: Kazı, Dolgu, Net = dolgu − kazı (eksi: malzeme artar), Ort. Δ = Net / alan, sıfır hattı içi alan.
+  "⚖ Dengeli kot": kaydırıcı aralığında ikiye bölme (net = 0). `KZ_SONRA` kesin üretimden sonra aralığı araziden kurar (sıfır hattı kutusu ± 3 m).
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
 ## Hakediş teslim formatı (4. hakediş, 04.12.2026, "163-Toprak İşleri" — esas şablon)
