@@ -12922,7 +12922,7 @@ async function beginBoundary(origin) {
 }
 async function returnToBoundaryCard(origin) {
   await showTab("kesit");if($("v-kesit").hidden)return;
-  const card=$(origin==="baz"?"bazCard":"sdCard");if(origin==="baz")card.open=true;
+  try{window.kubYontem&&window.kubYontem(origin==="baz"?2:1);}catch(e){}const card=$(origin==="baz"?"bazCard":"sdCard");if(origin==="baz")card.open=true;
   card.scrollIntoView({block:"start"});
 }
 $("sdDrawBoundary").onclick=()=>beginBoundary("surface");
@@ -13846,7 +13846,7 @@ $("planSectionsNext").onclick = () => selectPlanSection(planSections.index + 1);
 $("planSectionsFromReport").onclick = window.openKubajPlanSections;
 $("planSectionsReport").onclick = async () => {
   await showTab("kesit");
-  if (!$("v-kesit").hidden) $("planSectionsFromReport").closest(".card").scrollIntoView({ block: "start", behavior: "smooth" });
+  try { window.kubYontem && window.kubYontem(3); } catch (e) {} if (!$("v-kesit").hidden) $("planSectionsFromReport").closest(".card").scrollIntoView({ block: "start", behavior: "smooth" });
 };
 
 let terrainGeneration = 0, terrainPending = false, terrainTimer;
@@ -57077,14 +57077,26 @@ body:not(.cadmasa) .wrap>nav.tabs{margin-top:0!important;min-height:34px!importa
  host.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;if(/^(kzAlan|kzHat|kzGo|kz3B|kzPdf)$/.test(t.id)){const F=window.ACAD_CAD_FLOAT;try{if(F&&!F.isOpen())F.open();}catch(e){}}},true);
 })();
 </script>
+<style id="acadKubYontem">
+/* Kübaj hesabı: yöntem düğmeleri sekme gibi; yalnız seçili yöntemin kartları görünür (12.12.2026 sadeleştirme) */
+#v-kesit[data-yontem="1"]>#bazCard,#v-kesit[data-yontem="1"]>#kAyar,#v-kesit[data-yontem="1"]>.kub-section-result,#v-kesit[data-yontem="1"]>.kub-section-preview,#v-kesit[data-yontem="1"]>.kub-section-list,
+#v-kesit[data-yontem="2"]>#sdCard,#v-kesit[data-yontem="2"]>#kAyar,#v-kesit[data-yontem="2"]>.kub-section-result,#v-kesit[data-yontem="2"]>.kub-section-preview,#v-kesit[data-yontem="2"]>.kub-section-list,
+#v-kesit[data-yontem="3"]>#sdCard,#v-kesit[data-yontem="3"]>#bazCard,#v-kesit[data-yontem="3"]>#krCard{display:none!important}
+.kub-modern .kub-methods button[aria-pressed="true"]{background:#17688c;border-color:#8fd3f0;box-shadow:inset 0 -3px 0 #8fd3f0}
+.kub-modern .kub-methods button[aria-pressed="true"] small{color:#e6f6ff}
+</style>
 <script id="acad-kubaj-method-navigation">
-(()=>{const root=document.getElementById('v-kesit');if(!root)return;
-root.querySelectorAll('[data-kub-jump]').forEach(b=>b.addEventListener('click',()=>{
- const target=document.getElementById(b.dataset.kubJump);if(!target)return;
- if(target.tagName==='DETAILS')target.open=true;
- if(target.classList.contains('acad-eng-collapsed'))target.querySelector('.acad-eng-toggle')?.click();
- target.scrollIntoView({block:'start',behavior:'auto'});
-}));
+(()=>{const root=document.getElementById('v-kesit');if(!root)return;const BTN=[...root.querySelectorAll('[data-kub-jump]')];
+ const NO={sdCard:'1',bazCard:'2',kAyar:'3'};
+ const sec=(n,kaydir)=>{n=String(n);if(!/^[123]$/.test(n))n='1';root.dataset.yontem=n;try{localStorage.setItem('acad-kub-yontem',n);}catch(e){}
+  BTN.forEach(b=>b.setAttribute('aria-pressed',NO[b.dataset.kubJump]===n?'true':'false'));
+  const t=document.getElementById(n==='1'?'sdCard':n==='2'?'bazCard':'kAyar');if(!t)return;
+  if(t.tagName==='DETAILS')t.open=true;if(t.classList.contains('acad-eng-collapsed'))t.querySelector('.acad-eng-toggle')?.click();
+  if(n==='3'){root.querySelectorAll('.kub-section-result,.kub-section-preview,.kub-section-list').forEach(c=>{if(c.classList.contains('acad-eng-collapsed'))c.querySelector('.acad-eng-toggle')?.click();});}
+  if(kaydir)t.scrollIntoView({block:'start',behavior:'auto'});};
+ window.kubYontem=sec;
+ BTN.forEach(b=>b.addEventListener('click',()=>sec(NO[b.dataset.kubJump],true)));
+ let n0='1';try{n0=localStorage.getItem('acad-kub-yontem')||'1';}catch(e){}sec(n0,false);
 })();
 </script>
 
