@@ -92,6 +92,8 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   Çiz / seç / 3B / PDF tıklanınca CAD penceresi açılır; telefonda panel görünsün diye pencere kapatılır. CAD'den KAZIPLAN açılınca panel geri döner.
 - Kübaj sadeleştirme (`<style id="acadKubSade">`): Akıllı proje kontrolü yalnız Veri + Plan; enkesit antet/imza editörleri
   (kubKesitAntet, kubCiktiAntet) gizli — aynı alanlar Raporlar'daki "Antet ve imza bilgileri"nde. Öğeler silinmedi, CSS ile gizli.
+  Veri sayfasında «Güzergah başlangıcı» (km0 → Kesit ayarları sKm0 / Enkesit) ve «Proje dosyası» (kaydet = üstteki Proje kaydet → #saveJ,
+  aç = Plan «Cihazdan proje aç») kartları gizli (12.12 isteği, ekran görüntüsü).
 - Geri dolgu (kazı planı panelinde «⤓ Geri dolgu», 11.12.2026; `geriDolgu(opt)`, `gdCiz(r)`, ayarlar GDP / localStorage "acad-geridolgu"):
   yalnız kazılan hücrelerde (arazi > kazı yüzeyi) dolgu = hedef üst − max(kazı yüzeyi, yapı üstü). Hedef: doğal arazi (− «araziden aşağı» payı)
   ya da sabit kot (canlı kaydırıcı). Yapı: kazı alanının kendisi (KZSON.src, çalışma payı içi; hatta «hat genişliği» şeridi) / çizimden seçilen

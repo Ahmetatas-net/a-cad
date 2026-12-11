@@ -57061,8 +57061,9 @@ body:not(.cadmasa) .wrap>nav.tabs{margin-top:0!important;min-height:34px!importa
 <style id="acadKubSade">
 /* Arazi / Kübaj sadeleştirme (11.12.2026): aynı işi yapan tekrarlar gizlendi, öğeler ve veri bağları yerinde duruyor.
    Akıllı proje kontrolü yalnız Veri ve Plan'da; pafta antet / imza alanları yalnız Raporlar'daki "Antet ve imza bilgileri"nde
-   (kubKesitAntet / kubCiktiAntet aynı ST.proj alanlarını yazıyordu). */
-#v-kesit>.ka-launchbar,#v-cikti>.ka-launchbar,details.kesit-sablon:has(#kubKesitAntet),details.kesit-sablon:has(#kubCiktiAntet){display:none!important}
+   (kubKesitAntet / kubCiktiAntet aynı ST.proj alanlarını yazıyordu). Veri'de Güzergah başlangıcı (km0 Kübaj hesabı → Kesit ayarları / Enkesit'te)
+   ve Proje dosyası (kaydet üstteki «Proje kaydet», aç Plan'daki «Cihazdan proje aç») kartları gizli. */
+#v-veri .kub-project-settings,#v-veri .kub-project-file,#v-kesit>.ka-launchbar,#v-cikti>.ka-launchbar,details.kesit-sablon:has(#kubKesitAntet),details.kesit-sablon:has(#kubCiktiAntet){display:none!important}
 </style>
 <script id="acad-kubaj-kazi-plani">
 /* Kübaj hesabı · 02 içinde Kazı planı: plan CAD sayfasına alınır (siyah model + kübaj alanı), CAD'deki KAZIPLAN paneli burada açılır.
