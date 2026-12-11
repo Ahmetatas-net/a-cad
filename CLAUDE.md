@@ -114,11 +114,12 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   açık çizgiyi seç, yakın uçtan devam (kotlu çizgide yeni köşe kotu yakalanan nokta / kotAt), tek Geri al; Şev çiz (HZ_SEV) ve Şev tarama
   (HZ_SEVTARA) Arazi grubuna da kondu: `hzZ` ARZ yoksa çizim arazisinden (kotModel) kot alır, ölçülmüş nokta yoksa şev çizgileri
   `drape(e,2)` ile araziyi izler; iki çizgi önceden seçiliyse Şev tarama hemen tarar.
-- «⟋⛰ Şevi araziye bağla» (SB, `CMDS.SEVBAGLA`, `sevBagla(P,s,o,TM)`; ayar SBP / localStorage "acad-sevbagla"): kotlu çizgi (ya da
-  "z 912.5" sabit kot) seç, şevin gideceği yana dokun; her ışın araziye göre kazı (yukarı, yatay/düşey = k) ya da dolgu (aşağı, d) şevi,
-  kesişim ikiye bölmeyle. Kenar 0,5 m ışın, dışbükey köşede yelpaze, içbükeyde açıortay. Çıktı SEV_ARAZI (kesim hattı), SEV_SEV
-  (uzun-kısa tarama, yüksekten alçağa, t aralık), SEV_YUZEY üçgenleri (+ şev alanı, kazı/dolgu hacmi). Birim testi /tmp/gd/tsev.js.
-  PRJ artık SEV_YUZEY ve GERI_DOLGU'yu da arazi modelinden hariç tutar (önceden geri dolgu yüzeyi araziye karışabilirdi).
+- Şevi araziye bağla (SB, `CMDS.SEVBAGLA`, `sevBagla`): kullanıcı "halihazır / çizim için bu şev olmaz, kazı planında zaten araziye bağlanıyor"
+  dedi → menü düğmesi kaldırıldı, komut yalnız SB yazınca çalışır (birim testi /tmp/gd/tsev.js). PRJ artık SEV_YUZEY ve GERI_DOLGU'yu
+  arazi modelinden hariç tutar.
+- Kazı planı derinlik renkleri (`kzRenkYap` / `kzRenkCiz`, `var KZRENK`): kaziUret ızgarasından (canlıda da) raster; kazı kırmızı, dolgu mavi,
+  koyuluk √(derinlik / en derin); KAZI_RENK tabakası (aç/kapa), panelde «🎨 Derinlik renkleri» + lejant (en derin kazı / en yüksek dolgu).
+  drawFaces içinde çizilir (FC anahtarına KZRENK.v eklendi). Kalıcı değil (sayfa yenilenince kazı planı yeniden üretilince gelir).
 - Arayüz yazısı: `<style id="acadTypography">` (Segoe UI Variable / Inter yığını, bir tık büyük).
 
 ## Hakediş teslim formatı (4. hakediş, 04.12.2026, "163-Toprak İşleri" — esas şablon)
