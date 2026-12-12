@@ -114,6 +114,9 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   «📐 Aşama kesiti» (`gdKesit(a,b)`): iki nokta → planın sağında 1/1 ölçekte üç panel: 1 MEVCUT DURUM, 2 KAZI VE YAPI, 3 GERİ DOLGU SONRASI;
   GD_KESIT* tabakaları (arazi kahve, kazı kırmızı tarama, yapı gri, dolgu mavi tarama), planda K1–K1' izi, alanlar (kazı = yapı + geri dolgu).
   Test /tmp/gd/test_kesit.js: orta kesit kazı 39 = yapı 20 + dolgu 19; gövde üstü 99 → 14 + 25; gövde üstü 99 hacim 416.
+  12.12 gözden geçirme: panel notları kısaltıldı (açıklamalar düğme başlıklarında), katman / kabarma «Katman kalınlığı ve kabarma» altında;
+  geri dolgu bir kez hesaplandıysa ayar değişince 0,45 sn sonra kendiliğinden yenilenir; aşama kesitleri izde uçlarını saklar
+  (gkA/gkB/gkNo) ve `gdKesitYenile()` ile her geri dolgu / kazı yenilenmesinde aynı yerde güncellenir.
 - Nokta ağı (CAD → Arazi grubu «⁙ Nokta ağı», NA / NAG; `CMDS.NOKTAAGI`, tracer.3d «Nokta Oluştur» örnek alındı): kapalı alan içinde
   kare ya da şaşırtmalı ızgara, aralık, içe sınır ofseti, isteğe bağlı sınır boyunca nokta; kot aktif arazi modelinden (kotModel) ya da
   kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
