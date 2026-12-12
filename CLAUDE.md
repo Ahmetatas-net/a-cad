@@ -108,6 +108,12 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   + «Bina temelden içeride (m)» (GDP.tas) → yapı katları: temel poligonu temel üstüne kadar, `offsetPts` ile içe çekilmiş bina poligonu
   sonsuza kadar; hücrede en yüksek kat üstü alt sınır. Test: temel 8×8 üst 98, içeride 1 → 380 (minha 136); kot 99 → 190,67.
   Basamaklı kazı (krokide +2/+4/+6) kazı planındaki palye ayarıyla yapılır.
+  12.12 genelleme (kullanıcı: "bina, istinat, dere imalatı temeli… her şey olur; önemli olan arazinin mevcut durumuna göre geri doldurmak;
+  tanıtım için kazdık → bu hale geliyor → doldurunca bu hale geliyor, kesitli isteyebilirler"): `gdKatlar(S)` temel + gövde
+  («Gövde temelden içeride», «Gövde üst kotu» GDP.gust — boşsa üste kadar, doluysa üstü de doldurulur, ör. menfez); açık hatta da çalışır.
+  «📐 Aşama kesiti» (`gdKesit(a,b)`): iki nokta → planın sağında 1/1 ölçekte üç panel: 1 MEVCUT DURUM, 2 KAZI VE YAPI, 3 GERİ DOLGU SONRASI;
+  GD_KESIT* tabakaları (arazi kahve, kazı kırmızı tarama, yapı gri, dolgu mavi tarama), planda K1–K1' izi, alanlar (kazı = yapı + geri dolgu).
+  Test /tmp/gd/test_kesit.js: orta kesit kazı 39 = yapı 20 + dolgu 19; gövde üstü 99 → 14 + 25; gövde üstü 99 hacim 416.
 - Nokta ağı (CAD → Arazi grubu «⁙ Nokta ağı», NA / NAG; `CMDS.NOKTAAGI`, tracer.3d «Nokta Oluştur» örnek alındı): kapalı alan içinde
   kare ya da şaşırtmalı ızgara, aralık, içe sınır ofseti, isteğe bağlı sınır boyunca nokta; kot aktif arazi modelinden (kotModel) ya da
   kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
