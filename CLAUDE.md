@@ -104,6 +104,10 @@ Bu dosya, bu depoda çalışan her Claude oturumunun ilk okuduğu kalıcı nottu
   gevşek ihtiyaç (kabarma), kazıdan çıkan → artan / eksik, katman tablosu (katman kalınlığı). Çizim: GERI_DOLGU (sabit kotta üst sınır, kapalı
   pline), GERI_DOLGU_YUZEY (kazı yüzeyi z=kot düzlemiyle kesilip düzlenir), GERI_DOLGU_YAZI. Kazı yeniden üretilince `GD_SONRA` yeniler.
   Birim testi /tmp/gd/test.js (10×10 taban, 1/1 şev, 3 m: 516 / yapılı 324+192 / yapı üstü 98: 452 / kot 99: 162,7 — analitikle birebir).
+  Temel + bina (12.12 kullanıcı krokisi: temel minha, dolgu temelin taşan kısmından binaya dönüp bina yüzünden yükselir): «Temel üst kotu»
+  + «Bina temelden içeride (m)» (GDP.tas) → yapı katları: temel poligonu temel üstüne kadar, `offsetPts` ile içe çekilmiş bina poligonu
+  sonsuza kadar; hücrede en yüksek kat üstü alt sınır. Test: temel 8×8 üst 98, içeride 1 → 380 (minha 136); kot 99 → 190,67.
+  Basamaklı kazı (krokide +2/+4/+6) kazı planındaki palye ayarıyla yapılır.
 - Nokta ağı (CAD → Arazi grubu «⁙ Nokta ağı», NA / NAG; `CMDS.NOKTAAGI`, tracer.3d «Nokta Oluştur» örnek alındı): kapalı alan içinde
   kare ya da şaşırtmalı ızgara, aralık, içe sınır ofseti, isteğe bağlı sınır boyunca nokta; kot aktif arazi modelinden (kotModel) ya da
   kazı planı yüzeyinden (KAZI_YUZEY). Hariç: yol (YOL/ASFALT/KALDIRIM… kapalı alanları), bina (BİNA/YAPI/BLOK…), şev ([SŞ]EV… alanları
